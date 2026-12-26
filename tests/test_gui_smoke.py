@@ -56,6 +56,8 @@ class GuiStartupSmokeTest(unittest.TestCase):
         ]
         window.last_scan_at = datetime(2026, 12, 25, 14, 45)
         window.refresh_summary()
+        for card in (window.card_scanned, window.card_flagged, window.card_high):
+            card.finish_count_up()
         self.assertEqual(window.card_scanned.value.text(), "4")
         self.assertEqual(window.card_flagged.value.text(), "3")
         self.assertEqual(window.card_flagged.sublabel.text(), "75.0% of scanned files")

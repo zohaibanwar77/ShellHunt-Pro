@@ -1,8 +1,18 @@
 # Changelog
 
 All notable changes to ShellHunt-Pro are documented here. The latest
-published release is **3.3.0** (2026-12-25), with a Windows installer
+published release is **4.0.0** (2026-12-26), with a Windows installer
 published on the GitHub Release. The previous release was **3.1.0**.
+
+## [4.3.0] - Unreleased
+
+### Changed
+
+- GUI refresh: count-up counters, progress shine, High-risk glow pulse,
+  donut centre fix, findings hover/risk pills/full-path tooltips,
+  sidebar severity dots, empty-state shield guidance, gradient
+  borders/headings, Scan Activity hover tooltips. Package and installer
+  version bumped to 4.3.0 (parity preserved). No release/tag yet.
 
 ## [4.2.0] - Unreleased
 
