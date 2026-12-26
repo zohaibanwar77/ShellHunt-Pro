@@ -312,10 +312,11 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <article class="card"><h3>🌐 Multi-Language Rules</h3><p>Detection now covers ASP/ASPX, JSP, Node.js, Python and PowerShell web shells — not only PHP.</p></article>
       <article class="card"><h3>🎯 Correlation Scoring</h3><p>Dangerous signal combinations score higher, single weak signals score lower — fewer false alarms, plain verdict per file.</p></article>
       <article class="card"><h3>💡 Why + How to Fix</h3><p>Every finding explains why it matters and how to fix it, in JSON, TXT, HTML, SARIF reports and the GUI.</p></article>
+      <article class="card"><h3>🧭 Remediation &amp; Prevention Guide</h3><p>Found malware? Step-by-step cleanup playbook: isolate, back up evidence, replace files, rotate every password, update, rescan until clean — plus a prevention checklist. In the GUI and every report.</p></article>
       <article class="card"><h3>🛡️ Tampering Checks</h3><p>Double-extension files, suspicious .htaccess rules and weakened web.config settings are flagged.</p></article>
     </div>
     <div class="lang-chips"><span>PHP</span><span>ASP / ASPX</span><span>JSP</span><span>Node.js</span><span>Python</span><span>PowerShell</span></div>
-    <div class="v4-stats"><div><b>6</b><small>Languages covered</small></div><div><b>69</b><small>Tests passing</small></div><div><b>4</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
+    <div class="v4-stats"><div><b>6</b><small>Languages covered</small></div><div><b>73</b><small>Tests passing</small></div><div><b>4</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
     <p class="sub"><strong>New in v4.1 (source merged, installer with next release):</strong> a deobfuscation engine that decodes layered Base64/hex/ROT13/char-code payloads as data and scans the recovered code — showing the full decoding chain — plus entropy analysis for packed/encrypted-looking segments. Decoded code is never executed. The v4.0.0 Windows installer below is the current download.</p>
   </section>
 

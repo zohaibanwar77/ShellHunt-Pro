@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from . import __version__
+from .remediation import build_remediation_guide, guide_to_text
 from .scanner import DEFAULT_WEIGHTS, FileResult
 
 SARIF_SCHEMA = "https://json.schemastore.org/sarif-2.1.0.json"
@@ -60,6 +61,11 @@ def build_report(
                 x.error is not None for x in results
             ),
         },
+        "remediation_guide": build_remediation_guide(
+            sum(x.risk == "High" for x in suspects),
+            sum(x.risk == "Medium" for x in suspects),
+            sum(x.risk == "Low" for x in suspects),
+        ),
         "baseline_changes": changes,
         "results": [x.to_dict() for x in results],
         "notice": (
@@ -136,6 +142,10 @@ def write_text_report(report: dict, destination: Path) -> None:
         if not item["findings"] and not item["error"]:
             lines.append("  No configured indicators found.")
         lines.append("")
+    guide = report.get("remediation_guide")
+    if guide:
+        lines += ["REMEDIATION & PREVENTION GUIDE", "-" * 72,
+                  guide_to_text(guide), ""]
     lines += ["NOTICE", "-" * 72, report["notice"], ""]
     _write_text(destination, "\n".join(lines))
 
@@ -187,7 +197,25 @@ def write_html_report(report: dict, destination: Path) -> None:
                 html.escape(notes),
             )
         )
-    doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShellHunt Report</title><style>body{{font:15px system-ui;background:#0b1220;color:#e8eef8;margin:0;padding:24px}}main{{max-width:1400px;margin:auto}}.cards{{display:flex;flex-wrap:wrap;gap:12px}}.card{{background:#121d30;padding:16px;border:1px solid #26364e;border-radius:10px}}table{{border-collapse:collapse;width:100%;margin-top:20px}}td,th{{padding:10px;border-bottom:1px solid #26364e;text-align:left;vertical-align:top}}pre{{white-space:pre-wrap;overflow-wrap:anywhere}}</style></head><body><main><h1>ShellHunt Security Scan</h1><p>Version {html.escape(report['version'])} · {html.escape(report['generated_utc'])}</p><div class="cards">{cards}</div><table><thead><tr><th>File</th><th>Risk</th><th>Score</th><th>Bytes</th><th>SHA-256</th><th>Evidence</th><th>Notes</th></tr></thead><tbody>{''.join(rows)}</tbody></table><p>{html.escape(report['notice'])}</p></main></body></html>"""
+    guide = report.get("remediation_guide") or {}
+    guide_steps = "".join(
+        f"<li><b>{html.escape(st['title'])}</b> — {html.escape(st['detail'])}</li>"
+        for st in guide.get("steps", [])
+    )
+    guide_prev = "".join(
+        f"<li><b>{html.escape(it['title'])}</b> — {html.escape(it['detail'])}</li>"
+        for it in guide.get("prevention", [])
+    )
+    guide_html = (
+        "<section style='margin-top:28px;background:#121d30;border:1px solid #26364e;"
+        "border-radius:12px;padding:20px'>"
+        f"<h2>{html.escape(guide.get('title', 'Remediation & Prevention Guide'))}</h2>"
+        f"<p>{html.escape(guide.get('intro', ''))}</p>"
+        + (f"<ol>{guide_steps}</ol>" if guide_steps else "")
+        + "<h3>Prevention — stop it happening again</h3>"
+        f"<ul>{guide_prev}</ul></section>"
+    ) if guide else ""
+    doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShellHunt Report</title><style>body{{font:15px system-ui;background:#0b1220;color:#e8eef8;margin:0;padding:24px}}main{{max-width:1400px;margin:auto}}.cards{{display:flex;flex-wrap:wrap;gap:12px}}.card{{background:#121d30;padding:16px;border:1px solid #26364e;border-radius:10px}}table{{border-collapse:collapse;width:100%;margin-top:20px}}td,th{{padding:10px;border-bottom:1px solid #26364e;text-align:left;vertical-align:top}}pre{{white-space:pre-wrap;overflow-wrap:anywhere}}</style></head><body><main><h1>ShellHunt Security Scan</h1><p>Version {html.escape(report['version'])} · {html.escape(report['generated_utc'])}</p><div class="cards">{cards}</div><table><thead><tr><th>File</th><th>Risk</th><th>Score</th><th>Bytes</th><th>SHA-256</th><th>Evidence</th><th>Notes</th></tr></thead><tbody>{''.join(rows)}</tbody></table>{guide_html}<p>{html.escape(report['notice'])}</p></main></body></html>"""
     _write_text(destination, doc)
 
 
@@ -306,6 +334,7 @@ def build_sarif_report(report: dict) -> dict:
                     "generated_utc": report["generated_utc"],
                     "summary": report["summary"],
                     "notice": report["notice"],
+                    "remediation_guide": report.get("remediation_guide"),
                 },
             }
         ],
