@@ -7,22 +7,18 @@ description: "ShellHunt-Pro is a free, open-source defensive security tool for m
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ShellHunt-Pro — Web Shell Scanner — Multi-Language Malware &amp; Backdoor Detection</title>
+<title>ShellHunt-Pro — PHP Web Shell Detection &amp; Web Shell Scanner</title>
 <meta name="description" content="ShellHunt-Pro is a free, open-source defensive security tool for multi-language web shell detection (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) and static security analysis. Web shell scanner with Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes.">
-<meta name="keywords" content="web shell scanner, webshell detection, malware detection, backdoor scanner, php security, asp jsp nodejs python powershell, yara rules, taint analysis, deobfuscation, file integrity monitoring, static analysis, SARIF, incident response, blue team, defensive security tool">
-<script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ShellHunt-Pro","applicationCategory":"SecurityApplication","operatingSystem":"Windows, Linux, macOS","description":"Free open-source defensive web shell scanner: multi-language malware and backdoor detection with AST taint analysis, YARA-style rules, deobfuscation and file integrity monitoring.","url":"https://zohaibanwar77.github.io/ShellHunt-Pro/","downloadUrl":"https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest","softwareVersion":"5.0.0","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Zohaib Anwar","url":"https://github.com/zohaibanwar77"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
-</script>
-
+<meta name="keywords" content="php web shell detection, web shell scanner, static security analysis, defensive security tool, malware detection, SARIF, incident response, blue team, windows security tool">
 <meta name="author" content="Zohaib Anwar">
 <link rel="canonical" href="https://zohaibanwar77.github.io/ShellHunt-Pro/">
 <meta property="og:type" content="website">
-<meta property="og:title" content="ShellHunt-Pro — Web Shell Scanner — Malware &amp; Backdoor Detection">
+<meta property="og:title" content="ShellHunt-Pro — PHP Web Shell Detection &amp; Static Security Analysis">
 <meta property="og:description" content="Free open-source web shell scanner with neon Windows GUI, CLI, SARIF export and CI exit codes. Read-only static analysis — scanned files are never executed.">
 <meta property="og:url" content="https://zohaibanwar77.github.io/ShellHunt-Pro/">
 <meta property="og:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v3.3.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="ShellHunt-Pro — Web Shell Scanner — Multi-Language Malware &amp; Backdoor Detection">
+<meta name="twitter:title" content="ShellHunt-Pro — PHP Web Shell Detection &amp; Web Shell Scanner">
 <meta name="twitter:description" content="Defensive PHP web shell detection and static security analysis. Windows GUI + CLI, SARIF, allowlist, CI-ready.">
 <meta name="twitter:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v3.3.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 88 22 82 62 50 94 18 62 12 22Z' fill='%230a1c38' stroke='%2320c8ff' stroke-width='6'/%3E%3Cpath d='M34 50l11 11 22-24' fill='none' stroke='%23a8f1ff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
@@ -225,15 +221,16 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
 .foot-contact .f-em{background:linear-gradient(140deg,#7c5cff,#20c8ff)}
 @media(max-width:600px){.contact-btn{width:60px;height:60px;border-radius:18px}.contact-btn svg{width:28px;height:28px}.contact-row{gap:20px}}
 
-/* scroll-slide-vibe: sections slide in like slides while scrolling */
-.reveal{opacity:0;transform:translateY(48px) scale(.985);filter:blur(6px);transition:opacity .95s cubic-bezier(.22,1,.36,1) var(--d,0ms),transform .95s cubic-bezier(.22,1,.36,1) var(--d,0ms),filter .95s cubic-bezier(.22,1,.36,1) var(--d,0ms);will-change:opacity,transform}
-.reveal[data-slide="left"]{transform:translateX(-58px) translateY(16px) scale(.99)}
-.reveal[data-slide="right"]{transform:translateX(58px) translateY(16px) scale(.99)}
-.reveal[data-slide="zoom"]{transform:translateY(30px) scale(.94)}
-.reveal.in{opacity:1;transform:none;filter:none}
-.reveal.in .card,.reveal.in .step,.reveal.in .lang-chips span,.reveal.in .v4-stats div{animation:slideUpIn .85s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--d,0ms)}
+/* scroll-slide-vibe replay: sections slide in EVERY scroll, direction-aware */
+.reveal{--sy:1;opacity:0;transform:translateY(calc(var(--sy)*54px)) scale(.982) rotate(calc(var(--sy)*.45deg));filter:blur(7px);transition:opacity .55s ease,transform .55s ease,filter .55s ease;will-change:opacity,transform}
+.reveal[data-from="top"]{--sy:-1}
+.reveal[data-slide="left"]{transform:translateX(-64px) translateY(calc(var(--sy)*18px)) scale(.99) rotate(calc(var(--sy)*-.6deg))}
+.reveal[data-slide="right"]{transform:translateX(64px) translateY(calc(var(--sy)*18px)) scale(.99) rotate(calc(var(--sy)*.6deg))}
+.reveal[data-slide="zoom"]{transform:translateY(calc(var(--sy)*34px)) scale(.93)}
+.reveal.in{opacity:1;transform:none;filter:none;transition:opacity 1.05s cubic-bezier(.16,1.25,.3,1) var(--d,0ms),transform 1.05s cubic-bezier(.16,1.25,.3,1) var(--d,0ms),filter .9s cubic-bezier(.22,1,.36,1) var(--d,0ms)}
+.reveal.in .card,.reveal.in .step,.reveal.in .lang-chips span,.reveal.in .v4-stats div{animation:slideUpIn .9s cubic-bezier(.16,1.2,.3,1) backwards;animation-delay:var(--d,0ms)}
 @keyframes slideUpIn{from{opacity:0;transform:translateY(38px) scale(.98)}to{opacity:1;transform:none}}
-@media(max-width:640px){.reveal[data-slide="left"],.reveal[data-slide="right"]{transform:translateY(40px) scale(.99)}}
+@media(max-width:640px){.reveal[data-slide="left"],.reveal[data-slide="right"]{transform:translateY(calc(var(--sy)*44px)) scale(.99)}}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}.reveal.in .card,.reveal.in .step{animation:none!important}}
 
 @media(max-width:900px){
@@ -508,13 +505,15 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
   if (reduced || !("IntersectionObserver" in window)) {
     els.forEach(function(e){ e.classList.add("in"); });
   } else {
+    /* replay every scroll: toggle in/out, direction-aware */
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
-        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        var el = en.target;
+        if (en.isIntersecting && en.intersectionRatio >= 0.08) { el.classList.add("in"); }
+        else if (!en.isIntersecting) { el.dataset.from = (en.boundingClientRect.top > 0 ? "bottom" : "top"); el.classList.remove("in"); }
       });
-    }, {threshold: 0.08, rootMargin: "0px 0px -6% 0px"});
+    }, {threshold: [0, 0.08, 0.2], rootMargin: "-7% 0px -7% 0px"});
     els.forEach(function(e){ io.observe(e); });
-    setTimeout(function(){ els.forEach(function(e){ e.classList.add("in"); }); }, 3000);
     var orbs = document.querySelectorAll(".glow-orb"), ticking = false;
     window.addEventListener("scroll", function(){
       if (ticking) return; ticking = true;
