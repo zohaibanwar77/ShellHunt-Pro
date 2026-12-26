@@ -12,8 +12,23 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 > **Version note:** **v4.0.0** is the latest published release,
 > including the Windows installer on the
 > [v4.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v4.0.0).
-> **v4.1.0–v4.4.0** upgrades are merged on `main`; their installer
+> **v4.1.0–v5.0.0** upgrades are merged on `main`; their installer
 > ships with the next release.
+
+## What's new in v5.0.0 (unreleased)
+
+- **YARA-style rules:** built-in rules (request+eval, encoded loader,
+  upload shell) plus import of your own `.yar`/`.yara` files via
+  `--yara` CLI flag or the GUI Custom Rules picker. Dependency-free
+  subset engine (text/nocase, regex and hex strings; `and`/`or`/`not`,
+  `any/all/N of them`, `filesize`) so the installer stays
+  self-contained — no native yara-python needed. Matches report rule
+  name, matched strings and severity with why/fix guidance.
+- **Integrity monitoring:** save a SHA-256 baseline from the GUI
+  (Overview → Baseline) and compare any later scan (Overview →
+  Integrity) for new / modified / deleted file alerts; results are
+  included in exported reports. CLI `--save-baseline` /
+  `--compare-baseline` already supported and unchanged.
 
 ## What's new in v4.4.0 (unreleased)
 

@@ -19,6 +19,7 @@ from typing import Callable, Iterable
 
 from shellhunt.deobfuscate import decode_layers, high_entropy_segments
 from shellhunt.taint import analyze_taint
+from shellhunt.yara_rules import YaraRule, default_yara_rules
 
 DEFAULT_EXTENSIONS = {
     ".php", ".phtml", ".php3", ".php4", ".php5", ".asp", ".aspx",
@@ -48,6 +49,7 @@ DEFAULT_WEIGHTS = {
     "decoded_payload": 22,
     "high_entropy": 10,
     "taint_flow": 35,
+    "yara_match": 30,
 }
 DEFAULT_PATTERNS = {
     "command_execution": [
@@ -260,6 +262,12 @@ CATEGORY_GUIDANCE = {
         "Never let request data reach eval/shell/include/file-write. "
         "Validate against a fixed allow-list, use parameterized APIs, "
         "and remove the file if it is not part of your application.",
+    ),
+    "yara_match": (
+        "A YARA-style rule matched this file — the rule author marked "
+        "this string combination as a shell/malware indicator.",
+        "Review the matched strings in context; if the file is not part "
+        "of your application, remove it and follow the Remediation Guide.",
     ),
     "hidden_name": (
         "Dot-files are easy to overlook during manual cleanup.",
@@ -575,7 +583,7 @@ def _dangerous_categories(text: str, rules: dict) -> set[str]:
     return found
 
 
-def analyze_content(text: str, rules: dict | None = None, filename: str = "") -> list[Finding]:
+def analyze_content(text: str, rules: dict | None = None, filename: str = "", yara_rules: list[YaraRule] | None = None) -> list[Finding]:
     rules = rules or load_rules()
     findings: list[Finding] = []
     for category, patterns in rules["patterns"].items():
@@ -650,6 +658,19 @@ def analyze_content(text: str, rules: dict | None = None, filename: str = "") ->
                 flow.evidence,
             )
         )
+    for rule in (default_yara_rules() if yara_rules is None else yara_rules):
+        matched = rule.match(text)
+        if matched:
+            findings.append(
+                Finding(
+                    "yara_match",
+                    f"YARA rule {rule.name} matched"
+                    + (f": {rule.description}" if rule.description else ""),
+                    None,
+                    f"rule: {rule.name} | strings: {', '.join(matched)}"
+                    f" | severity: {rule.severity}",
+                )
+            )
     for line, entropy, evidence in high_entropy_segments(text):
         findings.append(
             Finding(
@@ -716,6 +737,7 @@ def scan_directory(
     progress_callback: Callable[[int, int, str], None] | None = None,
     cancel_check: Callable[[], bool] | None = None,
     allowlist: Allowlist | None = None,
+    yara_rules: list[YaraRule] | None = None,
 ) -> list[FileResult]:
     root = root.expanduser().resolve()
     if not root.exists() or not root.is_dir():
@@ -791,7 +813,7 @@ def scan_directory(
                     result.error = "Skipped: binary content detected"
                 else:
                     content = raw.decode("utf-8", errors="replace")
-                    result.findings = analyze_content(content, rules, path.name)
+                    result.findings = analyze_content(content, rules, path.name, yara_rules)
                     suffixes = [
                         suffix.lower() for suffix in path.suffixes
                     ]

@@ -14,6 +14,7 @@ from .reporting import (
     write_sarif_report,
     write_text_report,
 )
+from .yara_rules import default_yara_rules, load_yara_rules
 from .scanner import (
     FileResult,
     compare_baseline,
@@ -55,6 +56,11 @@ def make_parser() -> argparse.ArgumentParser:
         help="Output report path prefix",
     )
     parser.add_argument("--rules", help="Optional custom JSON rules file")
+    parser.add_argument(
+        "--yara",
+        help="Optional YARA-style rules file (.yar/.yara) added to the "
+             "built-in rules",
+    )
     parser.add_argument(
         "--allowlist",
         help=(
@@ -131,6 +137,8 @@ def main(argv: list[str] | None = None) -> int:
             rules,
             set(args.exclude_dir),
             allowlist=allowlist,
+            yara_rules=(default_yara_rules() + load_yara_rules(Path(args.yara)))
+            if args.yara else None,
         )
         changes = None
         if args.compare_baseline:
