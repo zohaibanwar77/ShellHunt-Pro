@@ -82,9 +82,9 @@ jobs:
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
-          name: ShellHunt-Windows-v3.3.0
+          name: ShellHunt-Windows-v4.0.0
           path: |
-            source/dist/installer/ShellHunt-Setup-3.3.0-Windows-x64.exe
+            source/dist/installer/ShellHunt-Setup-4.0.0-Windows-x64.exe
             source/dist/ShellHunt/
             source/dependency-license-audit.txt
           if-no-files-found: error
@@ -101,19 +101,20 @@ jobs:
           $version = $tag.TrimStart('v')
           $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"
           $notes = @"
-          ## ShellHunt-Pro $tag — Windows Desktop
+          ## ShellHunt-Pro v4.0.0 — Windows Desktop
 
-          Defensive PHP web-shell detection and static security analysis.
+          Defensive multi-language web-shell detection and static security analysis.
 
-          ### Highlights
-          - Reference-matched neon dashboard with Quick Scan and a full Scan Report panel on Overview (real scan data only)
-          - GUI/installer parity: the Windows EXE bundles the identical desktop GUI source, with EXE/installer icon and wizard artwork generated from the same in-app brand mark
-          - CI exit codes (--fail-on), SARIF 2.1.0 export and allowlist suppression
-          - Context signals no longer flag otherwise clean files; HTML reports include finding line numbers
-          - pyproject packaging with a shellhunt console script
+          ### What's new in v4.0.0
+          - 🌐 Multi-language rules — ASP/ASPX, JSP, Node.js, Python and PowerShell web shells, not only PHP
+          - 🎯 Correlation scoring — dangerous combinations score higher, fewer false alarms, plain verdict per file
+          - 💡 Why + How to fix — every finding explained in JSON, TXT, HTML, SARIF reports and GUI
+          - 🛡️ Tampering checks — double-extension files, suspicious .htaccess, weakened web.config
+          - ✅ 51 tests passing, GUI/installer parity (neon dashboard, Quick Scan, full Scan Report)
 
           ### Download
-          Run ShellHunt-Setup-$version-Windows-x64.exe (Windows 10/11 x64, per-user install, no separate Python required). The installer is not code-signed, so Windows SmartScreen may show an unrecognized-publisher warning; only download from this official repository.
+          Run ShellHunt-Setup-4.0.0-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required).           
+          > ⚠️ SmartScreen note: installer not yet code-signed; Windows may warn — click More info → Run anyway. Only download from this official repository. Code signing planned as the project grows.
           "@
           $notes | Out-File -FilePath release-notes.md -Encoding utf8
           gh release create $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md $installer source/dependency-license-audit.txt
