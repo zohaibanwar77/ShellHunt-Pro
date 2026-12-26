@@ -1,14 +1,14 @@
 ---
 layout: none
-title: "ShellHunt-Pro — PHP Web Shell Detection & Web Shell Scanner"
-description: "ShellHunt-Pro is a free, open-source defensive security tool for PHP web shell detection and static security analysis. Web shell scanner with Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes."
+title: "ShellHunt-Pro — Multi-Language Web Shell Detection & Web Shell Scanner"
+description: "ShellHunt-Pro is a free, open-source defensive security tool for multi-language web shell detection (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) and static security analysis. Web shell scanner with Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes."
 ---
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ShellHunt-Pro — PHP Web Shell Detection &amp; Web Shell Scanner</title>
-<meta name="description" content="ShellHunt-Pro is a free, open-source defensive security tool for PHP web shell detection and static security analysis. Web shell scanner with Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes.">
+<meta name="description" content="ShellHunt-Pro is a free, open-source defensive security tool for multi-language web shell detection (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) and static security analysis. Web shell scanner with Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes.">
 <meta name="keywords" content="php web shell detection, web shell scanner, static security analysis, defensive security tool, malware detection, SARIF, incident response, blue team, windows security tool">
 <meta name="author" content="Zohaib Anwar">
 <link rel="canonical" href="https://zohaibanwar77.github.io/ShellHunt-Pro/">
@@ -254,10 +254,10 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
   <header class="hero">
     <svg class="shield" viewBox="0 0 100 100" role="img" aria-label="ShellHunt-Pro shield logo"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#20c8ff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><path d="M50 4 88 22 82 62 50 94 18 62 12 22Z" fill="#0a1c38" stroke="url(#hg)" stroke-width="4"/><path d="M50 15 77 28 72 58 50 82 28 58 23 28Z" fill="#0d2a52" stroke="#3f7fff" stroke-width="2"/><path d="M36 42c3-9 8-13 14-13s11 4 14 13l-2 17c-4 4-8 6-12 6s-8-2-12-6Z" fill="#020817"/><path d="M41 47l6-2M53 45l6 2" stroke="#42d7ff" stroke-width="3" stroke-linecap="round"/><circle cx="68" cy="68" r="11" fill="rgba(15,49,88,.95)" stroke="#d8f4ff" stroke-width="4"/><path d="M76 76l11 11" stroke="#e8f8ff" stroke-width="6" stroke-linecap="round"/></svg>
     <p class="eyebrow">Defensive Security Tool</p>
-    <h1>ShellHunt<span class="grad">-Pro</span><br>PHP Web Shell Detection<br>&amp; Static Security Analysis</h1>
-    <p class="sub"><strong>ShellHunt-Pro is a free, open-source web shell scanner</strong> that finds suspicious PHP web shells and malicious scripts hiding in a website's files. Read-only static analysis only — scanned files are never executed, edited or deleted, so it is safe for incident-response triage.</p>
+    <h1>ShellHunt<span class="grad">-Pro</span><br>Multi-Language Web Shell Detection<br>&amp; Static Security Analysis</h1>
+    <p class="sub"><strong>ShellHunt-Pro is a free, open-source web shell scanner</strong> that finds suspicious web shells and malicious scripts (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) hiding in a website's files. Read-only static analysis only — scanned files are never executed, edited or deleted, so it is safe for incident-response triage.</p>
     <div class="badges" aria-label="Highlights">
-      <span class="badge"><b>v3.3.0</b> released</span>
+      <span class="badge"><b>v3.3.0</b> installer released</span><span class="badge"><b>v4.0.0</b> source merged — signed installer coming</span>
       <span class="badge">Windows GUI</span>
       <span class="badge">CLI + CI</span>
       <span class="badge">SARIF 2.1.0</span>
@@ -286,6 +286,18 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <pre id="termOut" aria-live="off"></pre>
     </div>
   </header>
+
+  <section id="whats-new" class="reveal">
+    <p class="eyebrow">What's New in v4.0.0</p>
+    <h2>Smarter, broader, clearer</h2>
+    <div class="grid">
+      <article class="card"><h3>🌐 Multi-Language Rules</h3><p>Detection now covers ASP/ASPX, JSP, Node.js, Python and PowerShell web shells — not only PHP.</p></article>
+      <article class="card"><h3>🎯 Correlation Scoring</h3><p>Dangerous signal combinations score higher, single weak signals score lower — fewer false alarms, plain verdict per file.</p></article>
+      <article class="card"><h3>💡 Why + How to Fix</h3><p>Every finding explains why it matters and how to fix it, in JSON, TXT, HTML, SARIF reports and the GUI.</p></article>
+      <article class="card"><h3>🛡️ Tampering Checks</h3><p>Double-extension files, suspicious .htaccess rules and weakened web.config settings are flagged.</p></article>
+    </div>
+    <p class="sub">v4.0.0 source is merged on GitHub. The signed Windows installer will ship after SignPath code-signing approval, so SmartScreen warnings disappear. Until then, the v3.3.0 installer below remains the download.</p>
+  </section>
 
   <section id="features" class="reveal">
     <p class="eyebrow">Features</p>
