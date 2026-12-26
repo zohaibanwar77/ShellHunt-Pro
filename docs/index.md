@@ -119,6 +119,24 @@ h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:tex
 .cursor{display:inline-block;width:9px;height:1.05em;background:var(--cyan);vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 
+
+/* v4 showcase */
+#whats-new{position:relative}
+#whats-new h2{background:linear-gradient(92deg,#fff,#7dd7ff 45%,#ff5c7a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v4-cards{grid-template-columns:repeat(2,1fr)}
+.v4-cards .card{position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(20,44,84,.92),rgba(10,18,38,.94))}
+.v4-cards .card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:linear-gradient(90deg,var(--cyan),#7c5cff,#ff365e);background-size:200% 100%;animation:v4shine 3.2s linear infinite}
+.v4-cards .card:hover{border-color:#ff5c7a;box-shadow:0 24px 50px rgba(0,0,0,.55),0 0 38px rgba(255,54,94,.25)}
+@keyframes v4shine{to{background-position:200% 0}}
+.lang-chips{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;margin:26px 0 4px}
+.lang-chips span{padding:7px 16px;border-radius:999px;font-weight:800;font-size:.86rem;color:#eaf7ff;border:1px solid rgba(32,200,255,.45);background:linear-gradient(120deg,rgba(32,200,255,.16),rgba(255,54,94,.16));animation:floaty 4.5s ease-in-out infinite}
+.lang-chips span:nth-child(2n){animation-delay:.7s}.lang-chips span:nth-child(3n){animation-delay:1.3s}
+.v4-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:30px}
+.v4-stats div{text-align:center;padding:20px 10px;border-radius:16px;border:1px solid var(--line);background:rgba(13,30,58,.7)}
+.v4-stats b{display:block;font-size:1.7rem;background:linear-gradient(90deg,var(--cyan),#ff5c7a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.v4-stats small{color:var(--muted);font-weight:700}
+@media(max-width:760px){.v4-cards,.v4-stats{grid-template-columns:1fr 1fr}}
+
 /* cards */
 .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:38px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:28px 26px;transition:.3s;backdrop-filter:blur(8px)}
@@ -290,12 +308,14 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
   <section id="whats-new" class="reveal">
     <p class="eyebrow">What's New in v4.0.0</p>
     <h2>Smarter, broader, clearer</h2>
-    <div class="grid">
+    <div class="cards v4-cards">
       <article class="card"><h3>🌐 Multi-Language Rules</h3><p>Detection now covers ASP/ASPX, JSP, Node.js, Python and PowerShell web shells — not only PHP.</p></article>
       <article class="card"><h3>🎯 Correlation Scoring</h3><p>Dangerous signal combinations score higher, single weak signals score lower — fewer false alarms, plain verdict per file.</p></article>
       <article class="card"><h3>💡 Why + How to Fix</h3><p>Every finding explains why it matters and how to fix it, in JSON, TXT, HTML, SARIF reports and the GUI.</p></article>
       <article class="card"><h3>🛡️ Tampering Checks</h3><p>Double-extension files, suspicious .htaccess rules and weakened web.config settings are flagged.</p></article>
     </div>
+    <div class="lang-chips"><span>PHP</span><span>ASP / ASPX</span><span>JSP</span><span>Node.js</span><span>Python</span><span>PowerShell</span></div>
+    <div class="v4-stats"><div><b>6</b><small>Languages covered</small></div><div><b>51</b><small>Tests passing</small></div><div><b>4</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
     <p class="sub">v4.0.0 source is merged on GitHub. The signed Windows installer will ship after SignPath code-signing approval, so SmartScreen warnings disappear. Until then, the v3.3.0 installer below remains the download.</p>
   </section>
 
