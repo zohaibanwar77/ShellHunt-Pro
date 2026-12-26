@@ -4,6 +4,28 @@ All notable changes to ShellHunt-Pro are documented here. The latest
 published release is **3.3.0** (2026-12-25), with a Windows installer
 published on the GitHub Release. The previous release was **3.1.0**.
 
+## [4.0.0] - Unreleased
+
+### Added
+
+- Multi-language detection rules for ASP/ASPX, JSP, Node.js, Python and
+  PowerShell web shells/backdoors, in the existing rules architecture
+  (`rules.json` regenerated from the built-in defaults).
+- Correlation scoring: synergy bonuses for dangerous category
+  combinations, dampening of single weak signals, and a plain-language
+  per-file verdict.
+- Per-finding why/fix explanations in JSON, TXT, HTML and SARIF reports
+  and in the GUI finding-details dialog.
+- Double-extension filename detection, suspicious `.htaccess` execution
+  rules and weakened `web.config` protection checks; `.htaccess` and
+  `web.config` are now scanned by name.
+- 12 new v4 tests (51 total).
+
+### Changed
+
+- Package and installer version bumped to 4.0.0 (parity preserved). The
+  published download remains v3.3.0 until the signed v4 release ships.
+
 ## [3.3.0] - 2026-12-25
 
 ### Added

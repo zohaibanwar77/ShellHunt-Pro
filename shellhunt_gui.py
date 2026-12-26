@@ -1082,7 +1082,9 @@ class ShellHuntWindow(QMainWindow):
     def show_changelog(self):
         QMessageBox.information(
             self, f"ShellHunt-Pro v{APP_VERSION}",
-            "• Reference-matched neon dashboard using real scan data only\n"
+            "• v4: ASP/JSP/Node/Python/PowerShell rules + correlation scoring\n"
+            "• Per-finding why/fix explanations and file verdicts\n"
+            "• Double-extension, .htaccess and web.config tampering checks\n"
             "• CI --fail-on exit codes, SARIF 2.1.0 export, allowlist\n"
             "• Context signals no longer flag otherwise clean files\n"
             "• HTML reports include finding line numbers\n"
@@ -1365,13 +1367,17 @@ class ShellHuntWindow(QMainWindow):
         result = next((r for r in self.results if r.path == path_item.text()), None)
         if result is None:
             return
-        details = [f"File: {result.path}", f"Risk: {result.risk}", f"Score: {result.score}/100", f"SHA-256: {result.sha256 or 'Unavailable'}", ""]
+        details = [f"File: {result.path}", f"Risk: {result.risk}", f"Score: {result.score}/100", f"Verdict: {getattr(result, 'verdict', '')}", f"SHA-256: {result.sha256 or 'Unavailable'}", ""]
         for finding in result.findings:
             details.append(f"[{finding.category}] {finding.description}")
             if finding.line:
                 details.append(f"Line: {finding.line}")
             if finding.evidence:
                 details.append(f"Evidence: {finding.evidence}")
+            if getattr(finding, "why", ""):
+                details.append(f"Why it matters: {finding.why}")
+            if getattr(finding, "fix", ""):
+                details.append(f"How to fix: {finding.fix}")
             details.append("")
         if result.error:
             details.append(f"Note: {result.error}")

@@ -26,6 +26,9 @@ _CATEGORY_DESCRIPTIONS = {
     "hidden_name": "Filename begins with a dot (context signal).",
     "unusual_location": "Located in a watched directory (context signal).",
     "recently_modified": "Recently modified file (context signal).",
+    "double_extension": "Double-extension filename trick.",
+    "htaccess_tampering": "Suspicious .htaccess execution rule.",
+    "config_tampering": "Weakened ASP.NET web.config protection.",
 }
 
 
@@ -105,6 +108,7 @@ def write_text_report(report: dict, destination: Path) -> None:
         lines += [
             f"[{item['risk'].upper()}] Score {item['score']:>3}/100  "
             f"{item['path']}{marker}",
+            f"  Verdict: {item.get('verdict', '')}",
             f"  Size: {item['size_bytes']} bytes | "
             f"Modified: {item['modified_utc']}",
         ]
@@ -125,6 +129,10 @@ def write_text_report(report: dict, destination: Path) -> None:
             )
             if finding["evidence"]:
                 lines.append(f"    Evidence: {finding['evidence']}")
+            if finding.get("why"):
+                lines.append(f"    Why it matters: {finding['why']}")
+            if finding.get("fix"):
+                lines.append(f"    How to fix: {finding['fix']}")
         if not item["findings"] and not item["error"]:
             lines.append("  No configured indicators found.")
         lines.append("")
@@ -144,11 +152,14 @@ def write_html_report(report: dict, destination: Path) -> None:
     for item in report["results"]:
         if item["findings"]:
             findings = "<ul>" + "".join(
-                "<li><b>{}</b>{}: {}<pre>{}</pre></li>".format(
+                "<li><b>{}</b>{}: {}<pre>{}</pre>"
+                "<br><i>Why:</i> {}<br><i>Fix:</i> {}</li>".format(
                     html.escape(f["category"]),
                     f" (line {f['line']})" if f.get("line") else "",
                     html.escape(f["description"]),
                     html.escape(f["evidence"]),
+                    html.escape(f.get("why", "")),
+                    html.escape(f.get("fix", "")),
                 )
                 for f in item["findings"]
             ) + "</ul>"
@@ -215,6 +226,10 @@ def build_sarif_report(report: dict) -> dict:
             if finding.get("line"):
                 physical["region"] = {"startLine": finding["line"]}
             message = finding["description"]
+            if finding.get("why"):
+                message = f"{message} Why: {finding['why']}"
+            if finding.get("fix"):
+                message = f"{message} Fix: {finding['fix']}"
             if finding.get("evidence"):
                 message = f"{message} Evidence: {finding['evidence']}"
             result = {
