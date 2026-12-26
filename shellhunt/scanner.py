@@ -19,9 +19,12 @@ from typing import Callable, Iterable
 
 DEFAULT_EXTENSIONS = {
     ".php", ".phtml", ".php3", ".php4", ".php5", ".asp", ".aspx",
-    ".ashx", ".asmx", ".jsp", ".jspx", ".js", ".py", ".pl", ".cgi",
-    ".sh", ".ps1",
+    ".ashx", ".asmx", ".axd", ".jsp", ".jspx", ".jspa", ".jsw", ".jsv",
+    ".jspf", ".js", ".mjs", ".cjs", ".py", ".pyw", ".pl", ".cgi",
+    ".sh", ".ps1", ".psm1", ".cfm", ".rb", ".erb", ".shtml", ".config",
 }
+# Server config files whose name matters more than their suffix.
+SPECIAL_FILENAMES = {".htaccess", "web.config"}
 DEFAULT_WATCH_DIRS = {"uploads", "upload", "tmp", "temp", "cache", "backup"}
 DEFAULT_WEIGHTS = {
     "command_execution": 25,
@@ -36,33 +39,103 @@ DEFAULT_WEIGHTS = {
     "hidden_name": 8,
     "unusual_location": 8,
     "recently_modified": 5,
+    "double_extension": 15,
+    "htaccess_tampering": 20,
+    "config_tampering": 15,
 }
 DEFAULT_PATTERNS = {
     "command_execution": [
-        r"\b(?:shell_exec|exec|system|passthru|popen|proc_open)\s*\(",
-        r"\bRuntime\s*[.+]\s*getRuntime\s*\(\s*\)\s*[.+]\s*exec\s*\(",
+        r"\b(?:shell_exec|passthru|proc_open)\s*\(",
+        r"\b(?:exec|system|popen)\s*\(\s*\$",
+        r"\bRuntime\s*\.\s*getRuntime\s*\(\s*\)\s*\.\s*exec\s*\(",
         r"\bProcessBuilder\s*\(",
-        r"\bWScript\s*[.+]\s*Shell\b",
+        r"\bWScript\s*\.\s*Shell\b",
+        r"\bServer\s*\.\s*CreateObject\s*\(\s*[\"']WScript\.Shell",
+        r"\bCreateObject\s*\(\s*[\"'](?:WScript\.Shell|Shell\.Application)",
+        r"\bchild_process\b",
+        r"\b(?:execSync|spawnSync|execFile)\s*\(",
+        r"\bos\s*\.\s*(?:system|popen)\s*\(",
+        r"\bsubprocess\s*\.\s*(?:Popen|call|run|check_output)\s*\(",
+        r"\bpty\s*\.\s*spawn\s*\(",
+        r"\bInvoke-Expression\b|\bIEX\s*\(",
+        r"\bStart-Process\b[^\n]*-WindowStyle\s+Hidden",
+        r"-EncodedCommand\b",
     ],
     "code_evaluation": [
-        r"\beval\s*\(",
-        r"\bassert\s*\(",
-        r"\b(?:ScriptEngine|eval)\b",
+        r"\beval\s*\(\s*\$",
+        r"\bassert\s*\(\s*\$",
+        r"\bcreate_function\s*\(",
+        r"\bpreg_replace\s*\(\s*[\"'][^\"']*/e[\"']",
+        r"\bScriptEngine\b[^\n]*\.\s*eval\s*\(",
+        r"\bnew\s+Function\s*\(",
+        r"\bvm\s*\.\s*runIn(?:New)?Context\s*\(",
+        r"\bExecute(?:Global)?\s*\(\s*(?:Request|Session)",
+        r"(?<![\w.])(?:eval|exec|compile)\s*\(\s*(?:request|input|data|code|payload)",
+        r"\b__import__\s*\(\s*(?:request|input|data)",
+        r"\[ScriptBlock\]\s*::\s*Create\s*\(",
     ],
     "file_writing": [
-        r"\b(?:file_put_contents|fwrite|fopen|move_uploaded_file)\s*\(",
-        r"\b(?:FileOutputStream|Files\s*[.+]\s*write)\b",
+        r"\b(?:file_put_contents|move_uploaded_file)\s*\(",
+        r"\b(?:fwrite|fopen)\s*\(\s*\$",
+        r"\bFileOutputStream\s*\(",
+        r"\bFiles\s*\.\s*write\s*\(",
+        r"\bScripting\.FileSystemObject\b",
+        r"\bCreateTextFile\s*\(",
+        r"\bfs\s*\.\s*(?:writeFile|writeFileSync|createWriteStream)\s*\(",
+        r"\bopen\s*\([^)]*,\s*[\"'][wa]b?[\"']\s*\)",
+        r"\bshutil\s*\.\s*(?:copy|move)\s*\(",
+        r"\b(?:Out-File|Set-Content|Add-Content)\b[^\n]*\.(?:php|asp|aspx|jsp|ps1)",
     ],
     "payload_decoding": [
         r"\b(?:base64_decode|gzinflate|gzuncompress|str_rot13|hex2bin)\s*\(",
+        r"\bConvert\s*\.\s*FromBase64String\s*\(",
+        r"\bBase64\s*\.\s*getDecoder\s*\(",
+        r"\batob\s*\(",
+        r"\bBuffer\s*\.\s*from\s*\([^)]*[\"']base64[\"']",
+        r"\bbase64\s*\.\s*b64decode\s*\(",
+        r"\bcodecs\s*\.\s*decode\s*\([^)]*rot",
+        r"\[Convert\]\s*::\s*FromBase64String\s*\(",
     ],
     "remote_fetch": [
         r"\b(?:curl_exec|curl_init|fsockopen|pfsockopen)\s*\(",
-        r"\bfile_get_contents\s*\(\s*['\"]https?://",
+        r"\bfile_get_contents\s*\(\s*[\"']https?://",
+        r"\b(?:MSXML2\.XMLHTTP|Server\.XMLHTTP|WinHttp\.WinHttpRequest)\b",
+        r"\bHttpURLConnection\b",
+        r"\bopenStream\s*\(\s*\)",
+        r"\bfetch\s*\(\s*[\"']https?://",
+        r"\baxios\s*\.\s*(?:get|post)\s*\(",
+        r"\brequests\s*\.\s*(?:get|post)\s*\(\s*[\"']https?://",
+        r"\burllib\s*\.\s*request\s*\.\s*urlopen\s*\(",
+        r"\b(?:Invoke-WebRequest|Invoke-RestMethod|DownloadString|DownloadFile)\b",
+        r"\bNet\.WebClient\b",
     ],
-    "request_input": [r"\$_(?:GET|POST|REQUEST|COOKIE|FILES)\b"],
+    "request_input": [
+        r"\$_(?:GET|POST|REQUEST|COOKIE|FILES)\b",
+        r"\bRequest\s*\.\s*(?:Form|QueryString|Cookies|Files)\b",
+        r"\brequest\s*\.\s*getParameter\s*\(",
+        r"\breq\s*\.\s*(?:query|body|params|headers)\b",
+        r"\brequest\s*\.\s*(?:args|form|values|files|json)\b",
+        r"\b\$_(?:SERVER)\s*\[\s*[\"']HTTP_",
+    ],
     "dynamic_include": [
         r"\b(?:include|include_once|require|require_once)\s*\(?\s*\$",
+        r"\bServer\s*\.\s*Execute\s*\(",
+        r"<!--\s*#include\s+file\s*=\s*[\"'][^\"']*\$",
+        r"<jsp:include\s+page\s*=\s*[\"'][^\"']*\$",
+        r"\brequire\s*\(\s*(?:req|request|input|data)",
+        r"\bimportlib\s*\.\s*import_module\s*\(\s*(?:request|input|data)",
+    ],
+    "htaccess_tampering": [
+        r"\bAddHandler\s+application/x-httpd-php\s+\.(?:jpg|png|gif|txt|html)",
+        r"\bAddType\s+application/x-httpd-php\s+\.(?:jpg|png|gif|txt|html)",
+        r"\bphp_value\s+auto_prepend_file\b",
+        r"\bSetHandler\s+application/x-httpd-php\b",
+    ],
+    "config_tampering": [
+        r"<httpHandlers>[\s\S]{0,400}verb\s*=\s*[\"']\*[\"']",
+        r"\btrust\s+level\s*=\s*[\"']Full[\"']",
+        r"\bvalidateRequest\s*=\s*[\"']false[\"']",
+        r"\benableViewStateMac\s*=\s*[\"']false[\"']",
     ],
 }
 
@@ -72,6 +145,114 @@ DEFAULT_PATTERNS = {
 CONTEXT_CATEGORIES = frozenset(
     {"hidden_name", "unusual_location", "recently_modified"}
 )
+
+#: Plain-language guidance per category: (why it matters, how to fix).
+CATEGORY_GUIDANCE = {
+    "command_execution": (
+        "Code that runs operating-system commands is the core of most web "
+        "shells; in a web-accessible file it can give an attacker control "
+        "of the server.",
+        "Remove the file if it is not part of your application. If the "
+        "feature is legitimate, never pass user input to a shell and run "
+        "the site with least-privilege permissions.",
+    ),
+    "code_evaluation": (
+        "Evaluating code from a string lets an attacker run arbitrary code "
+        "without uploading a new file.",
+        "Replace dynamic evaluation with fixed, reviewed logic. Treat any "
+        "eval of request data as a compromise indicator.",
+    ),
+    "file_writing": (
+        "Writing files from web code is how shells and backdoors are "
+        "planted or updated.",
+        "Restrict write access to specific upload folders, block script "
+        "execution there, and verify the file belongs to your app.",
+    ),
+    "encoded_blob": (
+        "Long high-entropy encoded text often hides a payload from simple "
+        "keyword scanners.",
+        "Decode it offline in a safe environment and compare with your "
+        "application source; remove unexplained blobs.",
+    ),
+    "obfuscation": (
+        "Obfuscation hides intent from reviewers and scanners and is rare "
+        "in legitimate hand-written code.",
+        "Review the de-obfuscated logic; replace with readable code or "
+        "remove the file.",
+    ),
+    "payload_decoding": (
+        "Decoding routines paired with evaluation or execution are a "
+        "classic staged-payload pattern.",
+        "Trace what is decoded and where it runs; remove staged loaders "
+        "that are not part of your application.",
+    ),
+    "remote_fetch": (
+        "Fetching remote content can pull in a fresh payload or act as a "
+        "command-and-control channel.",
+        "Allow-list outbound destinations, disable URL fetching where not "
+        "needed, and review the remote endpoint.",
+    ),
+    "request_input": (
+        "Request-controlled input is the trigger attackers use to drive a "
+        "shell; alone it is normal, combined with execution it is critical.",
+        "Validate and allow-list all input; never let it reach shells, "
+        "eval, includes, or file paths unsanitized.",
+    ),
+    "dynamic_include": (
+        "Including a file chosen by a variable enables local/remote file "
+        "inclusion attacks.",
+        "Use a fixed allow-list mapping instead of variable file paths.",
+    ),
+    "double_extension": (
+        "Names like shell.php.jpg or shell.jpg.php trick upload filters "
+        "and misconfigured servers into executing the file.",
+        "Rename or remove the file and enforce a strict extension "
+        "allow-list on uploads.",
+    ),
+    "htaccess_tampering": (
+        "These .htaccess rules make innocent-looking files (images, text) "
+        "execute as PHP — a common persistence trick.",
+        "Restore .htaccess from a known-good copy and audit who changed "
+        "it; block PHP execution in upload folders.",
+    ),
+    "config_tampering": (
+        "Weakened web.config settings disable built-in ASP.NET protections "
+        "and can enable shell execution.",
+        "Restore hardened settings (request validation on, view-state MAC "
+        "on, least trust) and review the change history.",
+    ),
+    "hidden_name": (
+        "Dot-files are easy to overlook during manual cleanup.",
+        "Confirm the file is expected; hidden scripts in web roots should "
+        "be removed.",
+    ),
+    "unusual_location": (
+        "Scripts in upload/cache/temp folders are a strong shell indicator "
+        "because those folders should hold data, not code.",
+        "Disable script execution in upload/cache folders and remove "
+        "unexplained scripts.",
+    ),
+    "recently_modified": (
+        "A recent change can mark the moment of compromise — or a legit "
+        "deploy.",
+        "Correlate with your deployment log; investigate changes you did "
+        "not make.",
+    ),
+}
+
+#: Synergy bonuses when dangerous categories appear together in one file.
+CORRELATION_BONUSES = {
+    frozenset({"request_input", "command_execution"}): 20,
+    frozenset({"request_input", "code_evaluation"}): 20,
+    frozenset({"request_input", "dynamic_include"}): 15,
+    frozenset({"payload_decoding", "code_evaluation"}): 15,
+    frozenset({"encoded_blob", "code_evaluation"}): 15,
+    frozenset({"encoded_blob", "command_execution"}): 15,
+    frozenset({"remote_fetch", "file_writing"}): 12,
+    frozenset({"remote_fetch", "code_evaluation"}): 15,
+    frozenset({"double_extension", "command_execution"}): 10,
+    frozenset({"htaccess_tampering", "unusual_location"}): 10,
+}
 
 BASE64_CANDIDATE = re.compile(
     r"(?<![A-Za-z0-9+/=_-])[A-Za-z0-9+/]{80,}={0,2}(?![A-Za-z0-9+/=_-])"
@@ -96,6 +277,21 @@ class Finding:
     description: str
     line: int | None = None
     evidence: str = ""
+    why: str = ""
+    fix: str = ""
+
+    def __post_init__(self) -> None:
+        if not self.why or not self.fix:
+            why, fix = CATEGORY_GUIDANCE.get(
+                self.category,
+                (
+                    "Heuristic indicator that deserves manual review.",
+                    "Review the file in context and remove it if it is "
+                    "not part of your application.",
+                ),
+            )
+            self.why = self.why or why
+            self.fix = self.fix or fix
 
 
 @dataclass
@@ -112,6 +308,7 @@ class FileResult:
     # working unchanged; evidence and score are preserved when set.
     allowlisted: bool = False
     allowlist_entry: str = ""
+    verdict: str = "Clean"
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -349,17 +546,41 @@ def analyze_content(text: str, rules: dict | None = None) -> list[Finding]:
 def calculate_score(
     findings: Iterable[Finding], weights: dict | None = None
 ) -> int:
-    """Weighted triage score for a file's findings.
+    """Correlation-aware weighted triage score for a file's findings.
 
-    Context-only categories (hidden name, watched directory, recent
-    modification) add weight only when at least one content indicator is
-    present; on their own they score 0 so clean files are not flagged.
+    Context-only categories add weight only when a content indicator is
+    present.  Dangerous combinations (e.g. request input driving command
+    execution) earn synergy bonuses, while a single weak isolated signal
+    is dampened to cut false positives.
     """
     weights = weights or DEFAULT_WEIGHTS
     categories = {finding.category for finding in findings}
-    if not categories - CONTEXT_CATEGORIES:
+    content = categories - CONTEXT_CATEGORIES
+    if not content:
         return 0
-    return min(100, sum(weights.get(category, 0) for category in categories))
+    score = sum(weights.get(category, 0) for category in categories)
+    for combo, bonus in CORRELATION_BONUSES.items():
+        if combo <= categories:
+            score += bonus
+    if len(content) >= 4:
+        score += 10
+    elif len(content) == 3:
+        score += 5
+    if len(content) == 1:
+        only = next(iter(content))
+        if weights.get(only, 0) <= 12:
+            score = int(score * 0.6)
+    return min(100, score)
+
+
+def verdict_label(score: int) -> str:
+    if score >= 60:
+        return "Likely web shell — investigate immediately"
+    if score >= 30:
+        return "Suspicious — manual review required"
+    if score > 0:
+        return "Weak indicators — verify in context"
+    return "Clean"
 
 
 def risk_label(score: int) -> str:
@@ -395,7 +616,14 @@ def scan_directory(
         for p in candidates
         if not p.is_symlink()
         and p.is_file()
-        and p.suffix.lower() in extensions
+        and (
+            p.suffix.lower() in extensions
+            or p.name.lower() in SPECIAL_FILENAMES
+            or any(
+                suffix.lower() in extensions
+                for suffix in p.suffixes[:-1]
+            )
+        )
         and not any(
             part.lower() in excluded
             for part in p.relative_to(root).parts[:-1]
@@ -413,10 +641,13 @@ def scan_directory(
             relative = path.relative_to(root)
             if any(part.lower() in excluded for part in relative.parts[:-1]):
                 continue
-            if (
-                path.is_symlink()
-                or not path.is_file()
-                or path.suffix.lower() not in extensions
+            if path.is_symlink() or not path.is_file() or (
+                path.suffix.lower() not in extensions
+                and path.name.lower() not in SPECIAL_FILENAMES
+                and not any(
+                    suffix.lower() in extensions
+                    for suffix in path.suffixes[:-1]
+                )
             ):
                 continue
             stat = path.stat(follow_symlinks=False)
@@ -441,6 +672,21 @@ def scan_directory(
                 else:
                     content = raw.decode("utf-8", errors="replace")
                     result.findings = analyze_content(content, rules)
+                    suffixes = [
+                        suffix.lower() for suffix in path.suffixes
+                    ]
+                    if len(suffixes) >= 2 and any(
+                        suffix in extensions for suffix in suffixes[:-1]
+                    ) and suffixes[-1] in extensions | {
+                        ".jpg", ".jpeg", ".png", ".gif", ".txt", ".html",
+                    }:
+                        result.findings.append(
+                            Finding(
+                                "double_extension",
+                                "Double-extension filename: "
+                                + path.name,
+                            )
+                        )
                     # Context signals only annotate files that already
                     # have a content indicator; a clean file stays clean
                     # even if it is hidden, in a watched directory, or
@@ -473,6 +719,7 @@ def scan_directory(
                         result.findings, rules["weights"]
                     )
                     result.risk = risk_label(result.score)
+                    result.verdict = verdict_label(result.score)
             except OSError as exc:
                 result.error = f"Read error: {exc}"
             results.append(result)

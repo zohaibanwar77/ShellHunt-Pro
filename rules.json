@@ -1,30 +1,44 @@
 {
   "extensions": [
+    ".ashx",
+    ".asmx",
+    ".asp",
+    ".aspx",
+    ".axd",
+    ".cfm",
+    ".cgi",
+    ".cjs",
+    ".config",
+    ".erb",
+    ".js",
+    ".jsp",
+    ".jspa",
+    ".jspf",
+    ".jspx",
+    ".jsv",
+    ".jsw",
+    ".mjs",
     ".php",
-    ".phtml",
     ".php3",
     ".php4",
     ".php5",
-    ".asp",
-    ".aspx",
-    ".ashx",
-    ".asmx",
-    ".jsp",
-    ".jspx",
-    ".js",
-    ".py",
+    ".phtml",
     ".pl",
-    ".cgi",
+    ".ps1",
+    ".psm1",
+    ".py",
+    ".pyw",
+    ".rb",
     ".sh",
-    ".ps1"
+    ".shtml"
   ],
   "watch_directories": [
-    "uploads",
-    "upload",
-    "tmp",
-    "temp",
+    "backup",
     "cache",
-    "backup"
+    "temp",
+    "tmp",
+    "upload",
+    "uploads"
   ],
   "weights": {
     "command_execution": 25,
@@ -32,42 +46,110 @@
     "file_writing": 12,
     "encoded_blob": 18,
     "obfuscation": 18,
-    "hidden_name": 8,
-    "unusual_location": 8,
-    "recently_modified": 5,
     "payload_decoding": 15,
     "remote_fetch": 12,
     "request_input": 10,
-    "dynamic_include": 18
+    "dynamic_include": 18,
+    "hidden_name": 8,
+    "unusual_location": 8,
+    "recently_modified": 5,
+    "double_extension": 15,
+    "htaccess_tampering": 20,
+    "config_tampering": 15
   },
   "patterns": {
     "command_execution": [
-      "\\b(?:shell_exec|exec|system|passthru|popen|proc_open)\\s*\\(",
-      "\\bRuntime\\s*[.+]\\s*getRuntime\\s*\\(\\s*\\)\\s*[.+]\\s*exec\\s*\\(",
+      "\\b(?:shell_exec|passthru|proc_open)\\s*\\(",
+      "\\b(?:exec|system|popen)\\s*\\(\\s*\\$",
+      "\\bRuntime\\s*\\.\\s*getRuntime\\s*\\(\\s*\\)\\s*\\.\\s*exec\\s*\\(",
       "\\bProcessBuilder\\s*\\(",
-      "\\bWScript\\s*[.+]\\s*Shell\\b"
+      "\\bWScript\\s*\\.\\s*Shell\\b",
+      "\\bServer\\s*\\.\\s*CreateObject\\s*\\(\\s*[\\\"']WScript\\.Shell",
+      "\\bCreateObject\\s*\\(\\s*[\\\"'](?:WScript\\.Shell|Shell\\.Application)",
+      "\\bchild_process\\b",
+      "\\b(?:execSync|spawnSync|execFile)\\s*\\(",
+      "\\bos\\s*\\.\\s*(?:system|popen)\\s*\\(",
+      "\\bsubprocess\\s*\\.\\s*(?:Popen|call|run|check_output)\\s*\\(",
+      "\\bpty\\s*\\.\\s*spawn\\s*\\(",
+      "\\bInvoke-Expression\\b|\\bIEX\\s*\\(",
+      "\\bStart-Process\\b[^\\n]*-WindowStyle\\s+Hidden",
+      "-EncodedCommand\\b"
     ],
     "code_evaluation": [
-      "\\beval\\s*\\(",
-      "\\bassert\\s*\\(",
-      "\\b(?:ScriptEngine|eval)\\b"
+      "\\beval\\s*\\(\\s*\\$",
+      "\\bassert\\s*\\(\\s*\\$",
+      "\\bcreate_function\\s*\\(",
+      "\\bpreg_replace\\s*\\(\\s*[\\\"'][^\\\"']*/e[\\\"']",
+      "\\bScriptEngine\\b[^\\n]*\\.\\s*eval\\s*\\(",
+      "\\bnew\\s+Function\\s*\\(",
+      "\\bvm\\s*\\.\\s*runIn(?:New)?Context\\s*\\(",
+      "\\bExecute(?:Global)?\\s*\\(\\s*(?:Request|Session)",
+      "(?<![\\w.])(?:eval|exec|compile)\\s*\\(\\s*(?:request|input|data|code|payload)",
+      "\\b__import__\\s*\\(\\s*(?:request|input|data)",
+      "\\[ScriptBlock\\]\\s*::\\s*Create\\s*\\("
     ],
     "file_writing": [
-      "\\b(?:file_put_contents|fwrite|fopen|move_uploaded_file)\\s*\\(",
-      "\\b(?:FileOutputStream|Files\\s*[.+]\\s*write)\\b"
+      "\\b(?:file_put_contents|move_uploaded_file)\\s*\\(",
+      "\\b(?:fwrite|fopen)\\s*\\(\\s*\\$",
+      "\\bFileOutputStream\\s*\\(",
+      "\\bFiles\\s*\\.\\s*write\\s*\\(",
+      "\\bScripting\\.FileSystemObject\\b",
+      "\\bCreateTextFile\\s*\\(",
+      "\\bfs\\s*\\.\\s*(?:writeFile|writeFileSync|createWriteStream)\\s*\\(",
+      "\\bopen\\s*\\([^)]*,\\s*[\\\"'][wa]b?[\\\"']\\s*\\)",
+      "\\bshutil\\s*\\.\\s*(?:copy|move)\\s*\\(",
+      "\\b(?:Out-File|Set-Content|Add-Content)\\b[^\\n]*\\.(?:php|asp|aspx|jsp|ps1)"
     ],
     "payload_decoding": [
-      "\\b(?:base64_decode|gzinflate|gzuncompress|str_rot13|hex2bin)\\s*\\("
+      "\\b(?:base64_decode|gzinflate|gzuncompress|str_rot13|hex2bin)\\s*\\(",
+      "\\bConvert\\s*\\.\\s*FromBase64String\\s*\\(",
+      "\\bBase64\\s*\\.\\s*getDecoder\\s*\\(",
+      "\\batob\\s*\\(",
+      "\\bBuffer\\s*\\.\\s*from\\s*\\([^)]*[\\\"']base64[\\\"']",
+      "\\bbase64\\s*\\.\\s*b64decode\\s*\\(",
+      "\\bcodecs\\s*\\.\\s*decode\\s*\\([^)]*rot",
+      "\\[Convert\\]\\s*::\\s*FromBase64String\\s*\\("
     ],
     "remote_fetch": [
       "\\b(?:curl_exec|curl_init|fsockopen|pfsockopen)\\s*\\(",
-      "\\bfile_get_contents\\s*\\(\\s*['\"]https?://"
+      "\\bfile_get_contents\\s*\\(\\s*[\\\"']https?://",
+      "\\b(?:MSXML2\\.XMLHTTP|Server\\.XMLHTTP|WinHttp\\.WinHttpRequest)\\b",
+      "\\bHttpURLConnection\\b",
+      "\\bopenStream\\s*\\(\\s*\\)",
+      "\\bfetch\\s*\\(\\s*[\\\"']https?://",
+      "\\baxios\\s*\\.\\s*(?:get|post)\\s*\\(",
+      "\\brequests\\s*\\.\\s*(?:get|post)\\s*\\(\\s*[\\\"']https?://",
+      "\\burllib\\s*\\.\\s*request\\s*\\.\\s*urlopen\\s*\\(",
+      "\\b(?:Invoke-WebRequest|Invoke-RestMethod|DownloadString|DownloadFile)\\b",
+      "\\bNet\\.WebClient\\b"
     ],
     "request_input": [
-      "\\$_(?:GET|POST|REQUEST|COOKIE|FILES)\\b"
+      "\\$_(?:GET|POST|REQUEST|COOKIE|FILES)\\b",
+      "\\bRequest\\s*\\.\\s*(?:Form|QueryString|Cookies|Files)\\b",
+      "\\brequest\\s*\\.\\s*getParameter\\s*\\(",
+      "\\breq\\s*\\.\\s*(?:query|body|params|headers)\\b",
+      "\\brequest\\s*\\.\\s*(?:args|form|values|files|json)\\b",
+      "\\b\\$_(?:SERVER)\\s*\\[\\s*[\\\"']HTTP_"
     ],
     "dynamic_include": [
-      "\\b(?:include|include_once|require|require_once)\\s*\\(?\\s*\\$"
+      "\\b(?:include|include_once|require|require_once)\\s*\\(?\\s*\\$",
+      "\\bServer\\s*\\.\\s*Execute\\s*\\(",
+      "<!--\\s*#include\\s+file\\s*=\\s*[\\\"'][^\\\"']*\\$",
+      "<jsp:include\\s+page\\s*=\\s*[\\\"'][^\\\"']*\\$",
+      "\\brequire\\s*\\(\\s*(?:req|request|input|data)",
+      "\\bimportlib\\s*\\.\\s*import_module\\s*\\(\\s*(?:request|input|data)"
+    ],
+    "htaccess_tampering": [
+      "\\bAddHandler\\s+application/x-httpd-php\\s+\\.(?:jpg|png|gif|txt|html)",
+      "\\bAddType\\s+application/x-httpd-php\\s+\\.(?:jpg|png|gif|txt|html)",
+      "\\bphp_value\\s+auto_prepend_file\\b",
+      "\\bSetHandler\\s+application/x-httpd-php\\b"
+    ],
+    "config_tampering": [
+      "<httpHandlers>[\\s\\S]{0,400}verb\\s*=\\s*[\\\"']\\*[\\\"']",
+      "\\btrust\\s+level\\s*=\\s*[\\\"']Full[\\\"']",
+      "\\bvalidateRequest\\s*=\\s*[\\\"']false[\\\"']",
+      "\\benableViewStateMac\\s*=\\s*[\\\"']false[\\\"']"
     ]
   },
   "base64": {

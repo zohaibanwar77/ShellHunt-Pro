@@ -1,6 +1,6 @@
 # ShellHunt-Pro
 
-**Defensive PHP web shell detection and web shell scanner — static security analysis for Windows, Linux and macOS.**
+**Defensive multi-language web shell detection and web shell scanner (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) — static security analysis for Windows, Linux and macOS.**
 
 ShellHunt-Pro is a free, open-source defensive security tool that recursively inspects supported files for suspicious indicators, with a Windows desktop GUI, a CLI with CI `--fail-on` exit codes, SARIF export and allowlist suppression. It is designed for authorized defensive triage: scanned content is read as data and is never executed, edited, deleted or quarantined.
 
@@ -12,7 +12,20 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 > **Version note:** **v3.3.0** is the latest published release
 > (2026-12-25), including the Windows installer on the
 > [v3.3.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v3.3.0).
-> The previous release was v3.1.0.
+> The previous release was v3.1.0. **v4.0.0** detection upgrades are
+> merged on `main` and will ship in the next signed release.
+
+## What's new in v4.0.0 (unreleased)
+
+- **Multi-language rules:** ASP/ASPX, JSP, Node.js, Python and PowerShell
+  web-shell/backdoor patterns alongside the existing PHP coverage.
+- **Correlation scoring:** dangerous combinations (e.g. request input
+  driving command execution) earn synergy bonuses; single weak signals
+  are dampened to cut false positives. Every file gets a plain verdict.
+- **Per-finding explanations:** each finding explains why it matters and
+  how to fix it — in JSON, TXT, HTML and SARIF reports and in the GUI.
+- **Tampering checks:** double-extension filenames, suspicious `.htaccess`
+  execution rules and weakened `web.config` protections.
 
 ## What's new in v3.3.0
 
@@ -218,7 +231,8 @@ but they are excluded from indicator counts and from `--fail-on`.
 | File writing | write and upload APIs |
 | Payload decoding | Base64 / compression / string decoding functions |
 | Remote fetch | cURL, socket and remote URL fetch patterns |
-| Request input | PHP request-controlled superglobals |
+| Request input | PHP superglobals, ASP Request, JSP getParameter, Express/Flask request objects |
+| Tampering | double extensions, .htaccess execution rules, weakened web.config |
 | Dynamic inclusion | variable-based include / require |
 | Obfuscation | encoded blobs, concatenation and character-code chains |
 | Context signals | hidden names, watched directories, recent modification |
@@ -227,7 +241,7 @@ Detection is pattern-based and limited to configured extensions. It does not emu
 
 ## Supported file extensions
 
-The built-in scanner currently inspects: `.php`, `.phtml`, `.php3`, `.php4`, `.php5`, `.asp`, `.aspx`, `.ashx`, `.asmx`, `.jsp`, `.jspx`, `.js`, `.py`, `.pl`, `.cgi`, `.sh` and `.ps1`. Custom rules can change the extension list.
+The built-in scanner inspects PHP, ASP/ASPX, JSP, JavaScript (`.js`/`.mjs`/`.cjs`), Python, Perl, shell and PowerShell files, plus `.htaccess` and `web.config`. Custom rules can change the extension list.
 
 ## Packaging and dependency licensing
 

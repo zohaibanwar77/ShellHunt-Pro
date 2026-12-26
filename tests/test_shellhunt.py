@@ -23,7 +23,7 @@ class ShellHuntTests(unittest.TestCase):
   self.assertTrue(any(x.category=="obfuscation" for x in analyze_content("<?php $x = 'ab' . 'cd' . 'ef'; ?>")))
  def test_score_and_risk(self):
   score=calculate_score([Finding("command_execution","test"),Finding("encoded_blob","test")])
-  self.assertEqual(score,43)
+  self.assertEqual(score,58)  # 25+18 + 15 correlation bonus
   self.assertEqual((risk_label(65),risk_label(35),risk_label(10)),("High","Medium","Low"))
  def test_recursive_scan_and_nul_byte_skip(self):
   with tempfile.TemporaryDirectory() as temp:

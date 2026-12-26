@@ -5,4 +5,4 @@ Kept in its own module so packaging tools can read it statically
 the top-level ``shellhunt.py`` launcher script.
 """
 
-__version__ = "3.3.0"
+__version__ = "4.0.0"
