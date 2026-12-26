@@ -275,7 +275,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
     <h1>ShellHunt<span class="grad">-Pro</span><br>Multi-Language Web Shell Detection<br>&amp; Static Security Analysis</h1>
     <p class="sub"><strong>ShellHunt-Pro is a free, open-source web shell scanner</strong> that finds suspicious web shells and malicious scripts (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) hiding in a website's files. Read-only static analysis only — scanned files are never executed, edited or deleted, so it is safe for incident-response triage.</p>
     <div class="badges" aria-label="Highlights">
-      <span class="badge"><b>v3.3.0</b> installer released</span><span class="badge"><b>v4.0.0</b> source merged — signed installer coming</span>
+      <span class="badge"><b>v3.3.0</b> installer released</span><span class="badge"><b>v4.0.0</b> source merged — installer release next</span>
       <span class="badge">Windows GUI</span>
       <span class="badge">CLI + CI</span>
       <span class="badge">SARIF 2.1.0</span>
@@ -316,7 +316,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
     </div>
     <div class="lang-chips"><span>PHP</span><span>ASP / ASPX</span><span>JSP</span><span>Node.js</span><span>Python</span><span>PowerShell</span></div>
     <div class="v4-stats"><div><b>6</b><small>Languages covered</small></div><div><b>51</b><small>Tests passing</small></div><div><b>4</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
-    <p class="sub">v4.0.0 source is merged on GitHub. The signed Windows installer will ship after SignPath code-signing approval, so SmartScreen warnings disappear. Until then, the v3.3.0 installer below remains the download.</p>
+    <p class="sub">v4.0.0 source is merged on GitHub. The v4.0.0 Windows installer release is next. Until then, the v3.3.0 installer below remains the download.</p>
   </section>
 
   <section id="features" class="reveal">
