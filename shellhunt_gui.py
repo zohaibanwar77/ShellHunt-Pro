@@ -1082,6 +1082,7 @@ class ShellHuntWindow(QMainWindow):
     def show_changelog(self):
         QMessageBox.information(
             self, f"ShellHunt-Pro v{APP_VERSION}",
+            "• v4.1: deobfuscation engine (Base64/hex/ROT13/char-codes) + entropy analysis\n"
             "• v4: ASP/JSP/Node/Python/PowerShell rules + correlation scoring\n"
             "• Per-finding why/fix explanations and file verdicts\n"
             "• Double-extension, .htaccess and web.config tampering checks\n"

@@ -55,12 +55,15 @@
     "recently_modified": 5,
     "double_extension": 15,
     "htaccess_tampering": 20,
-    "config_tampering": 15
+    "config_tampering": 15,
+    "decoded_payload": 22,
+    "high_entropy": 10
   },
   "patterns": {
     "command_execution": [
       "\\b(?:shell_exec|passthru|proc_open)\\s*\\(",
       "\\b(?:exec|system|popen)\\s*\\(\\s*\\$",
+      "\\$[A-Za-z_]\\w*\\s*\\(\\s*\\$_(?:GET|POST|REQUEST|COOKIE)\\b",
       "\\bRuntime\\s*\\.\\s*getRuntime\\s*\\(\\s*\\)\\s*\\.\\s*exec\\s*\\(",
       "\\bProcessBuilder\\s*\\(",
       "\\bWScript\\s*\\.\\s*Shell\\b",
@@ -86,7 +89,15 @@
       "\\bExecute(?:Global)?\\s*\\(\\s*(?:Request|Session)",
       "(?<![\\w.])(?:eval|exec|compile)\\s*\\(\\s*(?:request|input|data|code|payload)",
       "\\b__import__\\s*\\(\\s*(?:request|input|data)",
-      "\\[ScriptBlock\\]\\s*::\\s*Create\\s*\\("
+      "\\[ScriptBlock\\]\\s*::\\s*Create\\s*\\(",
+      "\\beval\\s*\\(\\s*(?:base64_decode|gzinflate|gzuncompress|str_rot13|hex2bin)\\s*\\(",
+      "\\bassert\\s*\\(\\s*(?:base64_decode|str_rot13)\\s*\\(",
+      "(?<![\\w.])(?:eval|exec)\\s*\\(\\s*(?:base64\\.b64decode|codecs\\.decode|bytes\\.fromhex)",
+      "\\bnew\\s+Function\\s*\\(\\s*(?:atob|Buffer\\.from)",
+      "\\beval\\s*\\(\\s*atob\\s*\\(",
+      "\\bExecute(?:Global)?\\s*\\(\\s*(?:Decode|Unescape|Chr)",
+      "\\bInvoke-Expression\\b[^\\n]*(?:FromBase64String|DownloadString)",
+      "\\bIEX\\s*\\([^)]*(?:FromBase64String|DownloadString)"
     ],
     "file_writing": [
       "\\b(?:file_put_contents|move_uploaded_file)\\s*\\(",

@@ -12,10 +12,27 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 > **Version note:** **v3.3.0** is the latest published release
 > (2026-12-25), including the Windows installer on the
 > [v3.3.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v3.3.0).
-> The previous release was v3.1.0. **v4.0.0** detection upgrades are
-> merged on `main` and will ship in the next signed release.
+> The previous release was v3.1.0. **v4.1.0** detection upgrades are
+> merged on `main`; the Windows installer ships with the next release.
 
-## What's new in v4.0.0 (unreleased)
+## What's new in v4.1.0 (unreleased)
+
+- **Deobfuscation engine:** layered payloads are decoded as data —
+  Base64, hex, ROT13, chr()/fromCharCode chains, string concatenation,
+  reversed and URL/unicode escapes, including PowerShell
+  `-EncodedCommand` (UTF-16LE) — up to 3 layers deep, and the recovered
+  code is scanned with the same rules. Findings show the full decoding
+  chain (e.g. `base64 -> rot13`) as evidence. Decoded code is never
+  executed.
+- **Entropy analysis:** long segments with very high Shannon entropy
+  are flagged as packed/encrypted-looking, correlated with obfuscation
+  and evaluation signals so clean minified/encoded assets and data-URI
+  images do not false-positive on entropy alone.
+- **Eval-of-decoded detection:** `eval(base64_decode(...))`,
+  `exec(base64.b64decode(...))`, `eval(atob(...))` and similar staged
+  loader patterns across PHP/Python/Node/ASP/PowerShell.
+
+## What's new in v4.0.0
 
 - **Multi-language rules:** ASP/ASPX, JSP, Node.js, Python and PowerShell
   web-shell/backdoor patterns alongside the existing PHP coverage.

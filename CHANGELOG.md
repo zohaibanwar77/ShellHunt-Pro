@@ -4,6 +4,28 @@ All notable changes to ShellHunt-Pro are documented here. The latest
 published release is **3.3.0** (2026-12-25), with a Windows installer
 published on the GitHub Release. The previous release was **3.1.0**.
 
+## [4.1.0] - Unreleased
+
+### Added
+
+- Deobfuscation engine (`shellhunt/deobfuscate.py`): recursively decodes
+  Base64, hex, ROT13, chr()/String.fromCharCode chains, string
+  concatenation, reversed, URL-encoded and unicode-escape payloads (up
+  to 3 layers, incl. PowerShell `-EncodedCommand` UTF-16LE) as data and
+  scans the recovered text with the existing rules. Findings carry the
+  decoding chain as evidence; decoded code is never executed.
+- Entropy analysis: high-Shannon-entropy segments flagged as
+  packed/encrypted-looking, correlated with obfuscation/evaluation so
+  clean minified assets and data-URI images stay clean.
+- Eval-of-decoded staged-loader patterns and PHP variable-function
+  calls driven by request input.
+- 18 new v4.1 tests (69 total).
+
+### Changed
+
+- Package and installer version bumped to 4.1.0 (parity preserved). No
+  release/tag yet; the installer ships with the next release.
+
 ## [4.0.0] - Unreleased
 
 ### Added

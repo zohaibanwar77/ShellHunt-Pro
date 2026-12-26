@@ -17,6 +17,8 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Callable, Iterable
 
+from shellhunt.deobfuscate import decode_layers, high_entropy_segments
+
 DEFAULT_EXTENSIONS = {
     ".php", ".phtml", ".php3", ".php4", ".php5", ".asp", ".aspx",
     ".ashx", ".asmx", ".axd", ".jsp", ".jspx", ".jspa", ".jsw", ".jsv",
@@ -42,11 +44,14 @@ DEFAULT_WEIGHTS = {
     "double_extension": 15,
     "htaccess_tampering": 20,
     "config_tampering": 15,
+    "decoded_payload": 22,
+    "high_entropy": 10,
 }
 DEFAULT_PATTERNS = {
     "command_execution": [
         r"\b(?:shell_exec|passthru|proc_open)\s*\(",
         r"\b(?:exec|system|popen)\s*\(\s*\$",
+        r"\$[A-Za-z_]\w*\s*\(\s*\$_(?:GET|POST|REQUEST|COOKIE)\b",
         r"\bRuntime\s*\.\s*getRuntime\s*\(\s*\)\s*\.\s*exec\s*\(",
         r"\bProcessBuilder\s*\(",
         r"\bWScript\s*\.\s*Shell\b",
@@ -73,6 +78,14 @@ DEFAULT_PATTERNS = {
         r"(?<![\w.])(?:eval|exec|compile)\s*\(\s*(?:request|input|data|code|payload)",
         r"\b__import__\s*\(\s*(?:request|input|data)",
         r"\[ScriptBlock\]\s*::\s*Create\s*\(",
+        r"\beval\s*\(\s*(?:base64_decode|gzinflate|gzuncompress|str_rot13|hex2bin)\s*\(",
+        r"\bassert\s*\(\s*(?:base64_decode|str_rot13)\s*\(",
+        r"(?<![\w.])(?:eval|exec)\s*\(\s*(?:base64\.b64decode|codecs\.decode|bytes\.fromhex)",
+        r"\bnew\s+Function\s*\(\s*(?:atob|Buffer\.from)",
+        r"\beval\s*\(\s*atob\s*\(",
+        r"\bExecute(?:Global)?\s*\(\s*(?:Decode|Unescape|Chr)",
+        r"\bInvoke-Expression\b[^\n]*(?:FromBase64String|DownloadString)",
+        r"\bIEX\s*\([^)]*(?:FromBase64String|DownloadString)",
     ],
     "file_writing": [
         r"\b(?:file_put_contents|move_uploaded_file)\s*\(",
@@ -221,6 +234,23 @@ CATEGORY_GUIDANCE = {
         "Restore hardened settings (request validation on, view-state MAC "
         "on, least trust) and review the change history.",
     ),
+    "decoded_payload": (
+        "Hidden code was recovered by decoding obfuscated layers "
+        "(Base64/hex/ROT13/char-codes/concatenation) and it contains "
+        "dangerous patterns. Legitimate code rarely hides executable "
+        "logic this way.",
+        "Treat as a compromise indicator: remove the file, rotate "
+        "credentials, and audit how it was uploaded. Never execute the "
+        "decoded content to 'test' it.",
+    ),
+    "high_entropy": (
+        "A long segment with very high Shannon entropy looks packed or "
+        "encrypted, which can hide a payload from keyword scanners. On "
+        "its own it can also be a legitimate encoded asset.",
+        "Compare against your application source and build artifacts; "
+        "investigate segments you cannot account for, especially "
+        "alongside obfuscation or evaluation patterns.",
+    ),
     "hidden_name": (
         "Dot-files are easy to overlook during manual cleanup.",
         "Confirm the file is expected; hidden scripts in web roots should "
@@ -252,6 +282,12 @@ CORRELATION_BONUSES = {
     frozenset({"remote_fetch", "code_evaluation"}): 15,
     frozenset({"double_extension", "command_execution"}): 10,
     frozenset({"htaccess_tampering", "unusual_location"}): 10,
+    frozenset({"decoded_payload", "code_evaluation"}): 18,
+    frozenset({"decoded_payload", "request_input"}): 12,
+    frozenset({"decoded_payload", "obfuscation"}): 10,
+    frozenset({"high_entropy", "obfuscation"}): 10,
+    frozenset({"high_entropy", "code_evaluation"}): 12,
+    frozenset({"high_entropy", "payload_decoding"}): 10,
 }
 
 BASE64_CANDIDATE = re.compile(
@@ -501,6 +537,31 @@ def _add_match(
     )
 
 
+#: Categories that make decoded content a payload finding.  Decoding is
+#: only reported when the recovered text actually contains one of these,
+#: so benign encoded data (images, tokens, hashes) stays clean.
+DANGEROUS_DECODED_CATEGORIES = frozenset(
+    {
+        "command_execution",
+        "code_evaluation",
+        "request_input",
+        "dynamic_include",
+        "file_writing",
+        "remote_fetch",
+    }
+)
+
+
+def _dangerous_categories(text: str, rules: dict) -> set[str]:
+    found: set[str] = set()
+    for category in DANGEROUS_DECODED_CATEGORIES:
+        for pattern in rules["patterns"].get(category, []):
+            if re.search(pattern, text, re.I):
+                found.add(category)
+                break
+    return found
+
+
 def analyze_content(text: str, rules: dict | None = None) -> list[Finding]:
     rules = rules or load_rules()
     findings: list[Finding] = []
@@ -515,6 +576,8 @@ def analyze_content(text: str, rules: dict | None = None) -> list[Finding]:
                     match,
                 )
     for match in BASE64_CANDIDATE.finditer(text):
+        if ";base64," in text[max(0, match.start() - 40):match.start()]:
+            continue  # data-URI asset, not a payload blob
         token = match.group(0)
         if len(token) < rules["base64"]["min_length"]:
             continue
@@ -540,6 +603,38 @@ def analyze_content(text: str, rules: dict | None = None) -> list[Finding]:
     ):
         for match in pattern.finditer(text):
             _add_match(findings, "obfuscation", description, text, match)
+    # Deobfuscation: decode layered payloads as data and scan the
+    # recovered text with the same rules.  Decoded code is never run.
+    reported: set[tuple[tuple[str, ...], str]] = set()
+    for layer in decode_layers(text):
+        dangerous = _dangerous_categories(layer.text, rules)
+        if not dangerous:
+            continue
+        key = (layer.chain, layer.text[:80])
+        if key in reported:
+            continue
+        reported.add(key)
+        chain = " -> ".join(layer.chain)
+        snippet = " ".join(layer.text.split())[:140]
+        findings.append(
+            Finding(
+                "decoded_payload",
+                f"Decoded payload ({chain}) contains "
+                + ", ".join(sorted(dangerous)).replace("_", " "),
+                layer.line,
+                f"chain: {chain} | decoded: {snippet}",
+            )
+        )
+    for line, entropy, evidence in high_entropy_segments(text):
+        findings.append(
+            Finding(
+                "high_entropy",
+                f"High-entropy segment (length>=80, "
+                f"Shannon entropy={entropy:.2f})",
+                line,
+                evidence,
+            )
+        )
     return findings
 
 
