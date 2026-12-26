@@ -12,8 +12,21 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 > **Version note:** **v4.0.0** is the latest published release,
 > including the Windows installer on the
 > [v4.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v4.0.0).
-> **v4.1.0–v4.3.0** upgrades are merged on `main`; their installer
+> **v4.1.0–v4.4.0** upgrades are merged on `main`; their installer
 > ships with the next release.
+
+## What's new in v4.4.0 (unreleased)
+
+- **AST + taint analysis:** user-controlled input (GET/POST/REQUEST/
+  cookie/headers/files/env/argv) is tracked through assignments into
+  dangerous sinks — eval/exec, shell commands, dynamic include,
+  file write/upload — and reported with the full source -> variable ->
+  sink path as evidence. Python uses the real `ast` parser; PHP,
+  JavaScript, ASP, JSP and PowerShell use a structural statement
+  parser (no native dependencies, installer stays self-contained).
+  Sanitizers (intval, htmlspecialchars, escapeshellarg, parseInt,
+  int(), shlex.quote, ...) clear taint, and reassignment to a safe
+  value clears it too, keeping clean code clean.
 
 ## What's new in v4.3.0 (unreleased)
 

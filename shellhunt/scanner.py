@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Callable, Iterable
 
 from shellhunt.deobfuscate import decode_layers, high_entropy_segments
+from shellhunt.taint import analyze_taint
 
 DEFAULT_EXTENSIONS = {
     ".php", ".phtml", ".php3", ".php4", ".php5", ".asp", ".aspx",
@@ -46,6 +47,7 @@ DEFAULT_WEIGHTS = {
     "config_tampering": 15,
     "decoded_payload": 22,
     "high_entropy": 10,
+    "taint_flow": 35,
 }
 DEFAULT_PATTERNS = {
     "command_execution": [
@@ -251,6 +253,14 @@ CATEGORY_GUIDANCE = {
         "investigate segments you cannot account for, especially "
         "alongside obfuscation or evaluation patterns.",
     ),
+    "taint_flow": (
+        "User-controlled input flows directly into a dangerous operation "
+        "(eval, shell command, dynamic include or file write) — this is "
+        "the exact source-to-sink path a web shell uses.",
+        "Never let request data reach eval/shell/include/file-write. "
+        "Validate against a fixed allow-list, use parameterized APIs, "
+        "and remove the file if it is not part of your application.",
+    ),
     "hidden_name": (
         "Dot-files are easy to overlook during manual cleanup.",
         "Confirm the file is expected; hidden scripts in web roots should "
@@ -288,6 +298,9 @@ CORRELATION_BONUSES = {
     frozenset({"high_entropy", "obfuscation"}): 10,
     frozenset({"high_entropy", "code_evaluation"}): 12,
     frozenset({"high_entropy", "payload_decoding"}): 10,
+    frozenset({"taint_flow", "request_input"}): 10,
+    frozenset({"taint_flow", "command_execution"}): 10,
+    frozenset({"taint_flow", "code_evaluation"}): 10,
 }
 
 BASE64_CANDIDATE = re.compile(
@@ -562,7 +575,7 @@ def _dangerous_categories(text: str, rules: dict) -> set[str]:
     return found
 
 
-def analyze_content(text: str, rules: dict | None = None) -> list[Finding]:
+def analyze_content(text: str, rules: dict | None = None, filename: str = "") -> list[Finding]:
     rules = rules or load_rules()
     findings: list[Finding] = []
     for category, patterns in rules["patterns"].items():
@@ -623,6 +636,18 @@ def analyze_content(text: str, rules: dict | None = None) -> list[Finding]:
                 + ", ".join(sorted(dangerous)).replace("_", " "),
                 layer.line,
                 f"chain: {chain} | decoded: {snippet}",
+            )
+        )
+    # AST + taint: user input reaching a dangerous sink, with the
+    # source -> variable -> sink path as evidence.
+    for flow in analyze_taint(text, filename):
+        findings.append(
+            Finding(
+                "taint_flow",
+                f"Taint flow ({flow.language}): {flow.source} reaches "
+                f"{flow.sink}",
+                flow.line,
+                flow.evidence,
             )
         )
     for line, entropy, evidence in high_entropy_segments(text):
@@ -766,7 +791,7 @@ def scan_directory(
                     result.error = "Skipped: binary content detected"
                 else:
                     content = raw.decode("utf-8", errors="replace")
-                    result.findings = analyze_content(content, rules)
+                    result.findings = analyze_content(content, rules, path.name)
                     suffixes = [
                         suffix.lower() for suffix in path.suffixes
                     ]
