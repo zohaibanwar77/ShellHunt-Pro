@@ -4,6 +4,25 @@ All notable changes to ShellHunt-Pro are documented here. The latest
 published release is **3.3.0** (2026-12-25), with a Windows installer
 published on the GitHub Release. The previous release was **3.1.0**.
 
+## [4.2.0] - Unreleased
+
+### Added
+
+- Remediation & Prevention Guide (`shellhunt/remediation.py`):
+  severity-aware incident-response playbook — High findings get the full
+  cleanup steps (isolate, evidence backup, clean-source replacement,
+  rotate all passwords/keys/salts, update/remove add-ons, persistence
+  checks, log review, rescan until clean) plus hardening checklist;
+  Medium gets review steps; clean scans get the prevention checklist.
+  Surfaced in the GUI Scan Report (Remediation Guide button + dialog),
+  finding details, and JSON/TXT/HTML/SARIF reports.
+- 5 new v4.2 tests (73 passed, 1 skipped).
+
+### Changed
+
+- Package and installer version bumped to 4.2.0 (parity preserved). No
+  release/tag yet; the installer ships with the next release.
+
 ## [4.1.0] - Unreleased
 
 ### Added

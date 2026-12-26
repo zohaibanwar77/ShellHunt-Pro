@@ -12,8 +12,22 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 > **Version note:** **v4.0.0** is the latest published release,
 > including the Windows installer on the
 > [v4.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v4.0.0).
-> **v4.1.0** detection upgrades are merged on `main`; their installer
+> **v4.1.0–v4.2.0** upgrades are merged on `main`; their installer
 > ships with the next release.
+
+## What's new in v4.2.0 (unreleased)
+
+- **Remediation & Prevention Guide:** when malicious code is found, the
+  tool now tells you exactly how to recover and prevent it happening
+  again. High findings get the full incident-response playbook (isolate
+  the site, back up evidence, replace infected files from a clean
+  source, rotate every password/API key/salt, update CMS/plugins/themes,
+  check admin users/cron/.htaccess/uploads, review access logs, rescan
+  until clean), Medium findings get review-and-clean steps, and a clean
+  scan shows a prevention checklist (least-privilege permissions, no
+  script execution in uploads, WAF, 2FA, automatic updates, backups +
+  scheduled scans). Available in the GUI (Overview → Remediation Guide)
+  and in JSON, TXT, HTML and SARIF reports.
 
 ## What's new in v4.1.0 (unreleased)
 

@@ -15,7 +15,7 @@ try:
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
         QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget, QButtonGroup,
         QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit, QGraphicsOpacityEffect,
-        QGridLayout, QScrollArea, QSizePolicy
+        QGridLayout, QScrollArea, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox
     )
 except ModuleNotFoundError as exc:
     if exc.name and exc.name.startswith("PySide6"):
@@ -29,6 +29,7 @@ except ModuleNotFoundError as exc:
 
 from shellhunt import __version__
 from shellhunt.scanner import FileResult, load_rules, scan_directory
+from shellhunt.remediation import build_remediation_guide, guide_to_text
 from shellhunt.reporting import build_report, write_html_report, write_json_report, write_text_report
 
 
@@ -756,6 +757,11 @@ class ShellHuntWindow(QMainWindow):
         title.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
         header.addWidget(title)
         header.addStretch()
+        self.report_guide_button = QPushButton("🛡️ Remediation Guide")
+        self.report_guide_button.setToolTip(
+            "How to clean up and prevent website malware, matched to this scan")
+        self.report_guide_button.clicked.connect(self.show_remediation_guide)
+        header.addWidget(self.report_guide_button)
         self.report_export_button = QPushButton("Export Reports")
         self.report_export_button.clicked.connect(self.export_reports)
         header.addWidget(self.report_export_button)
@@ -815,6 +821,34 @@ class ShellHuntWindow(QMainWindow):
         self.report_table.cellClicked.connect(self._open_report_finding)
         box.addWidget(self.report_table)
         return panel
+
+    def show_remediation_guide(self):
+        """Severity-aware cleanup & prevention playbook for this scan."""
+        flagged = [r for r in self.results if r.score > 0]
+        guide = build_remediation_guide(
+            sum(r.risk == "High" for r in flagged),
+            sum(r.risk == "Medium" for r in flagged),
+            sum(r.risk == "Low" for r in flagged),
+        )
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Remediation & Prevention Guide")
+        dialog.resize(680, 560)
+        layout = QVBoxLayout(dialog)
+        title = QLabel(guide["title"])
+        title.setStyleSheet("font-size:17px;font-weight:800;color:#eaf5ff;")
+        title.setWordWrap(True)
+        layout.addWidget(title)
+        body = QTextBrowser()
+        body.setPlainText(guide_to_text(guide))
+        body.setStyleSheet(
+            "background:#0d1d36;color:#d7e6f7;border:1px solid #24466e;"
+            "border-radius:10px;padding:10px;font-size:13px;")
+        layout.addWidget(body)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        buttons.accepted.connect(dialog.accept)
+        layout.addWidget(buttons)
+        dialog.exec()
 
     def _open_report_finding(self, row: int, _column: int):
         item = self.report_table.item(row, 0)
@@ -963,7 +997,7 @@ class ShellHuntWindow(QMainWindow):
         version_pill = QLabel(f"v{APP_VERSION}")
         version_pill.setObjectName("VersionPill")
         pill_row.addWidget(version_pill)
-        pill_row.addWidget(QLabel("Quick Scan + full Scan Report on Overview"), 1)
+        pill_row.addWidget(QLabel("Remediation & Prevention Guide — cleanup playbook after every scan"), 1)
         updates_layout.addLayout(pill_row)
         for item in (
             "✓  Scan directly from Overview; full report result below",
@@ -1382,6 +1416,13 @@ class ShellHuntWindow(QMainWindow):
             details.append("")
         if result.error:
             details.append(f"Note: {result.error}")
+        if result.risk in ("High", "Medium"):
+            details.append("")
+            details.append(
+                "🛡️ Next steps: open Overview → Remediation Guide for the "
+                "full cleanup & prevention playbook (isolate, back up "
+                "evidence, replace files, rotate all passwords, update, "
+                "rescan until clean).")
         QMessageBox.information(self, "Finding details", "\n".join(details) or "No additional details.")
 
     def export_reports(self):
