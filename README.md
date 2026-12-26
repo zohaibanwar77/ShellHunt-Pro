@@ -7,6 +7,11 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 🌐 **Website:** https://zohaibanwar77.github.io/ShellHunt-Pro/
 
 [![Download](https://img.shields.io/badge/Download-Windows%20Installer-blue?logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases)
+[![Latest Release](https://img.shields.io/github/v/release/zohaibanwar77/ShellHunt-Pro?label=release&color=2563eb)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/zohaibanwar77/ShellHunt-Pro/total?color=16a34a)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases)
+[![Stars](https://img.shields.io/github/stars/zohaibanwar77/ShellHunt-Pro?style=social)](https://github.com/zohaibanwar77/ShellHunt-Pro/stargazers)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml)
 
 > **Version note:** **v4.0.0** is the latest published release,
@@ -360,3 +365,17 @@ ShellHunt-Pro is licensed under the **MIT License**. Copyright © 2026 Zohaib An
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
 **Third-party dependency:** The optional desktop GUI uses PySide6, which is distributed under its own Qt for Python licensing terms. The MIT license in this repository applies to ShellHunt-Pro project code; it does not replace or relicense PySide6 or other third-party components. Review dependency terms before redistributing a bundled application.
+## FAQ — web shell scanner questions
+
+**What is a web shell?** A malicious script hidden in website files that gives an attacker remote control through the browser. ShellHunt-Pro is a defensive **web shell scanner** and **malware detection** tool that finds these files by static analysis — scanned code is never executed.
+
+**Which languages are scanned?** PHP, ASP/ASPX, JSP, Node.js/JavaScript, Python and PowerShell, with multi-language rules, correlation scoring, a deobfuscation engine (Base64/hex/ROT13 layers), entropy analysis, **AST + taint analysis** (user input traced to dangerous sinks), **YARA-style rules** you can import, and SHA-256 **file integrity monitoring**.
+
+**Is it free?** Yes — free and open source (MIT), Windows GUI + CLI, JSON/TXT/HTML/SARIF reports, CI `--fail-on` exit codes.
+
+**Keywords:** web shell detection, webshell scanner, malware scanner, backdoor detection, PHP security, YARA, taint analysis, static analysis, incident response, blue team, defensive security.
+
+## Community
+
+⭐ Star the repo if it helps you, join [Discussions](https://github.com/zohaibanwar77/ShellHunt-Pro/discussions) to vote on the next feature, and pick a [`good first issue`](https://github.com/zohaibanwar77/ShellHunt-Pro/labels/good%20first%20issue) to contribute — docs, Urdu translation and new language rules are especially welcome.
+
