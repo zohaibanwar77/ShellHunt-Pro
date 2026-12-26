@@ -4,6 +4,17 @@ All notable changes to ShellHunt-Pro are documented here. The latest
 published release is **4.0.0** (2026-12-26), with a Windows installer
 published on the GitHub Release. The previous release was **3.1.0**.
 
+## [4.4.0] - Unreleased
+
+### Added
+
+- AST + taint analysis (`shellhunt/taint.py`): source->sink tracking
+  for Python (real `ast`), PHP, JavaScript, ASP, JSP and PowerShell;
+  evidence shows the full taint path; sanitizers/reassignment clear
+  taint. New `taint_flow` category (weight 35) with why/fix guidance
+  and correlation bonuses. 8 new tests.
+- Package and installer version bumped to 4.4.0 (parity preserved).
+
 ## [4.3.0] - Unreleased
 
 ### Changed

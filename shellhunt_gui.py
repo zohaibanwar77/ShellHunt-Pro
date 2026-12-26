@@ -1217,7 +1217,7 @@ class ShellHuntWindow(QMainWindow):
         version_pill = QLabel(f"v{APP_VERSION}")
         version_pill.setObjectName("VersionPill")
         pill_row.addWidget(version_pill)
-        pill_row.addWidget(QLabel("GUI refresh — animated counters, glow alerts, hover charts & risk pills"), 1)
+        pill_row.addWidget(QLabel("AST + taint analysis — input-to-sink paths as evidence"), 1)
         updates_layout.addLayout(pill_row)
         for item in (
             "✓  Scan directly from Overview; full report result below",
@@ -1337,6 +1337,7 @@ class ShellHuntWindow(QMainWindow):
     def show_changelog(self):
         QMessageBox.information(
             self, f"ShellHunt-Pro v{APP_VERSION}",
+            "• v4.4: AST + taint analysis (source->sink paths)\n"
             "• v4.3: GUI refresh — count-up counters, High-risk glow pulse,\n"
             "  hover chart tooltips, risk pills, severity dots, empty state\n"
             "• v4.2: Remediation & Prevention Guide playbook\n"
