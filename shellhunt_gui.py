@@ -9,13 +9,13 @@ from pathlib import Path
 from threading import Event
 
 try:
-    from PySide6.QtCore import QObject, QThread, Signal, Qt, QPropertyAnimation, QEasingCurve, QPointF, QRectF
+    from PySide6.QtCore import QObject, QThread, Signal, Qt, QPropertyAnimation, QEasingCurve, QPointF, QRectF, QTimer
     from PySide6.QtGui import QAction, QFont, QPainter, QPainterPath, QPen, QBrush, QColor, QPolygonF, QLinearGradient, QIcon, QPixmap
     from PySide6.QtWidgets import (
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
         QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget, QButtonGroup,
         QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit, QGraphicsOpacityEffect,
-        QGridLayout, QScrollArea, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox
+        QGridLayout, QScrollArea, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox, QToolTip, QGraphicsDropShadowEffect
     )
 except ModuleNotFoundError as exc:
     if exc.name and exc.name.startswith("PySide6"):
@@ -61,7 +61,7 @@ QPushButton#LinkButton { background:transparent; border:0; color:#25c7ff; paddin
 QPushButton#LinkButton:hover { color:#8fe9ff; background:transparent; }
 QLabel#StatusPill { color:#79e3c1; background:#102d2c; border:1px solid #1d5b51; border-radius:10px; padding:7px 12px; font-size:11px; font-weight:700; }
 QFrame#TopBar { background:#0d1729; border:1px solid #1e2d45; border-radius:13px; }
-QFrame#Panel, QFrame#MetricCard { background:#09172e; border:1px solid #17427a; border-radius:14px; }
+QFrame#Panel, QFrame#MetricCard { background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #0b1d3a,stop:0.55 #09172e,stop:1 #120f2e); border:1px solid #1d4e8a; border-radius:14px; }
 QFrame#Panel:hover, QFrame#MetricCard:hover { border-color:#27aaff; }
 QFrame#MetricCard { padding:3px; }
 QPushButton { background:#182941; color:#dce7f5; border:1px solid #2a405d; border-radius:9px; padding:10px 15px; font-weight:650; }
@@ -90,7 +90,7 @@ QTableWidget { background:#0e192b; alternate-background-color:#121f33; color:#dc
 QHeaderView::section { background:#15243a; color:#9fb0c6; padding:12px 10px; border:0; border-bottom:1px solid #2a3b55; font-weight:700; }
 QTableWidget::item { padding:9px; border-bottom:1px solid #1b2a40; }
 QProgressBar { background:#1a2a40; border:0; border-radius:5px; height:9px; text-align:center; color:#dce7f5; }
-QProgressBar::chunk { background:#20a4df; border-radius:5px; }
+QProgressBar::chunk { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:0.6 #20c8ff,stop:1 #7b4dff); border-radius:5px; }
 QStatusBar { background:#0d1729; color:#8497b1; border-top:1px solid #1c2b43; }
 QToolTip { color:#f4f7fc; background:#17263d; border:1px solid #3a5272; padding:6px 8px; }
 QScrollBar:vertical { background:#0d1729; width:10px; margin:2px; }
@@ -138,6 +138,61 @@ def share_text(part: int, whole: int, noun: str = "of scanned files") -> str:
     return f"{100 * part / whole:.1f}% {noun}"
 
 
+def donut_center_text(counts):
+    """(percent, label) for the donut centre — largest share, no overlap."""
+    values = [counts.get(k, 0) for k in ("High", "Medium", "Low")]
+    total = sum(values)
+    if not total:
+        return "0", "No scan yet"
+    largest = ("High", "Medium", "Low")[values.index(max(values))]
+    return f"{100 * max(values) / total:.1f}%", f"{largest} Risk"
+
+
+def severity_dot_text(name, count):
+    return f"● {count:,}"
+
+
+class ShineProgressBar(QProgressBar):
+    """Progress bar with a moving shine sweep while scanning."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._phase = 0.0
+        self._timer = QTimer(self)
+        self._timer.setInterval(40)
+        self._timer.timeout.connect(self._tick)
+
+    def _tick(self):
+        self._phase = (self._phase + 0.04) % 1.4
+        self.update()
+
+    def setValue(self, value):  # noqa: N802 - Qt API name
+        super().setValue(value)
+        active = self.maximum() > 0 and 0 < value < self.maximum()
+        if active and not self._timer.isActive():
+            self._timer.start()
+        elif not active:
+            self._timer.stop()
+        self.update()
+
+    def paintEvent(self, event):
+        super().paintEvent(event)
+        if not self._timer.isActive() or self.maximum() <= 0:
+            return
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        fill_w = self.width() * max(0, min(1, self.value() / self.maximum()))
+        shine_x = fill_w * self._phase - 30
+        gradient = QLinearGradient(shine_x, 0, shine_x + 60, 0)
+        gradient.setColorAt(0, QColor(255, 255, 255, 0))
+        gradient.setColorAt(0.5, QColor(255, 255, 255, 110))
+        gradient.setColorAt(1, QColor(255, 255, 255, 0))
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(gradient)
+        painter.drawRoundedRect(QRectF(0, 0, fill_w, self.height()), 5, 5)
+        painter.end()
+
+
 def _gradient_text(painter, rect, text, font, colors=("#ffffff", "#25c7ff"), alignment=Qt.AlignmentFlag.AlignLeft):
     painter.setFont(font)
     text_width = painter.fontMetrics().horizontalAdvance(text)
@@ -157,6 +212,8 @@ class GradientLabel(QLabel):
         self._font_size = font_size
         self._alignment = alignment
         self.setMinimumHeight(font_size + 12)
+        metrics = self.fontMetrics()
+        self.setMinimumWidth(int(len(text) * font_size * 0.68) + 8)
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -238,9 +295,70 @@ class MetricCard(QFrame):
         layout.addLayout(bottom)
         self.sparkline = Sparkline(accent)
         layout.addWidget(self.sparkline)
+        self._displayed = 0
+        self._target = 0
+        self._count_timer = QTimer(self)
+        self._count_timer.setInterval(16)
+        self._count_timer.timeout.connect(self._count_tick)
+        self._alert = False
+        self._pulse_timer = QTimer(self)
+        self._pulse_timer.setInterval(60)
+        self._pulse_timer.timeout.connect(self._pulse_tick)
+        self._pulse_phase = 0.0
+        self._base_style = ""
+
+    def _count_tick(self):
+        step = max(1, abs(self._target - self._displayed) // 6)
+        if self._displayed < self._target:
+            self._displayed = min(self._target, self._displayed + step)
+        else:
+            self._displayed = max(self._target, self._displayed - step)
+        self.value.setText(format_count(self._displayed))
+        if self._displayed == self._target:
+            self._count_timer.stop()
+
+    def finish_count_up(self):
+        self._count_timer.stop()
+        self._displayed = self._target
+        self.value.setText(format_count(self._displayed))
+
+    def set_alert(self, active: bool):
+        """Subtle red glow pulse, only while High findings exist."""
+        if active == self._alert:
+            return
+        self._alert = active
+        if active:
+            if not self._base_style:
+                self._base_style = self.styleSheet()
+            shadow = QGraphicsDropShadowEffect(self)
+            shadow.setColor(QColor("#ff365e"))
+            shadow.setOffset(0, 0)
+            shadow.setBlurRadius(18)
+            self.setGraphicsEffect(shadow)
+            self._pulse_timer.start()
+        else:
+            self._pulse_timer.stop()
+            self.setGraphicsEffect(None)
+            if self._base_style:
+                self.setStyleSheet(self._base_style)
+
+    def _pulse_tick(self):
+        self._pulse_phase += 0.35
+        glow = 14 + int(10 * (0.5 + 0.5 * math.sin(self._pulse_phase)))
+        effect = self.graphicsEffect()
+        if effect is not None:
+            effect.setBlurRadius(glow)
 
     def set_value(self, value, sublabel=None, spark_values=None):
-        self.value.setText(format_count(value) if isinstance(value, int) else str(value))
+        if isinstance(value, int):
+            self._target = value
+            if value == self._displayed:
+                self.value.setText(format_count(value))
+            else:
+                self._count_timer.start()
+        else:
+            self._count_timer.stop()
+            self.value.setText(str(value))
         if sublabel is not None:
             self.sublabel.setText(sublabel)
         if spark_values is not None:
@@ -321,9 +439,9 @@ def make_brand_pixmap(size: int = 256) -> QPixmap:
 
 class BrandMark(QWidget):
     """Neon shield logo with a hooded analyst and magnifier, drawn in vector."""
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, size=118):
         super().__init__(parent)
-        self.setFixedSize(118, 118)
+        self.setFixedSize(size, size)
 
     def paintEvent(self, event):
         painter = QPainter(self)
@@ -336,10 +454,47 @@ class RiskTrendChart(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.values = []
+        self.labels = []
+        self._hover = None
         self.setMinimumHeight(92)
+        self.setMouseTracking(True)
 
-    def set_values(self, values):
+    def set_values(self, values, labels=None):
         self.values = [max(0, min(100, int(v))) for v in values[:20]]
+        self.labels = list(labels or [])[:20]
+        self._hover = None
+        self.update()
+
+    def _plot_rect(self):
+        return self.rect().adjusted(42, 12, -18, -30)
+
+    def _points(self):
+        rect = self._plot_rect()
+        if len(self.values) < 2:
+            return []
+        return [QPointF(rect.left() + rect.width() * i / (len(self.values) - 1),
+                        rect.bottom() - rect.height() * v / 100)
+                for i, v in enumerate(self.values)]
+
+    def mouseMoveEvent(self, event):  # noqa: N802 - Qt API name
+        points = self._points()
+        if not points:
+            return
+        pos = event.position()
+        nearest = min(range(len(points)), key=lambda i: abs(points[i].x() - pos.x()))
+        if abs(points[nearest].x() - pos.x()) <= 24:
+            self._hover = nearest
+            name = self.labels[nearest] if nearest < len(self.labels) else f"File {nearest + 1}"
+            QToolTip.showText(event.globalPosition().toPoint(),
+                              f"{name}\nRisk score: {self.values[nearest]}/100", self)
+        else:
+            self._hover = None
+            QToolTip.hideText()
+        self.update()
+
+    def leaveEvent(self, event):  # noqa: N802 - Qt API name
+        self._hover = None
+        QToolTip.hideText()
         self.update()
 
     def paintEvent(self, event):
@@ -365,7 +520,7 @@ class RiskTrendChart(QWidget):
             points.append(QPointF(x, y))
         path = QPolygonF(points)
         gradient = QLinearGradient(rect.topLeft(), rect.bottomLeft())
-        gradient.setColorAt(0, QColor(16, 190, 255, 100))
+        gradient.setColorAt(0, QColor(16, 190, 255, 150))
         gradient.setColorAt(1, QColor(92, 70, 255, 8))
         from PySide6.QtGui import QPainterPath
         curve = QPainterPath(points[0])
@@ -389,6 +544,10 @@ class RiskTrendChart(QWidget):
         painter.setPen(QPen(QColor("#a7f1ff"), 2))
         for point in points:
             painter.drawEllipse(point, 4, 4)
+        if self._hover is not None and self._hover < len(points):
+            painter.setBrush(QColor("#ff5c7a"))
+            painter.setPen(QPen(QColor("#ffffff"), 2))
+            painter.drawEllipse(points[self._hover], 7, 7)
         # max-score callout (real value from this scan)
         peak = max(range(len(self.values)), key=lambda i: self.values[i])
         label = f"Max score {self.values[peak]}"
@@ -437,13 +596,20 @@ class RiskDonutChart(QWidget):
                 painter.setPen(QPen(color, 18, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
                 painter.drawArc(rect, start, span)
                 start += span
+        percent, label = donut_center_text(self.counts)
+        inner = rect.adjusted(12, 12, -12, -12)
         painter.setPen(QColor("#f5f8ff"))
-        painter.setFont(QFont("Segoe UI", 15, QFont.Weight.Bold))
-        painter.drawText(self.rect().adjusted(0, -9, 0, -9), Qt.AlignmentFlag.AlignCenter, f"{(100 * max(values) / total):.1f}%" if total else "0")
-        painter.setFont(QFont("Segoe UI", 9))
+        font_size = max(12, int(size * 0.17))
+        painter.setFont(QFont("Segoe UI", font_size, QFont.Weight.ExtraBold))
+        while font_size > 9 and painter.fontMetrics().horizontalAdvance(percent) > inner.width():
+            font_size -= 1
+            painter.setFont(QFont("Segoe UI", font_size, QFont.Weight.ExtraBold))
+        painter.drawText(inner.adjusted(0, -9, 0, -9),
+                         Qt.AlignmentFlag.AlignCenter, percent)
+        painter.setFont(QFont("Segoe UI", max(7, int(size * 0.085)), QFont.Weight.Bold))
         painter.setPen(QColor("#9aacc6"))
-        largest = ("High", "Medium", "Low")[values.index(max(values))] if total else ""
-        painter.drawText(self.rect().adjusted(0, 15, 0, 15), Qt.AlignmentFlag.AlignCenter, f"{largest} Risk" if total else "No scan yet")
+        painter.drawText(inner.adjusted(0, 11, 0, 11),
+                         Qt.AlignmentFlag.AlignCenter, label)
         painter.end()
 
 
@@ -512,6 +678,13 @@ class ShellHuntWindow(QMainWindow):
         self.findings_badge.setFixedHeight(20)
         self.findings_badge.setMinimumWidth(24)
         self.findings_badge.hide()
+        self.severity_dots = {}
+        for _name, _color in (("High", "#ff365e"), ("Medium", "#ffa51f"), ("Low", "#08d69b")):
+            dot = QLabel(severity_dot_text(_name, 0))
+            dot.setStyleSheet(f"color:{_color};font-size:11px;font-weight:800;")
+            dot.setToolTip(f"{_name} risk files in the last scan")
+            dot.hide()
+            self.severity_dots[_name] = dot
         for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.reports_nav, self.custom_rules_nav, self.settings_nav):
             button.setObjectName("NavButton")
             button.setCheckable(True)
@@ -521,6 +694,8 @@ class ShellHuntWindow(QMainWindow):
                 row = QHBoxLayout()
                 row.setContentsMargins(0, 0, 0, 0)
                 row.addWidget(button, 1)
+                for _dot in self.severity_dots.values():
+                    row.addWidget(_dot, 0, Qt.AlignmentFlag.AlignVCenter)
                 row.addWidget(self.findings_badge, 0, Qt.AlignmentFlag.AlignVCenter)
                 side.addLayout(row)
             else:
@@ -698,8 +873,7 @@ class ShellHuntWindow(QMainWindow):
         box.setSpacing(4)
         row = QHBoxLayout()
         row.setSpacing(9)
-        title = QLabel("⌕   Quick Scan")
-        title.setStyleSheet("font-size:15px;font-weight:800;color:#eaf5ff;")
+        title = GradientLabel("⌕   Quick Scan", 12)
         row.addWidget(title)
         self.quick_path = QLabel("No folder selected — choose a folder to scan")
         self.quick_path.setObjectName("Muted")
@@ -732,7 +906,7 @@ class ShellHuntWindow(QMainWindow):
         box.addLayout(row)
         progress_row = QHBoxLayout()
         progress_row.setSpacing(10)
-        self.quick_progress = QProgressBar()
+        self.quick_progress = ShineProgressBar()
         self.quick_progress.setRange(0, 100)
         self.quick_progress.setValue(0)
         self.quick_progress.setTextVisible(False)
@@ -753,8 +927,7 @@ class ShellHuntWindow(QMainWindow):
         box.setContentsMargins(14, 8, 14, 8)
         box.setSpacing(5)
         header = QHBoxLayout()
-        title = QLabel("▤   Scan Report")
-        title.setStyleSheet("font-size:16px;font-weight:700;color:#eaf5ff;")
+        title = GradientLabel("▤   Scan Report", 13)
         header.addWidget(title)
         header.addStretch()
         self.report_guide_button = QPushButton("🛡️ Remediation Guide")
@@ -819,8 +992,32 @@ class ShellHuntWindow(QMainWindow):
         self.report_table.setColumnWidth(3, 150)
         self.report_table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.report_table.cellClicked.connect(self._open_report_finding)
+        self.report_table.setMouseTracking(True)
+        self.report_table.cellEntered.connect(self._highlight_report_row)
+        self._report_hover_row = -1
         box.addWidget(self.report_table)
         return panel
+
+    def _highlight_report_row(self, row: int, _column: int):
+        if row == self._report_hover_row:
+            return
+        self._report_hover_row = row
+        for r in range(self.report_table.rowCount()):
+            for c in range(self.report_table.columnCount()):
+                item = self.report_table.item(r, c)
+                if item is not None:
+                    item.setBackground(QColor("#16345c") if r == row else QColor("#081426"))
+
+    @staticmethod
+    def _risk_pill(risk: str) -> QLabel:
+        colors = {"High": "#ff365e", "Medium": "#ffa51f", "Low": "#08d69b"}
+        color = colors.get(risk, "#8ea2bd")
+        pill = QLabel(risk)
+        pill.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        pill.setStyleSheet(
+            f"color:{color};background:rgba(10,20,40,220);border:1px solid {color};"
+            "border-radius:8px;padding:0px 8px;font-weight:800;font-size:10px;")
+        return pill
 
     def show_remediation_guide(self):
         """Severity-aware cleanup & prevention playbook for this scan."""
@@ -886,6 +1083,33 @@ class ShellHuntWindow(QMainWindow):
         title_row.addWidget(self.dashboard_status, 0, Qt.AlignmentFlag.AlignVCenter)
         layout.addLayout(title_row)
         layout.addWidget(self._build_quick_scan())
+        self.empty_state = QFrame()
+        self.empty_state.setObjectName("Panel")
+        empty_row = QHBoxLayout(self.empty_state)
+        empty_row.setContentsMargins(16, 6, 16, 6)
+        self.empty_shield = BrandMark(size=54)
+        empty_row.addWidget(self.empty_shield)
+        empty_text = QVBoxLayout()
+        empty_title = GradientLabel("Select a folder to start", 13)
+        empty_text.addWidget(empty_title)
+        empty_sub = QLabel("Choose your website folder above and press Start Scan — "
+                           "results, risk charts and the full report appear here. "
+                           "Scanning is local and read-only.")
+        empty_sub.setObjectName("Muted")
+        empty_sub.setWordWrap(True)
+        empty_text.addWidget(empty_sub)
+        empty_row.addLayout(empty_text, 1)
+        layout.addWidget(self.empty_state)
+        self._empty_effect = QGraphicsOpacityEffect(self.empty_shield)
+        self.empty_shield.setGraphicsEffect(self._empty_effect)
+        self._empty_pulse = QPropertyAnimation(self._empty_effect, b"opacity", self)
+        self._empty_pulse.setDuration(1400)
+        self._empty_pulse.setKeyValueAt(0.0, 0.55)
+        self._empty_pulse.setKeyValueAt(0.5, 1.0)
+        self._empty_pulse.setKeyValueAt(1.0, 0.55)
+        self._empty_pulse.setEasingCurve(QEasingCurve.Type.InOutSine)
+        self._empty_pulse.setLoopCount(-1)
+        self._empty_pulse.start()
 
         cards = QHBoxLayout()
         cards.setSpacing(12)
@@ -907,8 +1131,7 @@ class ShellHuntWindow(QMainWindow):
         activity_layout = QVBoxLayout(activity_panel)
         activity_layout.setContentsMargins(12, 8, 12, 8)
         activity_header = QHBoxLayout()
-        activity_title = QLabel("ϟ   Scan Activity")
-        activity_title.setStyleSheet("font-size:15px;font-weight:700;color:#eaf5ff;")
+        activity_title = GradientLabel("ϟ   Scan Activity", 12)
         activity_header.addWidget(activity_title)
         activity_header.addStretch()
         self.activity_range = QLabel("CURRENT SCAN  •  FILE RISK SCORES")
@@ -923,8 +1146,7 @@ class ShellHuntWindow(QMainWindow):
         risk_panel.setObjectName("Panel")
         risk_layout = QVBoxLayout(risk_panel)
         risk_layout.setContentsMargins(12, 8, 12, 8)
-        risk_heading = QLabel("◈   Risk Distribution")
-        risk_heading.setStyleSheet("font-size:15px;font-weight:700;color:#eaf5ff;")
+        risk_heading = GradientLabel("◈   Risk Distribution", 12)
         risk_layout.addWidget(risk_heading)
         risk_body = QHBoxLayout()
         self.risk_donut = RiskDonutChart()
@@ -960,8 +1182,7 @@ class ShellHuntWindow(QMainWindow):
         recent_layout = QVBoxLayout(recent_panel)
         recent_layout.setContentsMargins(12, 9, 12, 9)
         recent_header = QHBoxLayout()
-        recent_title = QLabel("⚡   Recent Activity")
-        recent_title.setStyleSheet("font-size:15px;font-weight:700;color:#eaf5ff;")
+        recent_title = GradientLabel("⚡   Recent Activity", 12)
         recent_header.addWidget(recent_title)
         recent_header.addStretch()
         view_all = QPushButton("View All  →")
@@ -984,8 +1205,7 @@ class ShellHuntWindow(QMainWindow):
         updates_layout.setContentsMargins(12, 9, 12, 9)
         updates_layout.setSpacing(5)
         updates_header = QHBoxLayout()
-        updates_title = QLabel("🚀   Latest Updates")
-        updates_title.setStyleSheet("font-size:15px;font-weight:700;color:#eaf5ff;")
+        updates_title = GradientLabel("🚀   Latest Updates", 12)
         updates_header.addWidget(updates_title)
         updates_header.addStretch()
         changelog_button = QPushButton("Changelog  →")
@@ -997,7 +1217,7 @@ class ShellHuntWindow(QMainWindow):
         version_pill = QLabel(f"v{APP_VERSION}")
         version_pill.setObjectName("VersionPill")
         pill_row.addWidget(version_pill)
-        pill_row.addWidget(QLabel("Remediation & Prevention Guide — cleanup playbook after every scan"), 1)
+        pill_row.addWidget(QLabel("GUI refresh — animated counters, glow alerts, hover charts & risk pills"), 1)
         updates_layout.addLayout(pill_row)
         for item in (
             "✓  Scan directly from Overview; full report result below",
@@ -1048,7 +1268,7 @@ class ShellHuntWindow(QMainWindow):
         controls.addWidget(self.rules_button)
         controls.addStretch()
         panel_layout.addLayout(controls)
-        self.progress = QProgressBar()
+        self.progress = ShineProgressBar()
         self.progress.setRange(0, 100)
         self.progress.setValue(0)
         panel_layout.addWidget(self.progress)
@@ -1087,6 +1307,7 @@ class ShellHuntWindow(QMainWindow):
         self.findings_table = QTableWidget(0, 5)
         self.findings_table.setHorizontalHeaderLabels(["File", "Risk", "Score", "Findings", "SHA-256"])
         self.findings_table.setAlternatingRowColors(True)
+        self.findings_table.setMouseTracking(True)
         self.findings_table.setWordWrap(True)
         self.findings_table.setToolTip("Double-click any result to view its detection details.")
         self.findings_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
@@ -1116,6 +1337,9 @@ class ShellHuntWindow(QMainWindow):
     def show_changelog(self):
         QMessageBox.information(
             self, f"ShellHunt-Pro v{APP_VERSION}",
+            "• v4.3: GUI refresh — count-up counters, High-risk glow pulse,\n"
+            "  hover chart tooltips, risk pills, severity dots, empty state\n"
+            "• v4.2: Remediation & Prevention Guide playbook\n"
             "• v4.1: deobfuscation engine (Base64/hex/ROT13/char-codes) + entropy analysis\n"
             "• v4: ASP/JSP/Node/Python/PowerShell rules + correlation scoring\n"
             "• Per-finding why/fix explanations and file verdicts\n"
@@ -1323,11 +1547,11 @@ class ShellHuntWindow(QMainWindow):
                 item.setToolTip(result.path)
                 if col == 0:
                     item.setData(Qt.ItemDataRole.UserRole, result.path)
-                if col == 1:
-                    item.setForeground(QColor(risk_colors.get(result.risk, "#e7edf7")))
-                    item.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
                 self.report_table.setItem(row, col, item)
-            self.report_table.setRowHeight(row, 19)
+            pill = self._risk_pill(result.risk)
+            pill.setToolTip(result.path)
+            self.report_table.setCellWidget(row, 1, pill)
+            self.report_table.setRowHeight(row, 24)
 
     def refresh_summary(self):
         flagged = [r for r in self.results if r.score > 0]
@@ -1339,7 +1563,7 @@ class ShellHuntWindow(QMainWindow):
         for card, name in ((self.card_high, "High"), (self.card_medium, "Medium"), (self.card_low, "Low")):
             card.set_value(risk_counts[name], share_text(risk_counts[name], len(flagged), "of flagged files"),
                            [r.score for r in flagged if r.risk == name])
-        self.risk_trend.set_values([r.score for r in flagged[:20]])
+        self.risk_trend.set_values([r.score for r in flagged[:20]], [r.path for r in flagged[:20]])
         self.risk_donut.set_counts(risk_counts)
         risk_total = max(1, sum(risk_counts.values()))
         for name, count_label in self.risk_legend.items():
@@ -1351,6 +1575,12 @@ class ShellHuntWindow(QMainWindow):
             self.findings_badge.show()
         else:
             self.findings_badge.hide()
+        for name, dot in self.severity_dots.items():
+            dot.setText(severity_dot_text(name, risk_counts[name]))
+            dot.setVisible(self.last_scan_at is not None)
+        self.card_high.set_alert(risk_counts["High"] > 0)
+        if hasattr(self, "empty_state"):
+            self.empty_state.setVisible(self.last_scan_at is None)
         # Honest status wording from real results — never an absolute safety claim.
         if self.last_scan_at is None:
             self.dashboard_status.setText("●  LOCAL  |  READ-ONLY  |  Last scan: —")
@@ -1390,9 +1620,11 @@ class ShellHuntWindow(QMainWindow):
             values = [result.path, result.risk, str(result.score), findings, result.sha256[:16] if result.sha256 else "—"]
             for col, value in enumerate(values):
                 item = QTableWidgetItem(value)
-                if col == 1:
-                    item.setForeground(Qt.GlobalColor.red if result.risk == "High" else Qt.GlobalColor.yellow if result.risk == "Medium" else Qt.GlobalColor.green)
+                item.setToolTip(result.path)
                 self.findings_table.setItem(row, col, item)
+            pill = self._risk_pill(result.risk)
+            pill.setToolTip(result.path)
+            self.findings_table.setCellWidget(row, 1, pill)
         self.findings_table.resizeRowsToContents()
 
     def show_finding_details(self, row: int, _column: int):

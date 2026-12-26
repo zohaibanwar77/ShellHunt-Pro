@@ -12,8 +12,18 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 > **Version note:** **v4.0.0** is the latest published release,
 > including the Windows installer on the
 > [v4.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v4.0.0).
-> **v4.1.0–v4.2.0** upgrades are merged on `main`; their installer
+> **v4.1.0–v4.3.0** upgrades are merged on `main`; their installer
 > ships with the next release.
+
+## What's new in v4.3.0 (unreleased)
+
+- **GUI refresh:** animated count-up metric counters, progress-bar shine,
+  High-risk card red glow pulse, clean large risk-donut centre text,
+  top-findings row hover with risk pill badges and full-path tooltips,
+  sidebar severity dots (High/Medium/Low counts), pulsing-shield empty
+  state ("Select a folder to start"), gradient card borders/headings,
+  and Scan Activity area-gradient chart with hover file/score tooltips.
+  Same GUI source ships in the Windows installer (parity preserved).
 
 ## What's new in v4.2.0 (unreleased)
 
