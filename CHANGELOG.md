@@ -4,6 +4,17 @@ All notable changes to ShellHunt-Pro are documented here. The latest
 published release is **4.0.0** (2026-12-26), with a Windows installer
 published on the GitHub Release. The previous release was **3.1.0**.
 
+## [5.0.0] - Unreleased
+
+### Added
+
+- YARA-style rules (`shellhunt/yara_rules.py`): dependency-free subset
+  engine, 3 built-in rules, custom `.yar` import via CLI `--yara` and
+  GUI Custom Rules; `yara_match` category (weight 30) with guidance.
+- GUI integrity monitoring: save SHA-256 baseline + compare scans for
+  new/modified/deleted alerts, included in exported reports.
+- 8 new tests. Package and installer version 5.0.0 (parity preserved).
+
 ## [4.4.0] - Unreleased
 
 ### Added

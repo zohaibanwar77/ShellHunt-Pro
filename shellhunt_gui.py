@@ -28,7 +28,8 @@ except ModuleNotFoundError as exc:
     raise
 
 from shellhunt import __version__
-from shellhunt.scanner import FileResult, load_rules, scan_directory
+from shellhunt.scanner import FileResult, compare_baseline, create_baseline, load_rules, scan_directory
+from shellhunt.yara_rules import default_yara_rules, load_yara_rules
 from shellhunt.remediation import build_remediation_guide, guide_to_text
 from shellhunt.reporting import build_report, write_html_report, write_json_report, write_text_report
 
@@ -105,10 +106,11 @@ class ScanWorker(QObject):
     progress = Signal(int, int, str)
     stopped = Signal()
 
-    def __init__(self, root: Path, rules_path: Path | None, cancel_event: Event):
+    def __init__(self, root: Path, rules_path: Path | None, cancel_event: Event, yara_path: Path | None = None):
         super().__init__()
         self.root = root
         self.rules_path = rules_path
+        self.yara_path = yara_path
         self.cancel_event = cancel_event
 
     def run(self):
@@ -119,6 +121,8 @@ class ScanWorker(QObject):
                 rules=rules,
                 progress_callback=self.progress.emit,
                 cancel_check=self.cancel_event.is_set,
+                yara_rules=(default_yara_rules() + load_yara_rules(self.yara_path))
+                if self.yara_path else None,
             )
             if self.cancel_event.is_set():
                 self.stopped.emit()
@@ -624,6 +628,8 @@ class ShellHuntWindow(QMainWindow):
         self.visible_results: list[FileResult] = []
         self.scan_root: Path | None = None
         self.rules_path: Path | None = None
+        self.yara_path: Path | None = None
+        self.integrity_changes: dict | None = None
         self.thread: QThread | None = None
         self.worker: ScanWorker | None = None
         self.cancel_event: Event | None = None
@@ -935,6 +941,18 @@ class ShellHuntWindow(QMainWindow):
             "How to clean up and prevent website malware, matched to this scan")
         self.report_guide_button.clicked.connect(self.show_remediation_guide)
         header.addWidget(self.report_guide_button)
+        self.baseline_save_button = QPushButton("💾 Baseline")
+        self.baseline_save_button.setToolTip(
+            "Save a SHA-256 integrity baseline of this scan to detect "
+            "new/modified/deleted files later")
+        self.baseline_save_button.clicked.connect(self.save_baseline)
+        header.addWidget(self.baseline_save_button)
+        self.baseline_compare_button = QPushButton("🔍 Integrity")
+        self.baseline_compare_button.setToolTip(
+            "Compare this scan with a saved baseline: new, modified and "
+            "deleted file alerts")
+        self.baseline_compare_button.clicked.connect(self.compare_with_baseline)
+        header.addWidget(self.baseline_compare_button)
         self.report_export_button = QPushButton("Export Reports")
         self.report_export_button.clicked.connect(self.export_reports)
         header.addWidget(self.report_export_button)
@@ -1217,7 +1235,7 @@ class ShellHuntWindow(QMainWindow):
         version_pill = QLabel(f"v{APP_VERSION}")
         version_pill.setObjectName("VersionPill")
         pill_row.addWidget(version_pill)
-        pill_row.addWidget(QLabel("AST + taint analysis — input-to-sink paths as evidence"), 1)
+        pill_row.addWidget(QLabel("YARA rules + integrity monitoring — new/modified/deleted alerts"), 1)
         updates_layout.addLayout(pill_row)
         for item in (
             "✓  Scan directly from Overview; full report result below",
@@ -1337,6 +1355,7 @@ class ShellHuntWindow(QMainWindow):
     def show_changelog(self):
         QMessageBox.information(
             self, f"ShellHunt-Pro v{APP_VERSION}",
+            "• v5.0: YARA-style rules + integrity baseline monitoring\n"
             "• v4.4: AST + taint analysis (source->sink paths)\n"
             "• v4.3: GUI refresh — count-up counters, High-risk glow pulse,\n"
             "  hover chart tooltips, risk pills, severity dots, empty state\n"
@@ -1362,16 +1381,87 @@ class ShellHuntWindow(QMainWindow):
                 self._navigate(1)
 
     def choose_rules(self):
-        file_name, _ = QFileDialog.getOpenFileName(self, "Select custom rules", "", "JSON rules (*.json)")
+        file_name, _ = QFileDialog.getOpenFileName(
+            self, "Select custom rules", "",
+            "Rules (*.json *.yar *.yara);;JSON rules (*.json);;YARA rules (*.yar *.yara)")
         if file_name:
             try:
-                load_rules(Path(file_name))
-                self.rules_path = Path(file_name)
-                self.quick_rules_label.setText(f"Rules: {self.rules_path.name}")
-                self._set_scan_status(f"Custom rules loaded: {self.rules_path.name}")
+                path = Path(file_name)
+                if path.suffix.lower() in (".yar", ".yara"):
+                    rules = load_yara_rules(path)
+                    self.yara_path = path
+                    label = f"YARA: {path.name} ({len(rules)} rules)"
+                else:
+                    load_rules(path)
+                    self.rules_path = path
+                    label = f"Rules: {path.name}"
+                self.quick_rules_label.setText(label)
+                self._set_scan_status(f"Custom rules loaded: {path.name}")
                 self._log_activity("⬡", "Custom rules loaded")
             except Exception as exc:
                 QMessageBox.critical(self, "Invalid rules", str(exc))
+
+    def save_baseline(self):
+        if not self.results or self.scan_root is None:
+            QMessageBox.information(self, "No scan results",
+                                    "Run a scan before saving an integrity baseline.")
+            return
+        file_name, _ = QFileDialog.getSaveFileName(
+            self, "Save integrity baseline", "shellhunt-baseline.json",
+            "Baseline JSON (*.json)")
+        if not file_name:
+            return
+        try:
+            Path(file_name).write_text(
+                json.dumps(create_baseline(self.results, self.scan_root), indent=2),
+                encoding="utf-8")
+            self._log_activity("💾", "Integrity baseline saved")
+            QMessageBox.information(
+                self, "Baseline saved",
+                f"SHA-256 baseline for {len(self.results):,} files saved.\n"
+                "Compare a future scan against it to spot new, modified "
+                "or deleted files.")
+        except OSError as exc:
+            QMessageBox.critical(self, "Baseline failed", str(exc))
+
+    def compare_with_baseline(self):
+        if not self.results:
+            QMessageBox.information(self, "No scan results",
+                                    "Run a scan before comparing with a baseline.")
+            return
+        file_name, _ = QFileDialog.getOpenFileName(
+            self, "Select integrity baseline", "", "Baseline JSON (*.json)")
+        if not file_name:
+            return
+        try:
+            baseline = json.loads(Path(file_name).read_text(encoding="utf-8"))
+            if baseline.get("tool") != "ShellHunt" or not isinstance(
+                    baseline.get("files"), dict):
+                raise ValueError("Invalid ShellHunt baseline file")
+            changes = compare_baseline(self.results, baseline)
+        except (OSError, ValueError, json.JSONDecodeError) as exc:
+            QMessageBox.critical(self, "Integrity check failed", str(exc))
+            return
+        self.integrity_changes = changes
+        self._log_activity(
+            "🔍", f"Integrity: +{len(changes['added'])} new, "
+                  f"~{len(changes['modified'])} modified, "
+                  f"-{len(changes['removed'])} deleted")
+        lines = ["File integrity comparison against baseline:", ""]
+        for title, key, icon in (("New files", "added", "🆕"),
+                                 ("Modified files", "modified", "✏️"),
+                                 ("Deleted files", "removed", "🗑️")):
+            lines.append(f"{icon} {title}: {len(changes[key]):,}")
+            lines.extend(f"   • {path}" for path in changes[key][:50])
+            if len(changes[key]) > 50:
+                lines.append(f"   … and {len(changes[key]) - 50:,} more (see exported report)")
+            lines.append("")
+        if not any(changes.values()):
+            lines.append("✓ No changes — every file matches the baseline.")
+        else:
+            lines.append("⚠ Investigate changes you did not deploy yourself; "
+                         "new/modified scripts can indicate compromise.")
+        QMessageBox.information(self, "Integrity Monitoring", "\n".join(lines))
 
     def _set_scan_status(self, text: str):
         self.scan_status.setText(text)
@@ -1409,7 +1499,7 @@ class ShellHuntWindow(QMainWindow):
         self._log_activity("ϟ", "Scan started")
         self.statusBar().showMessage(f"Scanning {self.scan_root}")
         self.thread = QThread()
-        self.worker = ScanWorker(self.scan_root, self.rules_path, self.cancel_event)
+        self.worker = ScanWorker(self.scan_root, self.rules_path, self.cancel_event, self.yara_path)
         self.worker.moveToThread(self.thread)
         self.thread.started.connect(self.worker.run)
         self.worker.finished.connect(self.scan_finished)
@@ -1666,7 +1756,7 @@ class ShellHuntWindow(QMainWindow):
         if not prefix:
             return
         try:
-            report = build_report(self.scan_root, self.results)
+            report = build_report(self.scan_root, self.results, self.integrity_changes)
             target = Path(prefix)
             write_json_report(report, target.with_suffix(".json"))
             write_text_report(report, target.with_suffix(".txt"))
