@@ -221,9 +221,16 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
 .foot-contact .f-em{background:linear-gradient(140deg,#7c5cff,#20c8ff)}
 @media(max-width:600px){.contact-btn{width:60px;height:60px;border-radius:18px}.contact-btn svg{width:28px;height:28px}.contact-row{gap:20px}}
 
-/* reveal */
-.reveal{opacity:0;transform:translateY(34px);transition:opacity .8s ease,transform .8s ease}
-.reveal.in{opacity:1;transform:none}
+/* scroll-slide-vibe: sections slide in like slides while scrolling */
+.reveal{opacity:0;transform:translateY(48px) scale(.985);filter:blur(6px);transition:opacity .95s cubic-bezier(.22,1,.36,1) var(--d,0ms),transform .95s cubic-bezier(.22,1,.36,1) var(--d,0ms),filter .95s cubic-bezier(.22,1,.36,1) var(--d,0ms);will-change:opacity,transform}
+.reveal[data-slide="left"]{transform:translateX(-58px) translateY(16px) scale(.99)}
+.reveal[data-slide="right"]{transform:translateX(58px) translateY(16px) scale(.99)}
+.reveal[data-slide="zoom"]{transform:translateY(30px) scale(.94)}
+.reveal.in{opacity:1;transform:none;filter:none}
+.reveal.in .card,.reveal.in .step,.reveal.in .lang-chips span,.reveal.in .v4-stats div{animation:slideUpIn .85s cubic-bezier(.22,1,.36,1) backwards;animation-delay:var(--d,0ms)}
+@keyframes slideUpIn{from{opacity:0;transform:translateY(38px) scale(.98)}to{opacity:1;transform:none}}
+@media(max-width:640px){.reveal[data-slide="left"],.reveal[data-slide="right"]{transform:translateY(40px) scale(.99)}}
+@media(prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important;filter:none!important;transition:none!important}.reveal.in .card,.reveal.in .step{animation:none!important}}
 
 @media(max-width:900px){
   .cards,.steps{grid-template-columns:1fr 1fr}
@@ -486,8 +493,14 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
   "use strict";
   var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* scroll reveal */
+/* scroll-slide-vibe */
   var els = document.querySelectorAll(".reveal");
+  els.forEach(function(el, i){
+    var cards = el.querySelectorAll(".card,.step,.lang-chips span,.v4-stats div");
+    cards.forEach(function(c, j){ c.style.setProperty("--d", Math.min(j,8)*100 + "ms"); });
+    if (el.tagName === "SECTION") el.dataset.slide = (i % 2 ? "right" : "left");
+    else if (el.querySelector("img")) el.dataset.slide = "zoom";
+  });
   if (reduced || !("IntersectionObserver" in window)) {
     els.forEach(function(e){ e.classList.add("in"); });
   } else {
@@ -495,8 +508,17 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
       entries.forEach(function(en){
         if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
       });
-    }, {threshold: 0.12});
+    }, {threshold: 0.08, rootMargin: "0px 0px -6% 0px"});
     els.forEach(function(e){ io.observe(e); });
+    setTimeout(function(){ els.forEach(function(e){ e.classList.add("in"); }); }, 3000);
+    var orbs = document.querySelectorAll(".glow-orb"), ticking = false;
+    window.addEventListener("scroll", function(){
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function(){
+        orbs.forEach(function(o, k){ o.style.translate = "0 " + (window.scrollY * (k ? -0.05 : 0.07)) + "px"; });
+        ticking = false;
+      });
+    }, {passive: true});
   }
 
   /* particle field */
