@@ -1,12 +1,12 @@
 # ShellHunt-Pro
 
-**Defensive multi-language web shell detection and web shell scanner (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) — static security analysis for Windows, Linux and macOS.**
+**Defensive multi-language web shell scanner (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby, Go) — static security analysis for Windows, Linux and macOS.**
 
-ShellHunt-Pro is a free, open-source defensive security tool that recursively inspects supported files for suspicious indicators, with a Windows desktop GUI, a CLI with CI `--fail-on` exit codes, SARIF export and allowlist suppression. It is designed for authorized defensive triage: scanned content is read as data and is never executed, edited, deleted or quarantined.
+ShellHunt-Pro is a free, open-source defensive security tool that recursively inspects supported files for suspicious indicators, with a Windows desktop GUI (English/Urdu), a CLI with CI `--fail-on` exit codes, PDF/HTML/JSON/TXT/SARIF reports, signature database with verified auto-update, and optional quarantine with restore. Scanning is read-only: scanned content is read as data and never executed; files are only moved if you explicitly run quarantine.
 
 🌐 **Website:** https://zohaibanwar77.github.io/ShellHunt-Pro/
 
-[![Download](https://img.shields.io/badge/Download-Windows%20Installer-blue?logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases)
+[![Download](https://img.shields.io/badge/Download-v5.4.0%20Windows%20Installer-blue?logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.0/ShellHunt-Setup-5.4.0-Windows-x64.exe)
 [![Latest Release](https://img.shields.io/github/v/release/zohaibanwar77/ShellHunt-Pro?label=release&color=2563eb)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/zohaibanwar77/ShellHunt-Pro/total?color=16a34a)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases)
 [![Stars](https://img.shields.io/github/stars/zohaibanwar77/ShellHunt-Pro?style=social)](https://github.com/zohaibanwar77/ShellHunt-Pro/stargazers)
@@ -14,180 +14,24 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml)
 
-> **Version note:** **v5.4.0** (responsive GUI layout fix) is in code;
-> **v5.1.0** is the latest published release,
-> including the Windows installer on the
-> [v5.1.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.1.0).
-> The v4.1.0–v5.1.0 upgrades are all included in the v5.1.0 installer.
-> **Releases policy:** only the latest release and the previous two
-> versions are kept on the
-> [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases)
-> (currently v5.1.0, v5.0.0 and v4.0.0).
+> **Current version: v5.4.0** — the latest published release, with the Windows installer on the
+> [v5.4.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.4.0)
+> (**136 tests passing**). Only the latest release and the previous two versions are kept on the
+> [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases).
+> Full version history: [CHANGELOG.md](CHANGELOG.md).
 
-## What's new in v5.4.0
+## Current release — v5.4.0 highlights
 
 - Quarantine/clean/restore with backup manifest (`--quarantine DIR`, `--restore`, GUI Settings), scheduled scans (`--schedule`), folder watch (`--watch`), Telegram alerts (`--telegram-alert`, token via env only).
 
-
 - Signature/hash database (bundled, offline) + SHA256-verified auto-update from GitHub Releases (`--update-signatures`, GUI Settings button), `signature_match` findings.
 
-
 - PDF executive reports (`--pdf`, GUI export), Ruby/Go rules, Urdu GUI toggle (Settings → Language), parallel fast scan (`--workers`), CMS whitelists (`--cms-whitelist`: WordPress/Joomla/Drupal/Magento core below High risk), GUI friendly error handling + responsive all pages, installer clean upgrade/uninstall + shortcuts.
-
 
 - **Responsive Overview layout:** the dashboard now fits laptop screens
   (1366×768) and large displays (1920×1080) without horizontal overflow —
   all five metric cards, including **High Risk**, stay on-screen, with
   compact sidebar/report actions and wrapping labels. 136 tests passing.
-
-## What's new in v5.1.0
-
-Community feedback release (thanks ZOM on Dev.to):
-
-- **Decoded-layer evidence:** every decoded payload finding now carries
-  capped decoded layers (chain, length, 500-char preview) with the
-  **SHA-256 of the decoded content** in JSON, TXT, HTML and SARIF
-  reports and in the GUI finding details — so nested
-  eval/gzinflate/base64 stages can be fingerprinted and shared safely.
-- **Header taint seeds + legacy PHP sinks:** taint analysis now seeds
-  from `$_SERVER['HTTP_*']`, `getallheaders()`,
-  `apache_request_headers()`, `$_COOKIE`, `$_ENV`/`getenv()`, and
-  tracks `assert()`, `create_function()` and `preg_replace` `/e` as
-  code-execution sinks.
-- **Visible allowlist management:** GUI Overview → ✅ Allowlist manager
-  (view/add/remove/load/save, add selected finding) and CLI
-  `--allowlist-list/--allowlist-add/--allowlist-remove`, so known-good
-  phpMyAdmin/WordPress files can be suppressed transparently.
-- **WordPress core checksum comparison:** `--wordpress-check` (CLI) or
-  Overview → 🌐 WordPress (GUI) compares core files against the
-  official wordpress.org checksums for the installed version and flags
-  modified core files and extra core scripts. Offline-safe: without
-  network it reports `unavailable` and the scan is unaffected.
-- **UTF-16LE test:** PowerShell `-EncodedCommand` payloads are covered
-  by a regression test. 136 tests passing.
-
-## What's new in v5.0.0
-
-- **YARA-style rules:** built-in rules (request+eval, encoded loader,
-  upload shell) plus import of your own `.yar`/`.yara` files via
-  `--yara` CLI flag or the GUI Custom Rules picker. Dependency-free
-  subset engine (text/nocase, regex and hex strings; `and`/`or`/`not`,
-  `any/all/N of them`, `filesize`) so the installer stays
-  self-contained — no native yara-python needed. Matches report rule
-  name, matched strings and severity with why/fix guidance.
-- **Integrity monitoring:** save a SHA-256 baseline from the GUI
-  (Overview → Baseline) and compare any later scan (Overview →
-  Integrity) for new / modified / deleted file alerts; results are
-  included in exported reports. CLI `--save-baseline` /
-  `--compare-baseline` already supported and unchanged.
-
-## What's new in v4.4.0
-
-- **AST + taint analysis:** user-controlled input (GET/POST/REQUEST/
-  cookie/headers/files/env/argv) is tracked through assignments into
-  dangerous sinks — eval/exec, shell commands, dynamic include,
-  file write/upload — and reported with the full source -> variable ->
-  sink path as evidence. Python uses the real `ast` parser; PHP,
-  JavaScript, ASP, JSP and PowerShell use a structural statement
-  parser (no native dependencies, installer stays self-contained).
-  Sanitizers (intval, htmlspecialchars, escapeshellarg, parseInt,
-  int(), shlex.quote, ...) clear taint, and reassignment to a safe
-  value clears it too, keeping clean code clean.
-
-## What's new in v4.3.0
-
-- **GUI refresh:** animated count-up metric counters, progress-bar shine,
-  High-risk card red glow pulse, clean large risk-donut centre text,
-  top-findings row hover with risk pill badges and full-path tooltips,
-  sidebar severity dots (High/Medium/Low counts), pulsing-shield empty
-  state ("Select a folder to start"), gradient card borders/headings,
-  and Scan Activity area-gradient chart with hover file/score tooltips.
-  Same GUI source ships in the Windows installer (parity preserved).
-
-## What's new in v4.2.0
-
-- **Remediation & Prevention Guide:** when malicious code is found, the
-  tool now tells you exactly how to recover and prevent it happening
-  again. High findings get the full incident-response playbook (isolate
-  the site, back up evidence, replace infected files from a clean
-  source, rotate every password/API key/salt, update CMS/plugins/themes,
-  check admin users/cron/.htaccess/uploads, review access logs, rescan
-  until clean), Medium findings get review-and-clean steps, and a clean
-  scan shows a prevention checklist (least-privilege permissions, no
-  script execution in uploads, WAF, 2FA, automatic updates, backups +
-  scheduled scans). Available in the GUI (Overview → Remediation Guide)
-  and in JSON, TXT, HTML and SARIF reports.
-
-## What's new in v4.1.0
-
-- **Deobfuscation engine:** layered payloads are decoded as data —
-  Base64, hex, ROT13, chr()/fromCharCode chains, string concatenation,
-  reversed and URL/unicode escapes, including PowerShell
-  `-EncodedCommand` (UTF-16LE) — up to 3 layers deep, and the recovered
-  code is scanned with the same rules. Findings show the full decoding
-  chain (e.g. `base64 -> rot13`) as evidence. Decoded code is never
-  executed.
-- **Entropy analysis:** long segments with very high Shannon entropy
-  are flagged as packed/encrypted-looking, correlated with obfuscation
-  and evaluation signals so clean minified/encoded assets and data-URI
-  images do not false-positive on entropy alone.
-- **Eval-of-decoded detection:** `eval(base64_decode(...))`,
-  `exec(base64.b64decode(...))`, `eval(atob(...))` and similar staged
-  loader patterns across PHP/Python/Node/ASP/PowerShell.
-
-## What's new in v4.0.0
-
-- **Multi-language rules:** ASP/ASPX, JSP, Node.js, Python and PowerShell
-  web-shell/backdoor patterns alongside the existing PHP coverage.
-- **Correlation scoring:** dangerous combinations (e.g. request input
-  driving command execution) earn synergy bonuses; single weak signals
-  are dampened to cut false positives. Every file gets a plain verdict.
-- **Per-finding explanations:** each finding explains why it matters and
-  how to fix it — in JSON, TXT, HTML and SARIF reports and in the GUI.
-- **Tampering checks:** double-extension filenames, suspicious `.htaccess`
-  execution rules and weakened `web.config` protections.
-
-## What's new in v3.3.0
-
-- Neon dashboard redesign matched to the ShellHunt reference design:
-  gradient Security Overview, icon metric cards with real shares and
-  sparklines, Findings badge, honest last-scan status card, smooth
-  scan-activity chart with max-score callout, risk donut with percentages,
-  timestamped recent activity and a Latest Updates panel. Every number is
-  from the real scan — no sample data is shown as results.
-- **Quick Scan on Overview:** browse, custom rules, start/stop and progress
-  directly on the Overview page (fully synced with File Scanner), plus a
-  **full Scan Report panel** — verdict banner, complete statistics grid
-  (clean/flagged, total indicators, highest/average score, duration, rules),
-  top-5 findings table (click to inspect) and export — not just
-  High/Medium/Low counts.
-- GUI/installer parity: the Windows EXE is built by PyInstaller from this
-  identical `shellhunt_gui.py`, and the EXE/installer icon and wizard
-  artwork are generated at build time from the same in-app brand mark
-  (`scripts/make_icon.py`). CI fails if the installer version differs from
-  the package version.
-- Context signals (hidden name, watched directory, recent modification) no
-  longer flag an otherwise clean file; they only add weight when a content
-  indicator exists.
-- HTML reports now show finding line numbers.
-- CI support: `--fail-on {none,low,medium,high}` exit codes and
-  `--sarif` SARIF 2.1.0 export.
-- `--allowlist` suppression by relative path or `sha256:<hex>`, with
-  evidence preserved in reports.
-- `pyproject.toml` packaging: `pip install .` provides the `shellhunt`
-  command; `pip install ".[gui]"` adds the desktop GUI dependency.
-
-## What was new in v3.1.0 (previous release)
-
-- Desktop dashboard now shows Low, Medium and High risk counts.
-- Keyboard shortcuts: **Ctrl+O** select folder, **Ctrl+E** export reports, **F1** open the in-app user guide.
-- Expanded in-app help with a beginner-friendly scan and review workflow.
-- Dedicated installation, user, security and contribution documentation.
-- Added colourful risk-distribution and top detection-category charts to the dashboard.
-- Added a subtle startup fade-in animation.
-- Added Windows PyInstaller and Inno Setup build workflow; Windows installer and portable app are published as a permanent GitHub Release asset.
-- Added third-party dependency notices and an installed-package license audit helper.
-- CLI, desktop GUI and generated reports shared version **3.1.0** in that release.
 
 ## Features
 
@@ -199,22 +43,27 @@ Community feedback release (thanks ZOM on Dev.to):
 - Search and severity filtering in the GUI.
 - Background scanning, per-file progress and cooperative Stop scan.
 - User-editable JSON rules with validation.
-- JSON, TXT, standalone HTML (with finding line numbers) and SARIF 2.1.0 reports.
+- PDF, JSON, TXT, standalone HTML (with finding line numbers) and SARIF 2.1.0 reports.
+- AST + taint analysis, YARA-style rules, deobfuscation + entropy, correlation scoring, decoded-layer SHA-256 evidence.
+- Signature/hash database with SHA256-verified auto-update, WordPress core checksum comparison, CMS whitelists.
+- Integrity monitoring, remediation & prevention guide, allowlist manager (GUI + CLI).
+- Optional quarantine/clean/restore with backup manifest, scheduled scans, folder watch, Telegram alerts.
+- Parallel fast scan (`--workers`), English/Urdu GUI, responsive layout for laptop and large screens.
 - Baseline creation and comparison in the CLI.
 - Allowlist suppression by relative path or SHA-256, and CI exit codes with `--fail-on`.
-- Read-only scanning; files are never run or modified.
+- Read-only scanning; files are never executed, and only moved on explicit quarantine.
 
-## Download ShellHunt Desktop (v5.1.0)
+## Download ShellHunt Desktop (v5.4.0)
 
-**Windows users:** download [`ShellHunt-Setup-5.1.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.1.0/ShellHunt-Setup-5.1.0-Windows-x64.exe) from the [v5.1.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.1.0), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
+**Windows users:** download [`ShellHunt-Setup-5.4.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.0/ShellHunt-Setup-5.4.0-Windows-x64.exe) from the [v5.4.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.4.0), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
 
 [![Get Windows Installer](https://img.shields.io/badge/Get%20Windows%20Installer-GitHub%20Releases-2563eb?style=for-the-badge&logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest)
 
 ## Desktop preview
 
-![ShellHunt Desktop v3.3 dashboard — real screenshot, lab scan](docs/images/shellhunt-dashboard-v3.3.png)
+![ShellHunt Desktop dashboard — real screenshot, lab scan](docs/images/shellhunt-dashboard-v3.3.png)
 
-*Real screenshot of the v3.3.0 desktop GUI after scanning the
+*Real screenshot of the desktop GUI after scanning the
 included `lab_webroot` fixtures. Counts, percentages and times are the actual
 scan results. The Windows installer EXE bundles this identical GUI source, so
 the installed interface matches the source GUI exactly.*
@@ -233,7 +82,7 @@ Use a 64-bit Python installation where available. On Windows, install Python fro
 
 ## Quick installation — Windows
 
-**Recommended — Windows installer:** Download [`ShellHunt-Setup-5.1.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.1.0/ShellHunt-Setup-5.1.0-Windows-x64.exe) from the [v5.1.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.1.0). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
+**Recommended — Windows installer:** Download [`ShellHunt-Setup-5.4.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.0/ShellHunt-Setup-5.4.0-Windows-x64.exe) from the [v5.4.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.4.0). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
 
 **Run from source instead:**
 1. Download or clone this repository and extract it to a normal folder, for example `C:\Tools\ShellHunt-Pro`.
@@ -415,7 +264,7 @@ ShellHunt-Pro is licensed under the **MIT License**. Copyright © 2026 Zohaib An
 
 **What is a web shell?** A malicious script hidden in website files that gives an attacker remote control through the browser. ShellHunt-Pro is a defensive **web shell scanner** and **malware detection** tool that finds these files by static analysis — scanned code is never executed.
 
-**Which languages are scanned?** PHP, ASP/ASPX, JSP, Node.js/JavaScript, Python and PowerShell, with multi-language rules, correlation scoring, a deobfuscation engine (Base64/hex/ROT13 layers), entropy analysis, **AST + taint analysis** (user input traced to dangerous sinks), **YARA-style rules** you can import, and SHA-256 **file integrity monitoring**.
+**Which languages are scanned?** PHP, ASP/ASPX, JSP, Node.js/JavaScript, Python, PowerShell, Ruby and Go, with multi-language rules, correlation scoring, a deobfuscation engine (Base64/hex/ROT13 layers), entropy analysis, **AST + taint analysis** (user input traced to dangerous sinks), **YARA-style rules** you can import, and SHA-256 **file integrity monitoring**.
 
 **Is it free?** Yes — free and open source (MIT), Windows GUI + CLI, JSON/TXT/HTML/SARIF reports, CI `--fail-on` exit codes.
 
