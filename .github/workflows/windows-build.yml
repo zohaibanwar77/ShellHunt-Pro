@@ -31,6 +31,15 @@ jobs:
           New-Item -ItemType Directory -Force source | Out-Null
           $root = Get-ChildItem archive -Directory | Select-Object -First 1
           Copy-Item "$($root.FullName)\*" source -Recurse -Force
+          # tests/ and lab_webroot/ are export-ignored in .gitattributes, so the
+          # zipball omits them; restore them via the API so tests can run in CI.
+          $tree = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/${{ github.repository }}/git/trees/${{ github.sha }}?recursive=1"
+          $rawHeaders = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github.raw" }
+          foreach ($item in $tree.tree | Where-Object { $_.type -eq 'blob' -and ($_.path -like 'tests/*' -or $_.path -like 'lab_webroot/*') }) {
+            $dest = Join-Path source $item.path
+            New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
+            Invoke-WebRequest -Headers $rawHeaders -Uri $item.url -OutFile $dest
+          }
         working-directory: .
         shell: pwsh
 
