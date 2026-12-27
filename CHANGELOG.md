@@ -4,6 +4,23 @@ All notable changes to ShellHunt-Pro are documented here. The latest
 published release is **4.0.0** (2026-12-26), with a Windows installer
 published on the GitHub Release. The previous release was **3.1.0**.
 
+## [5.1.0] - Unreleased
+
+### Added
+
+- Decoded-layer reporting: capped previews + SHA-256 of decoded
+  content in JSON/TXT/HTML/SARIF and GUI evidence.
+- Taint: `$_SERVER['HTTP_*']`, `getallheaders()`,
+  `apache_request_headers()`, `$_ENV`/`getenv()` seeds; `assert`,
+  `create_function`, `preg_replace /e` sinks.
+- Visible allowlist management: GUI manager dialog + CLI
+  `--allowlist-list/add/remove`.
+- WordPress core checksum comparison vs wordpress.org
+  (`shellhunt/wordpress.py`, CLI `--wordpress-check`, GUI button),
+  offline-safe; `wordpress_tampering` category (weight 25).
+- UTF-16LE PowerShell `-EncodedCommand` regression test.
+- 13 new tests (114 total). Package and installer version 5.1.0.
+
 ## [5.0.0] - Unreleased
 
 ### Added

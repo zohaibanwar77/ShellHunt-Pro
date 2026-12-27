@@ -15,7 +15,7 @@ try:
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
         QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget, QButtonGroup,
         QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit, QGraphicsOpacityEffect,
-        QGridLayout, QScrollArea, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox, QToolTip, QGraphicsDropShadowEffect
+        QGridLayout, QScrollArea, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox, QToolTip, QGraphicsDropShadowEffect, QListWidget, QInputDialog
     )
 except ModuleNotFoundError as exc:
     if exc.name and exc.name.startswith("PySide6"):
@@ -28,7 +28,9 @@ except ModuleNotFoundError as exc:
     raise
 
 from shellhunt import __version__
-from shellhunt.scanner import FileResult, compare_baseline, create_baseline, load_rules, scan_directory
+from shellhunt.scanner import (Allowlist, FileResult, apply_allowlist, apply_wordpress_check,
+    compare_baseline, create_baseline, load_allowlist, load_rules, save_allowlist, scan_directory)
+from shellhunt.wordpress import check_wordpress
 from shellhunt.yara_rules import default_yara_rules, load_yara_rules
 from shellhunt.remediation import build_remediation_guide, guide_to_text
 from shellhunt.reporting import build_report, write_html_report, write_json_report, write_text_report
@@ -630,6 +632,9 @@ class ShellHuntWindow(QMainWindow):
         self.rules_path: Path | None = None
         self.yara_path: Path | None = None
         self.integrity_changes: dict | None = None
+        self.allowlist = Allowlist()
+        self.allowlist_path: Path | None = None
+        self.wordpress_check: dict | None = None
         self.thread: QThread | None = None
         self.worker: ScanWorker | None = None
         self.cancel_event: Event | None = None
@@ -953,6 +958,18 @@ class ShellHuntWindow(QMainWindow):
             "deleted file alerts")
         self.baseline_compare_button.clicked.connect(self.compare_with_baseline)
         header.addWidget(self.baseline_compare_button)
+        self.allowlist_button = QPushButton("✅ Allowlist")
+        self.allowlist_button.setToolTip(
+            "View, add and remove allowlist entries (known-good paths / "
+            "SHA-256 hashes excluded from indicator counts)")
+        self.allowlist_button.clicked.connect(self.manage_allowlist)
+        header.addWidget(self.allowlist_button)
+        self.wordpress_button = QPushButton("🌐 WordPress")
+        self.wordpress_button.setToolTip(
+            "Compare WordPress core files with official wordpress.org "
+            "checksums (offline-safe)")
+        self.wordpress_button.clicked.connect(self.run_wordpress_check)
+        header.addWidget(self.wordpress_button)
         self.report_export_button = QPushButton("Export Reports")
         self.report_export_button.clicked.connect(self.export_reports)
         header.addWidget(self.report_export_button)
@@ -1235,7 +1252,7 @@ class ShellHuntWindow(QMainWindow):
         version_pill = QLabel(f"v{APP_VERSION}")
         version_pill.setObjectName("VersionPill")
         pill_row.addWidget(version_pill)
-        pill_row.addWidget(QLabel("YARA rules + integrity monitoring — new/modified/deleted alerts"), 1)
+        pill_row.addWidget(QLabel("Decoded-layer evidence, header taint, allowlist manager, WordPress checksums"), 1)
         updates_layout.addLayout(pill_row)
         for item in (
             "✓  Scan directly from Overview; full report result below",
@@ -1355,6 +1372,9 @@ class ShellHuntWindow(QMainWindow):
     def show_changelog(self):
         QMessageBox.information(
             self, f"ShellHunt-Pro v{APP_VERSION}",
+            "• v5.1: decoded-layer SHA-256 evidence, header taint seeds,\n"
+            "  legacy PHP sinks, visible allowlist manager, WordPress\n"
+            "  core checksum comparison vs wordpress.org\n"
             "• v5.0: YARA-style rules + integrity baseline monitoring\n"
             "• v4.4: AST + taint analysis (source->sink paths)\n"
             "• v4.3: GUI refresh — count-up counters, High-risk glow pulse,\n"
@@ -1463,6 +1483,150 @@ class ShellHuntWindow(QMainWindow):
                          "new/modified scripts can indicate compromise.")
         QMessageBox.information(self, "Integrity Monitoring", "\n".join(lines))
 
+    def _reapply_allowlist(self):
+        for result in self.results:
+            result.allowlisted = False
+            result.allowlist_entry = ""
+        matched = apply_allowlist(self.results, self.allowlist)
+        self.refresh_summary()
+        self.populate_table()
+        return matched
+
+    def manage_allowlist(self):
+        """Visible allowlist manager: view/add/remove/load/save entries."""
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Allowlist Manager")
+        dialog.resize(560, 460)
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(QLabel(
+            "Known-good files excluded from indicator counts. Entries are "
+            "scan-root-relative paths or sha256:<hex>. Evidence is kept "
+            "in reports and marked ALLOWLISTED."))
+        listing = QListWidget()
+        listing.addItems(self.allowlist.entries or ["(no entries yet)"])
+        layout.addWidget(listing)
+
+        def refresh():
+            listing.clear()
+            listing.addItems(self.allowlist.entries or ["(no entries yet)"])
+
+        def add_entry():
+            text, ok = QInputDialog.getText(
+                dialog, "Add allowlist entry",
+                "Relative path (e.g. wp-content/uploads/known.php) "
+                "or sha256:<64 hex>:")
+            if ok and text.strip():
+                try:
+                    self.allowlist = self.allowlist.with_entry(text)
+                except ValueError as exc:
+                    QMessageBox.warning(dialog, "Invalid entry", str(exc))
+                    return
+                refresh()
+                self._reapply_allowlist()
+
+        def add_selected_result():
+            row = self.findings_table.currentRow()
+            if row < 0 or row >= len(self.visible_results):
+                QMessageBox.information(
+                    dialog, "No file selected",
+                    "Select a file in Findings first, then add it here.")
+                return
+            self.allowlist = self.allowlist.with_entry(
+                self.visible_results[row].path)
+            refresh()
+            self._reapply_allowlist()
+
+        def remove_entry():
+            item = listing.currentItem()
+            if item and not item.text().startswith("("):
+                self.allowlist = self.allowlist.without_entry(item.text())
+                refresh()
+                self._reapply_allowlist()
+
+        def load_file():
+            name, _ = QFileDialog.getOpenFileName(
+                dialog, "Load allowlist", "", "Allowlist (*.txt);;All (*)")
+            if name:
+                try:
+                    self.allowlist = load_allowlist(Path(name))
+                    self.allowlist_path = Path(name)
+                except ValueError as exc:
+                    QMessageBox.critical(dialog, "Allowlist failed", str(exc))
+                    return
+                refresh()
+                self._reapply_allowlist()
+
+        def save_file():
+            name, _ = QFileDialog.getSaveFileName(
+                dialog, "Save allowlist",
+                str(self.allowlist_path or "shellhunt-allowlist.txt"),
+                "Allowlist (*.txt)")
+            if name:
+                try:
+                    save_allowlist(self.allowlist, Path(name))
+                    self.allowlist_path = Path(name)
+                except OSError as exc:
+                    QMessageBox.critical(dialog, "Save failed", str(exc))
+
+        row = QHBoxLayout()
+        for label, handler in (("Add entry…", add_entry),
+                               ("Add selected finding", add_selected_result),
+                               ("Remove selected", remove_entry),
+                               ("Load…", load_file), ("Save…", save_file)):
+            button = QPushButton(label)
+            button.clicked.connect(handler)
+            row.addWidget(button)
+        layout.addLayout(row)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        buttons.accepted.connect(dialog.accept)
+        layout.addWidget(buttons)
+        dialog.exec()
+        self._log_activity(
+            "✅", f"Allowlist: {len(self.allowlist.entries)} entries")
+
+    def run_wordpress_check(self):
+        if self.scan_root is None:
+            QMessageBox.information(
+                self, "No folder selected",
+                "Select/scan a folder first, then run the WordPress check.")
+            return
+        self._set_scan_status("Checking WordPress core checksums…")
+        check = check_wordpress(self.scan_root)
+        self.wordpress_check = check
+        if check["status"] == "not_wordpress":
+            QMessageBox.information(
+                self, "WordPress check",
+                "This folder does not look like a WordPress install "
+                "(wp-includes/version.php not found).")
+        elif check["status"] == "unavailable":
+            QMessageBox.warning(
+                self, "WordPress check unavailable",
+                f"Could not reach wordpress.org (offline-safe, scan "
+                f"unaffected).\n\n{check.get('reason', '')}")
+        else:
+            flagged = apply_wordpress_check(self.results, check)
+            self._reapply_allowlist()
+            lines = [f"WordPress {check['version']} — "
+                     f"{check['checked']:,} core files checked", "",
+                     f"✏️ Modified core files: {len(check['modified'])}"]
+            lines += [f"   • {p}" for p in check["modified"][:50]]
+            lines += ["", f"🆕 Extra core scripts: "
+                          f"{len(check['extra_scripts'])}"]
+            lines += [f"   • {p}" for p in check["extra_scripts"][:50]]
+            lines += ["", f"❓ Missing core files: {len(check['missing'])}"]
+            if flagged:
+                lines += ["", "⚠ Tampered/extra files are now flagged "
+                              "in Findings (wordpress_tampering)."]
+            self._log_activity(
+                "🌐", f"WordPress v{check['version']}: "
+                      f"{len(check['modified'])} modified, "
+                      f"{len(check['extra_scripts'])} extra")
+            QMessageBox.information(
+                self, "WordPress Core Checksum Check", "\n".join(lines))
+        self._set_scan_status("Ready to scan")
+
+
     def _set_scan_status(self, text: str):
         self.scan_status.setText(text)
         self.quick_status.setText(text)
@@ -1546,6 +1710,7 @@ class ShellHuntWindow(QMainWindow):
         flagged_count = sum(1 for r in results if r.score > 0)
         self._log_activity("✓", f"Scan {'stopped' if was_stopped else 'completed'} — {len(results):,} files, {flagged_count:,} with indicators")
         self.statusBar().showMessage("Partial results ready for review." if was_stopped else "Scan completed. Review findings before taking action.")
+        apply_allowlist(self.results, self.allowlist)
         self.refresh_summary()
         self.populate_table()
         # Overview scans stay on Overview so the full Scan Report is visible;
@@ -1732,6 +1897,11 @@ class ShellHuntWindow(QMainWindow):
                 details.append(f"Line: {finding.line}")
             if finding.evidence:
                 details.append(f"Evidence: {finding.evidence}")
+            for layer in getattr(finding, "decoded_layers", []) or []:
+                details.append(
+                    f"Decoded layer ({' -> '.join(layer['chain'])}) "
+                    f"SHA-256: {layer['sha256']}")
+                details.append(f"Decoded preview (capped): {layer['preview']}")
             if getattr(finding, "why", ""):
                 details.append(f"Why it matters: {finding.why}")
             if getattr(finding, "fix", ""):
@@ -1756,7 +1926,7 @@ class ShellHuntWindow(QMainWindow):
         if not prefix:
             return
         try:
-            report = build_report(self.scan_root, self.results, self.integrity_changes)
+            report = build_report(self.scan_root, self.results, self.integrity_changes, self.wordpress_check)
             target = Path(prefix)
             write_json_report(report, target.with_suffix(".json"))
             write_text_report(report, target.with_suffix(".txt"))

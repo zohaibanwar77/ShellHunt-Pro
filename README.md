@@ -17,8 +17,34 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 > **Version note:** **v4.0.0** is the latest published release,
 > including the Windows installer on the
 > [v4.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v4.0.0).
-> **v4.1.0–v5.0.0** upgrades are merged on `main`; their installer
+> **v4.1.0–v5.1.0** upgrades are merged on `main`; their installer
 > ships with the next release.
+
+## What's new in v5.1.0 (unreleased)
+
+Community feedback release (thanks ZOM on Dev.to):
+
+- **Decoded-layer evidence:** every decoded payload finding now carries
+  capped decoded layers (chain, length, 500-char preview) with the
+  **SHA-256 of the decoded content** in JSON, TXT, HTML and SARIF
+  reports and in the GUI finding details — so nested
+  eval/gzinflate/base64 stages can be fingerprinted and shared safely.
+- **Header taint seeds + legacy PHP sinks:** taint analysis now seeds
+  from `$_SERVER['HTTP_*']`, `getallheaders()`,
+  `apache_request_headers()`, `$_COOKIE`, `$_ENV`/`getenv()`, and
+  tracks `assert()`, `create_function()` and `preg_replace` `/e` as
+  code-execution sinks.
+- **Visible allowlist management:** GUI Overview → ✅ Allowlist manager
+  (view/add/remove/load/save, add selected finding) and CLI
+  `--allowlist-list/--allowlist-add/--allowlist-remove`, so known-good
+  phpMyAdmin/WordPress files can be suppressed transparently.
+- **WordPress core checksum comparison:** `--wordpress-check` (CLI) or
+  Overview → 🌐 WordPress (GUI) compares core files against the
+  official wordpress.org checksums for the installed version and flags
+  modified core files and extra core scripts. Offline-safe: without
+  network it reports `unavailable` and the scan is unaffected.
+- **UTF-16LE test:** PowerShell `-EncodedCommand` payloads are covered
+  by a regression test. 114 tests passing.
 
 ## What's new in v5.0.0 (unreleased)
 
