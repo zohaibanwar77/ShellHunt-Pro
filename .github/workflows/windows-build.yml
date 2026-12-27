@@ -89,7 +89,7 @@ jobs:
         shell: pwsh
 
       - name: Build portable zip        
-      run: python scripts/make_portable.py     
+          run: python scripts/make_portable.py     
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
