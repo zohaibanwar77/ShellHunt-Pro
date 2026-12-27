@@ -1,9 +1,20 @@
 # Changelog
 
 All notable changes to ShellHunt-Pro are documented here. The latest
-published release is **5.4.0**, with a Windows installer
+published release is **5.4.1**, with a Windows installer
 published on the GitHub Release. Only the latest release and the
 previous two versions are kept on the Releases page.
+
+## [5.4.1] - 2026-12-28
+
+- GUI back/forward navigation: top ← → buttons with page-history stack,
+  disabled states and tooltips; Alt+Left/Right.
+- Keyboard shortcuts: Ctrl+1-7 (Overview/File Scanner/Findings/Reports/
+  Custom Rules/Settings/Help), Ctrl+O folder, Ctrl+Enter start scan,
+  Esc stop scan, Ctrl+E export, F1 help; View menu + nav tooltips.
+- Installer parity: identical GUI, AppVersion 5.4.1, Start Menu user-guide
+  shortcut mentioning keyboard shortcuts.
+- 2 new navigation/shortcut tests (138 total).
 
 ## [5.4.0] - 2026-12-28
 

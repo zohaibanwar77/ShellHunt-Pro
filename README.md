@@ -6,7 +6,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 
 🌐 **Website:** https://zohaibanwar77.github.io/ShellHunt-Pro/
 
-[![Download](https://img.shields.io/badge/Download-v5.4.0%20Windows%20Installer-blue?logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.0/ShellHunt-Setup-5.4.0-Windows-x64.exe)
+[![Download](https://img.shields.io/badge/Download-v5.4.1%20Windows%20Installer-blue?logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.1/ShellHunt-Setup-5.4.1-Windows-x64.exe)
 [![Latest Release](https://img.shields.io/github/v/release/zohaibanwar77/ShellHunt-Pro?label=release&color=2563eb)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/zohaibanwar77/ShellHunt-Pro/total?color=16a34a)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases)
 [![Stars](https://img.shields.io/github/stars/zohaibanwar77/ShellHunt-Pro?style=social)](https://github.com/zohaibanwar77/ShellHunt-Pro/stargazers)
@@ -14,13 +14,15 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml)
 
-> **Current version: v5.4.0** — the latest published release, with the Windows installer on the
-> [v5.4.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.4.0)
-> (**136 tests passing**). Only the latest release and the previous two versions are kept on the
+> **Current version: v5.4.1** — the latest published release, with the Windows installer on the
+> [v5.4.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.4.1)
+> (**138 tests passing**). Only the latest release and the previous two versions are kept on the
 > [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases).
 > Full version history: [CHANGELOG.md](CHANGELOG.md).
 
-## Current release — v5.4.0 highlights
+## Current release — v5.4.1 highlights
+
+- Back/forward page navigation (top ← → buttons, Alt+Left/Right) and full keyboard shortcuts (Ctrl+1–7, Ctrl+O, Ctrl+Enter, Esc, Ctrl+E, F1) in GUI and Windows installer alike.
 
 - Quarantine/clean/restore with backup manifest (`--quarantine DIR`, `--restore`, GUI Settings), scheduled scans (`--schedule`), folder watch (`--watch`), Telegram alerts (`--telegram-alert`, token via env only).
 
@@ -31,7 +33,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - **Responsive Overview layout:** the dashboard now fits laptop screens
   (1366×768) and large displays (1920×1080) without horizontal overflow —
   all five metric cards, including **High Risk**, stay on-screen, with
-  compact sidebar/report actions and wrapping labels. 136 tests passing.
+  compact sidebar/report actions and wrapping labels. 138 tests passing.
 
 ## Features
 
@@ -53,9 +55,9 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - Allowlist suppression by relative path or SHA-256, and CI exit codes with `--fail-on`.
 - Read-only scanning; files are never executed, and only moved on explicit quarantine.
 
-## Download ShellHunt Desktop (v5.4.0)
+## Download ShellHunt Desktop (v5.4.1)
 
-**Windows users:** download [`ShellHunt-Setup-5.4.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.0/ShellHunt-Setup-5.4.0-Windows-x64.exe) from the [v5.4.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.4.0), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
+**Windows users:** download [`ShellHunt-Setup-5.4.1-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.1/ShellHunt-Setup-5.4.1-Windows-x64.exe) from the [v5.4.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.4.1), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
 
 [![Get Windows Installer](https://img.shields.io/badge/Get%20Windows%20Installer-GitHub%20Releases-2563eb?style=for-the-badge&logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest)
 
@@ -82,7 +84,7 @@ Use a 64-bit Python installation where available. On Windows, install Python fro
 
 ## Quick installation — Windows
 
-**Recommended — Windows installer:** Download [`ShellHunt-Setup-5.4.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.0/ShellHunt-Setup-5.4.0-Windows-x64.exe) from the [v5.4.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.4.0). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
+**Recommended — Windows installer:** Download [`ShellHunt-Setup-5.4.1-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.1/ShellHunt-Setup-5.4.1-Windows-x64.exe) from the [v5.4.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.4.1). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
 
 **Run from source instead:**
 1. Download or clone this repository and extract it to a normal folder, for example `C:\Tools\ShellHunt-Pro`.
@@ -121,7 +123,7 @@ If venv support is missing, install your distribution's Python venv package firs
 5. **Findings:** inspect the file path, risk label, score, indicators and SHA-256 prefix. Use the risk dropdown and search box to filter. Double-click a row to view line numbers and evidence.
 6. **Export:** choose **Export reports** to save JSON, TXT and HTML report files.
 
-Keyboard shortcuts: **Ctrl+O** select a folder, **Ctrl+E** export reports, **F1** open the quick guide. The in-app Help menu also contains About.
+Navigation: top **← Back / → Forward** buttons (**Alt+Left/Right**) move through page history. Keyboard shortcuts: **Ctrl+1–7** Overview/File Scanner/Findings/Reports/Custom Rules/Settings/Help, **Ctrl+O** select a folder, **Ctrl+Enter** start scan, **Esc** stop scan, **Ctrl+E** export reports, **F1** open the quick guide. The Windows installer bundles this identical GUI, so navigation and shortcuts match. The in-app Help menu also contains About.
 
 ### Understanding risk scores
 

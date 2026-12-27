@@ -57,6 +57,9 @@ QLabel#Muted { color:#8294ad; }
 QLabel#PageTitle { color:#f4f7fc; font-size:27px; font-weight:700; }
 QLabel#Metric { color:#f5f8ff; font-size:26px; font-weight:750; }
 QLabel#Eyebrow { color:#8ea2bd; font-size:10px; font-weight:700; }
+QPushButton#HistoryButton { background:#101c31; border:1px solid #24405f; border-radius:8px; padding:6px 14px; font-size:16px; font-weight:800; color:#cfe6ff; }
+QPushButton#HistoryButton:hover:enabled { background:#1b2b45; color:#fff; }
+QPushButton#HistoryButton:disabled { color:#43536b; border-color:#1a2942; background:#0b1425; }
 QLabel#Badge { color:#fff; background:#e8264a; border-radius:9px; padding:1px 7px; font-size:11px; font-weight:800; }
 QFrame#SystemCard { background:#07231f; border:1px solid #0d7a5c; border-radius:13px; }
 QLabel#SystemTitle { color:#19e39a; font-size:14px; font-weight:800; }
@@ -661,6 +664,8 @@ class ShellHuntWindow(QMainWindow):
         self.scan_duration_s: float | None = None
         self.scan_origin = "scanner"
         self.activity_events: list[tuple[str, str, datetime]] = []
+        self._nav_history: list[int] = [0]
+        self._nav_pos = 0
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -727,6 +732,11 @@ class ShellHuntWindow(QMainWindow):
             else:
                 side.addWidget(button)
         self.dashboard_nav.setChecked(True)
+        for _btn, _tip in ((self.dashboard_nav,"Overview (Ctrl+1)"),(self.scan_nav,"File Scanner (Ctrl+2)"),
+                (self.results_nav,"Findings (Ctrl+3)"),(self.reports_nav,"Reports — export (Ctrl+4)"),
+                (self.custom_rules_nav,"Custom Rules (Ctrl+5)"),(self.settings_nav,"Settings (Ctrl+6)"),
+                (self.help_nav,"Help & About (Ctrl+7 / F1)")):
+            _btn.setToolTip(_tip)
         self.dashboard_nav.clicked.connect(lambda: self._navigate(0))
         self.scan_nav.clicked.connect(lambda: self._navigate(1))
         self.results_nav.clicked.connect(lambda: self._navigate(2))
@@ -762,6 +772,19 @@ class ShellHuntWindow(QMainWindow):
         self.content_layout.setSpacing(10)
         outer.addWidget(content, 1)
 
+        history_bar = QHBoxLayout(); history_bar.setSpacing(8)
+        self.back_button = QPushButton("←"); self.back_button.setObjectName("HistoryButton")
+        self.back_button.setToolTip("Back (Alt+Left)"); self.back_button.setEnabled(False)
+        self.back_button.clicked.connect(self.go_back)
+        self.forward_button = QPushButton("→"); self.forward_button.setObjectName("HistoryButton")
+        self.forward_button.setToolTip("Forward (Alt+Right)"); self.forward_button.setEnabled(False)
+        self.forward_button.clicked.connect(self.go_forward)
+        self.history_label = QLabel("Overview"); self.history_label.setObjectName("Muted")
+        history_bar.addWidget(self.back_button); history_bar.addWidget(self.forward_button)
+        history_bar.addWidget(self.history_label); history_bar.addStretch()
+        hint = QLabel("Alt+←/→ navigate  •  Ctrl+1–7 pages  •  Ctrl+Enter scan  •  F1 help")
+        hint.setObjectName("Muted"); history_bar.addWidget(hint)
+        self.content_layout.addLayout(history_bar)
         self.pages = QStackedWidget()
         self.content_layout.addWidget(self.pages)
         self.pages.addWidget(self._build_dashboard())
@@ -801,6 +824,26 @@ class ShellHuntWindow(QMainWindow):
         file_menu.addAction(export_action)
         open_action.setShortcut("Ctrl+O")
         export_action.setShortcut("Ctrl+E")
+        scan_action = QAction("Start scan", self); scan_action.setShortcut("Ctrl+Return")
+        scan_action.triggered.connect(lambda: self.start_scan("overview" if self.pages.currentIndex()==0 else "scanner"))
+        file_menu.addAction(scan_action)
+        stop_action = QAction("Stop scan", self); stop_action.setShortcut("Esc")
+        stop_action.triggered.connect(self.stop_scan); file_menu.addAction(stop_action)
+        view_menu = self.menuBar().addMenu("View")
+        self.back_action = QAction("Back", self); self.back_action.setShortcut("Alt+Left")
+        self.back_action.triggered.connect(self.go_back); view_menu.addAction(self.back_action)
+        self.forward_action = QAction("Forward", self); self.forward_action.setShortcut("Alt+Right")
+        self.forward_action.triggered.connect(self.go_forward); view_menu.addAction(self.forward_action)
+        view_menu.addSeparator()
+        for _label, _key, _fn in (("Overview","Ctrl+1",lambda: self._navigate(0)),
+                ("File Scanner","Ctrl+2",lambda: self._navigate(1)),
+                ("Findings","Ctrl+3",lambda: self._navigate(2)),
+                ("Reports (export)","Ctrl+4",self.export_reports),
+                ("Custom Rules","Ctrl+5",self._open_custom_rules),
+                ("Settings","Ctrl+6",lambda: self._navigate(3)),
+                ("Help & About","Ctrl+7",self.show_help)):
+            _a = QAction(_label, self); _a.setShortcut(_key); _a.triggered.connect(_fn); view_menu.addAction(_a)
+        self._sync_history_buttons()
         help_menu = self.menuBar().addMenu("Help")
         guide_action = QAction("User guide  (F1)", self)
         guide_action.setShortcut("F1")
@@ -830,8 +873,27 @@ class ShellHuntWindow(QMainWindow):
         self._navigate(1)
         self.choose_rules()
 
-    def _navigate(self, index: int):
+    _PAGE_NAMES = ("Overview", "File Scanner", "Findings", "Settings")
+    def _sync_history_buttons(self):
+        can_back = self._nav_pos > 0
+        can_fwd = self._nav_pos < len(self._nav_history) - 1
+        if hasattr(self, "back_button"):
+            self.back_button.setEnabled(can_back); self.forward_button.setEnabled(can_fwd)
+            self.history_label.setText(self._PAGE_NAMES[self.pages.currentIndex()])
+        if hasattr(self, "back_action"):
+            self.back_action.setEnabled(can_back); self.forward_action.setEnabled(can_fwd)
+    def go_back(self):
+        if self._nav_pos > 0:
+            self._nav_pos -= 1; self._navigate(self._nav_history[self._nav_pos], record=False)
+    def go_forward(self):
+        if self._nav_pos < len(self._nav_history) - 1:
+            self._nav_pos += 1; self._navigate(self._nav_history[self._nav_pos], record=False)
+    def _navigate(self, index: int, record: bool = True):
+        if record and index != self._nav_history[self._nav_pos]:
+            del self._nav_history[self._nav_pos + 1:]
+            self._nav_history.append(index); self._nav_pos += 1
         self.pages.setCurrentIndex(index)
+        self._sync_history_buttons()
         for nav_index, button in enumerate(
                 (self.dashboard_nav, self.scan_nav, self.results_nav, self.settings_nav)):
             button.setChecked(nav_index == index)
@@ -1363,7 +1425,7 @@ class ShellHuntWindow(QMainWindow):
         version_pill = QLabel(f"v{APP_VERSION}")
         version_pill.setObjectName("VersionPill")
         pill_row.addWidget(version_pill)
-        updates_text = QLabel("Responsive layout, decoded-layer evidence, header taint, allowlist, WordPress checksums")
+        updates_text = QLabel("Back/forward navigation + keyboard shortcuts, responsive layout, header taint, allowlist, WordPress checksums")
         updates_text.setWordWrap(True)
         updates_text.setMinimumWidth(0)
         updates_text.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)

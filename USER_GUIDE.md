@@ -104,9 +104,14 @@ Scores are heuristic weights, not probabilities.
 
 ## 9. Keyboard shortcuts
 
+- **Alt+Left / Alt+Right** — back / forward through page history (same as the top ← → buttons; disabled when no history).
+- **Ctrl+1** Overview, **Ctrl+2** File Scanner, **Ctrl+3** Findings, **Ctrl+4** Reports, **Ctrl+5** Custom Rules, **Ctrl+6** Settings, **Ctrl+7** Help.
 - **Ctrl+O** — select a scan folder.
+- **Ctrl+Enter** — start scan. **Esc** — stop scan.
 - **Ctrl+E** — export reports.
 - **F1** — open this quick guide in the application.
+
+The Windows installer ships the identical GUI, so these work the same in the installed app.
 
 ## 10. What ShellHunt does not do
 
