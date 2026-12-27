@@ -5,7 +5,7 @@
 ; Artwork in assets/generated is produced by scripts/make_icon.py from the
 ; GUI brand mark before this script runs (see windows-build.yml).
 #define AppName "ShellHunt Desktop"
-#define AppVersion "5.4.0"
+#define AppVersion "5.4.1"
 #define AppPublisher "Zohaib Anwar"
 #define AppExeName "ShellHunt.exe"
 
@@ -39,6 +39,7 @@ AppUpdatesURL=https://github.com/zohaibanwar77/ShellHunt-Pro/releases
 VersionInfoVersion={#AppVersion}.0
 VersionInfoCompany={#AppPublisher}
 VersionInfoDescription=ShellHunt Desktop defensive web shell scanner
+AppComments=Back/forward navigation (Alt+Left/Right), Ctrl+1-7 pages, Ctrl+O folder, Ctrl+Enter scan, Esc stop, Ctrl+E export, F1 help. Same GUI as source.
 LicenseFile=..\LICENSE
 
 [Files]
@@ -50,6 +51,7 @@ Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}\Documentation"; Flags: igno
 [Icons]
 Name: "{group}\ShellHunt Desktop"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"
 Name: "{group}\Uninstall ShellHunt Desktop"; Filename: "{uninstallexe}"
+Name: "{group}\ShellHunt User Guide (keyboard shortcuts)"; Filename: "{app}\Documentation\USER_GUIDE.md"
 Name: "{autodesktop}\ShellHunt Desktop"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 
 [Tasks]
