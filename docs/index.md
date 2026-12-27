@@ -275,7 +275,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
     </div>
-    <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.1.0/ShellHunt-Setup-5.1.0-Windows-x64.exe">Download v5.1.0</a>
+    <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.0/ShellHunt-Setup-5.4.0-Windows-x64.exe">Download v5.4.0</a>
   </div>
 </nav>
 
@@ -286,7 +286,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
     <h1>ShellHunt<span class="grad">-Pro</span><br>Multi-Language Web Shell Detection<br>&amp; Static Security Analysis</h1>
     <p class="sub"><strong>ShellHunt-Pro is a free, open-source web shell scanner</strong> that finds suspicious web shells and malicious scripts (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) hiding in a website's files. Read-only static analysis only — scanned files are never executed, edited or deleted, so it is safe for incident-response triage.</p>
     <div class="badges" aria-label="Highlights">
-      <span class="badge"><b>v5.1.0</b> installer released</span><span class="badge"><b>136</b> tests passing</span>
+      <span class="badge"><b>v5.4.0</b> installer released</span><span class="badge"><b>136</b> tests passing</span>
       <span class="badge">Windows GUI</span>
       <span class="badge">CLI + CI</span>
       <span class="badge">SARIF 2.1.0</span>
@@ -294,7 +294,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <span class="badge">MIT License</span>
     </div>
     <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.1.0/ShellHunt-Setup-5.1.0-Windows-x64.exe">⬇ Download for Windows</a>
+      <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.0/ShellHunt-Setup-5.4.0-Windows-x64.exe">⬇ Download for Windows</a>
       <a class="btn btn-ghost" href="https://github.com/zohaibanwar77/ShellHunt-Pro">View on GitHub</a>
     </div>
     <p class="hero-note">Windows 10/11 x64 · per-user install · no separate Python required · free &amp; open source</p>
@@ -303,8 +303,8 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <div class="chip chip1"><span class="g">●</span> Read-only scan<small>files never executed</small></div>
       <div class="chip chip2"><span class="c">SARIF</span> + CI exit codes<small>GitHub code scanning ready</small></div>
       <figure class="frame">
-        <div class="frame-bar" aria-hidden="true"><span class="dot" style="background:#ff365e"></span><span class="dot" style="background:#ffa51f"></span><span class="dot" style="background:#08d69b"></span><span>ShellHunt Desktop • v5.1.0 — Security Overview</span></div>
-        <img src="images/shellhunt-dashboard-v3.3.png" alt="ShellHunt-Pro v3.3.0 dashboard — web shell scanner with Quick Scan and full Scan Report" width="1280" height="800">
+        <div class="frame-bar" aria-hidden="true"><span class="dot" style="background:#ff365e"></span><span class="dot" style="background:#ffa51f"></span><span class="dot" style="background:#08d69b"></span><span>ShellHunt Desktop • v5.4.0 — Security Overview</span></div>
+        <img src="images/shellhunt-dashboard-v3.3.png" alt="ShellHunt-Pro dashboard — web shell scanner with Quick Scan and full Scan Report" width="1280" height="800">
         <div class="scanline" aria-hidden="true"></div>
       </figure>
       <figcaption class="hero-note">Real screenshot after scanning the included sample fixtures. Every number shown comes from the actual scan — no sample data is presented as results.</figcaption>
@@ -324,15 +324,15 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <article class="card"><h3>🎯 Correlation Scoring</h3><p>Dangerous signal combinations score higher, single weak signals score lower — fewer false alarms, plain verdict per file.</p></article>
       <article class="card"><h3>💡 Why + How to Fix</h3><p>Every finding explains why it matters and how to fix it, in JSON, TXT, HTML, SARIF reports and the GUI.</p></article>
       <article class="card"><h3>🧭 Remediation &amp; Prevention Guide</h3><p>Found malware? Step-by-step cleanup playbook: isolate, back up evidence, replace files, rotate every password, update, rescan until clean — plus a prevention checklist. In the GUI and every report.</p></article>
-      <article class="card"><h3>✨ GUI Refresh (v4.3)</h3><p>Animated counters, High-risk glow pulse, hover chart tooltips, risk pills, severity dots and a guided empty state — eye-catching neon dashboard, same GUI in the installer.</p></article>
-      <article class="card"><h3>🧬 AST + Taint Analysis (v4.4)</h3><p>User input tracked through variables into eval, shell, include and upload sinks — with the full source → sink path as evidence. Sanitized input stays clean.</p></article>
-      <article class="card"><h3>🌐 WordPress Checksums + Evidence (v5.1)</h3><p>Compare WordPress core files with official wordpress.org checksums, inspect capped decoded layers with SHA-256 fingerprints, and manage the allowlist visibly in GUI/CLI.</p></article>
-      <article class="card"><h3>🧩 YARA + Integrity (v5.0)</h3><p>Import YARA-style rules, match shell patterns, and monitor file integrity — new, modified and deleted file alerts against a SHA-256 baseline.</p></article>
+      <article class="card"><h3>✨ GUI Refresh</h3><p>Animated counters, High-risk glow pulse, hover chart tooltips, risk pills, severity dots and a guided empty state — eye-catching neon dashboard, same GUI in the installer.</p></article>
+      <article class="card"><h3>🧬 AST + Taint Analysis</h3><p>User input tracked through variables into eval, shell, include and upload sinks — with the full source → sink path as evidence. Sanitized input stays clean.</p></article>
+      <article class="card"><h3>🌐 WordPress Checksums + Evidence</h3><p>Compare WordPress core files with official wordpress.org checksums, inspect capped decoded layers with SHA-256 fingerprints, and manage the allowlist visibly in GUI/CLI.</p></article>
+      <article class="card"><h3>🧩 YARA + Integrity</h3><p>Import YARA-style rules, match shell patterns, and monitor file integrity — new, modified and deleted file alerts against a SHA-256 baseline.</p></article>
       <article class="card"><h3>🛡️ Tampering Checks</h3><p>Double-extension files, suspicious .htaccess rules and weakened web.config settings are flagged.</p></article>
     </div>
     <div class="lang-chips"><span>PHP</span><span>ASP / ASPX</span><span>JSP</span><span>Node.js</span><span>Python</span><span>PowerShell</span></div>
     <div class="v4-stats"><div><b>6</b><small>Languages covered</small></div><div><b>136</b><small>Tests passing</small></div><div><b>4</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
-    <p class="sub"><strong>New in v5.4.0:</strong> responsive Overview layout fits 1366×768 and 1920×1080 with all cards including High Risk on-screen. <strong>v5.1:</strong> decoded-layer SHA-256 evidence, header taint seeds, visible allowlist manager, WordPress core checksum comparison vs wordpress.org. <strong>v5.0:</strong> YARA rules + integrity monitoring. <strong>v4.4:</strong> AST + taint analysis. <strong>v4.3:</strong> GUI refresh with animated counters, glow alerts and hover insights. <strong>v4.2:</strong> Remediation &amp; Prevention Guide. <strong>v4.1:</strong> a deobfuscation engine that decodes layered Base64/hex/ROT13/char-code payloads as data and scans the recovered code — showing the full decoding chain — plus entropy analysis for packed/encrypted-looking segments. Decoded code is never executed. The v5.1.0 Windows installer below is the current download. Only the latest release and the previous two versions are kept on the Releases page.</p>
+    <p class="sub"><strong>Current release v5.4.0:</strong> PDF reports, Ruby/Go rules, Urdu GUI, parallel fast scan, signature database with verified auto-update, quarantine/restore, scheduled scans, folder watch and Telegram alerts — plus AST + taint analysis, YARA-style rules, deobfuscation, WordPress checksum comparison, integrity monitoring and a remediation guide. <strong>136 tests passing.</strong> Only the latest release and the previous two versions are kept on the Releases page.</p>
   </section>
 
   <section id="features" class="reveal">
@@ -419,7 +419,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     </details>
     <details>
       <summary>Does it support Windows?</summary>
-      <div class="ans">Yes — v5.1.0 ships a Windows 10/11 x64 installer with the full desktop GUI. The CLI also runs on Linux and macOS with Python 3.10+. The Windows EXE bundles the identical desktop GUI source, so the installed interface always matches the source GUI.</div>
+      <div class="ans">Yes — v5.4.0 ships a Windows 10/11 x64 installer with the full desktop GUI. The CLI also runs on Linux and macOS with Python 3.10+. The Windows EXE bundles the identical desktop GUI source, so the installed interface always matches the source GUI.</div>
     </details>
     <details>
       <summary>Does it execute or delete suspicious files?</summary>
@@ -437,10 +437,10 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
 
   <div class="dl reveal" id="download">
     <p class="eyebrow">Download</p>
-    <h2>Get ShellHunt-Pro v5.1.0</h2>
+    <h2>Get ShellHunt-Pro v5.4.0</h2>
     <p>Windows installer with the full neon desktop GUI — Quick Scan, full Scan Report, risk charts and findings evidence. Free and open source under the MIT license.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.1.0/ShellHunt-Setup-5.1.0-Windows-x64.exe">⬇ ShellHunt-Setup-5.1.0-Windows-x64.exe</a>
+      <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.4.0/ShellHunt-Setup-5.4.0-Windows-x64.exe">⬇ ShellHunt-Setup-5.4.0-Windows-x64.exe</a>
       <a class="btn btn-ghost" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases">All releases</a>
     </div>
   </div>
@@ -450,7 +450,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     <h2>Connect with me</h2>
     <p class="lead">Questions or feedback about ShellHunt-Pro? Tap an icon to reach me.</p>
     <div class="contact-row">
-      <a class="contact-btn c-linkedin" href="https://www.linkedin.com/in/zohaibanwar77" target="_blank" rel="noopener" title="LinkedIn" title="LinkedIn" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
+      <a class="contact-btn c-linkedin" href="https://www.linkedin.com/in/zohaibanwar77" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.63-1.85 3.36-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM7.12 20.45H3.56V9h3.56v11.45z"/></svg></a>
       <a class="contact-btn c-whatsapp" href="https://wa.me/923365426562?text=Assalam-o-Alaikum%20Zohaib%2C%20I%20found%20ShellHunt-Pro%20and%20wanted%20to%20connect." target="_blank" rel="noopener" title="WhatsApp" title="WhatsApp" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.47 14.38c-.3-.15-1.76-.87-2.03-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.25-.46-2.39-1.47-.88-.79-1.48-1.76-1.65-2.06-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.08-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.8.37-.27.3-1.04 1.02-1.04 2.5 0 1.47 1.07 2.9 1.22 3.1.15.2 2.11 3.22 5.1 4.51.71.31 1.27.49 1.7.63.72.23 1.37.2 1.89.12.57-.09 1.76-.72 2.01-1.42.25-.7.25-1.3.17-1.42-.07-.12-.27-.2-.57-.35zM12.05 21.79h-.01a9.87 9.87 0 0 1-5.03-1.38l-.36-.21-3.74.98 1-3.65-.24-.37a9.86 9.86 0 1 1 8.38 4.63zm0-21.79C5.5 0 .16 5.34.16 11.9c0 2.1.55 4.14 1.59 5.95L.06 24l6.3-1.65a11.9 11.9 0 0 0 5.68 1.45h.01c6.55 0 11.89-5.34 11.89-11.9C23.94 5.34 18.6 0 12.05 0z"/></svg></a>
       <a class="contact-btn c-telegram" href="https://t.me/ethicalhackingnetworkinghub" target="_blank" rel="noopener" title="Telegram Channel" aria-label="Telegram Channel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11.94 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm4.9 6.93-1.62 7.63c-.12.54-.45.67-.9.42l-2.5-1.84-1.2 1.16c-.13.13-.25.25-.5.25l.18-2.58 4.7-4.25c.2-.18-.05-.28-.32-.1L8.9 13.05 6.4 12.27c-.54-.17-.55-.54.11-.8l9.77-3.77c.45-.17.85.1.7.8l-.14.43z"/></svg></a>
       <a class="contact-btn c-email" href="mailto:khattaksadam77@gmail.com" title="Email" title="Email" aria-label="Email"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 6c0-1.1-.9-2-2-2H4C2.9 4 2 4.9 2 6v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6zm-2 0-8 5-8-5h16zm0 12H4V8l8 5 8-5v10z"/></svg></a>
@@ -473,7 +473,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
       <h4>Project</h4>
       <ul>
         <li><a href="https://github.com/zohaibanwar77/ShellHunt-Pro">GitHub repository</a></li>
-        <li><a href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.1.0">v5.1.0 release (latest)</a></li>
+        <li><a href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.4.0">v5.4.0 release (latest)</a></li>
         <li><a href="https://github.com/users/zohaibanwar77/projects/2">Roadmap project</a></li>
       </ul>
     </div>
@@ -490,7 +490,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     <h4 style="margin:0 0 8px;color:var(--text)">Code signing policy</h4>
     Free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>. Only the Windows installer and packaged app built by GitHub Actions from tagged releases of the public repository are signed — never local builds. Author/Reviewer/Approver: Zohaib Anwar (@zohaibanwar77), MFA enabled. ShellHunt-Pro is defensive and read-only: it never executes or exploits scanned files, and collects no telemetry. <a href="https://github.com/zohaibanwar77/ShellHunt-Pro/blob/main/docs/CODE_SIGNING.md">Full policy</a>
   </div>
-  <div class="copy">ShellHunt-Pro v4.0.0 · Defensive multi-language web shell detection &amp; static security analysis · MIT License · Read-only scanning — a clean result is not a guarantee a server is safe.</div>
+  <div class="copy">ShellHunt-Pro v5.4.0 · Defensive multi-language web shell detection &amp; static security analysis · MIT License · Read-only scanning — a clean result is not a guarantee a server is safe.</div>
 </footer>
 
 <script>
@@ -575,7 +575,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
   var out = document.getElementById("termOut");
   var lines = [
     {t:"$ shellhunt /var/www/html --out report --sarif --fail-on medium", c:"t-cmd", type:true},
-    {t:"ShellHunt-Pro v4.0.0 — defensive static analysis (read-only)", c:"t-dim"},
+    {t:"ShellHunt-Pro v5.4.0 — defensive static analysis (read-only)", c:"t-dim"},
     {t:"Scanning supported script files…", c:"t-dim"},
     {t:"  uploads/suspicious_sample.php   Medium  score 58  command_execution, encoded_blob", c:"t-warn"},
     {t:"  uploads/encoded_fixture.php     Medium  score 31  encoded_blob", c:"t-warn"},

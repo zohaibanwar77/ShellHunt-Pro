@@ -1,12 +1,17 @@
 # Changelog
 
 All notable changes to ShellHunt-Pro are documented here. The latest
-published release is **5.1.0** (2026-12-27), with a Windows installer
+published release is **5.4.0**, with a Windows installer
 published on the GitHub Release. Only the latest release and the
 previous two versions are kept on the Releases page.
 
-## [5.4.0]
-- PDF reports, Ruby/Go, Urdu GUI, parallel scan, CMS whitelists, GUI/installer polish (136 tests).
+## [5.4.0] - 2026-12-28
+
+- PDF reports, Ruby/Go rules, Urdu GUI, parallel scan, CMS whitelists,
+  GUI/installer polish, responsive layout.
+- Signature/hash database with SHA256-verified auto-update.
+- Quarantine/clean/restore, scheduled scans, folder watch, Telegram alerts.
+- 136 tests passing. Package and installer version 5.4.0.
 
 ## [5.1.1]
 
@@ -16,7 +21,7 @@ previous two versions are kept on the Releases page.
   fits 1366×768 and 1920×1080, all metric cards (including High Risk)
   visible, compact sidebar and report action row, wrapping labels.
 - 1 new GUI layout regression test (117 total). Package and installer
-  version 5.4.0.
+  version 5.1.1.
 
 ## [5.1.0] - 2026-12-27
 
