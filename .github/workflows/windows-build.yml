@@ -88,13 +88,15 @@ jobs:
           Pop-Location
         shell: pwsh
 
-      - name: Upload Windows installer and portable application
+      - name: Build portable zip        
+      run: python scripts/make_portable.py     
+            - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
-          name: ShellHunt-Windows-v5.4.1
+          name: ShellHunt-Windows-v5.5.0
           path: |
-            source/dist/installer/ShellHunt-Setup-5.4.1-Windows-x64.exe
-            source/dist/ShellHunt/
+            source/dist/installer/ShellHunt-Setup-5.5.0-Windows-x64.exe
+            source/dist/ShellHunt-Portable-5.5.0-Windows-x64.zip
             source/dependency-license-audit.txt
           if-no-files-found: error
           retention-days: 30
@@ -108,28 +110,28 @@ jobs:
         run: |
           $tag = "${{ github.ref_name }}"
           $version = $tag.TrimStart('v')
-          $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"
+          $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"; $portable = "source/dist/ShellHunt-Portable-$version-Windows-x64.zip"
           $notes = @"
-          ## ShellHunt-Pro v5.4.1 — Windows Desktop
+          ## ShellHunt-Pro v5.5.0 — Windows Desktop
 
           Defensive multi-language web-shell detection and static security analysis.
 
-          ### What's new in v5.4.1
-          - GUI back/forward navigation — top back/forward buttons with page-history stack, disabled states and tooltips; Alt+Left/Right
-          - Keyboard shortcuts — Ctrl+1-7 pages, Ctrl+O folder, Ctrl+Enter start scan, Esc stop scan, Ctrl+E export, F1 help; View menu and nav tooltips
-          - Installer parity — identical GUI in the installer, AppVersion 5.4.1, Start Menu user-guide shortcut mentioning keyboard shortcuts
-          - Includes v5.4.0 features — PDF reports, Ruby/Go rules, Urdu GUI, parallel scan, signature database, quarantine, scheduled scans, folder watch and Telegram alerts
+          ### What's new in v5.5.0
+          - 15 improvements across scan engine, detection, reporting and GUI
+          - Engine — bounded archive recursion, symlink-loop guard, incremental scan cache (--incremental), parallel scan stays opt-in
+          - Detection — wider web-shell coverage (Go/Ruby), false-positive suppression for admin/upload code, confidence scoring in reports
+          - Reporting & GUI — SARIF/JSON export, remediation guidance, saved scan history; back/forward navigation and keyboard shortcuts; portable zip available
           - Multi-language scanning — PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby and Go web shells
           - Deobfuscation, header taint analysis, allowlist manager, WordPress checksum check, AST/taint analysis, YARA-style rules, integrity monitoring and remediation guidance
-          - 138 tests passing, with GUI/installer version parity verified in CI
+          - 155 tests passing, with GUI/installer version parity verified in CI
 
           ### Download
-          Run ShellHunt-Setup-5.4.1-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required).
+          Run ShellHunt-Setup-5.5.0-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-5.5.0-Windows-x64.zip and run ShellHunt.exe.
 
           > SmartScreen note: this installer is unsigned (not yet code-signed), so Windows may warn — click More info > Run anyway. Only download from this official repository. Code signing is planned as the project grows.
           "@
           $notes | Out-File -FilePath release-notes.md -Encoding utf8
-          gh release create $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md --latest $installer source/dependency-license-audit.txt
+          gh release create $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md --latest $installer $portable source/dependency-license-audit.txt
           if ($LASTEXITCODE -ne 0) {
-            gh release upload $tag --repo "${{ github.repository }}" --clobber $installer source/dependency-license-audit.txt
+            gh release upload $tag --repo "${{ github.repository }}" --clobber $installer $portable source/dependency-license-audit.txt
           }
