@@ -870,6 +870,8 @@ class ShellHuntWindow(QMainWindow):
         self.accent_selector.currentIndexChanged.connect(self._change_accent)
         box.addWidget(self.accent_selector)
         self.sig_button=QPushButton("🛡️   Update signature database"); self.sig_button.clicked.connect(self._update_signatures); box.addWidget(self.sig_button)
+        self.quarantine_button=QPushButton("🧰   Quarantine High-risk files (backup first)"); self.quarantine_button.clicked.connect(self._quarantine_high); box.addWidget(self.quarantine_button)
+        box.addWidget(QLabel("Scheduled scans: CLI --schedule MINUTES • Folder watch: --watch SECONDS • Telegram alerts: --telegram-alert (env token)"))
         box.addWidget(QLabel("Privacy & scanning"))
         privacy = QLabel("● Local processing only\n● Read-only file inspection\n● Scanned content is never executed\n● Scanner does not upload files to a cloud service")
         privacy.setObjectName("Muted")
@@ -918,6 +920,16 @@ class ShellHuntWindow(QMainWindow):
             QMessageBox.warning(self,tr(self.language,"error"),f"{exc}\n{tr(self.language,'try_again')}")
         finally:
             self.sig_button.setEnabled(True); self.sig_button.setText("🛡️   Update signature database")
+    def _quarantine_high(self):
+        try:
+            if not self.results or self.scan_root is None:
+                QMessageBox.information(self,tr(self.language,"no_results"),tr(self.language,"run_first")); return
+            from shellhunt.quarantine import quarantine_high
+            qdir=Path.home()/".shellhunt"/"quarantine"
+            done=quarantine_high(self.results,self.scan_root,qdir)
+            QMessageBox.information(self,"Quarantine",f"{len(done)} file(s) quarantined with backup manifest:\n{qdir}")
+        except Exception as exc:
+            QMessageBox.warning(self,tr(self.language,"error"),f"{exc}\n{tr(self.language,'try_again')}")
     def _toggle_motion(self, checked):
         self.motion_enabled = checked
         self.motion_button.setText("✓   Smooth page animations: ON" if checked else "○   Smooth page animations: OFF")
