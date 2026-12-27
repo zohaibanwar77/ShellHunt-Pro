@@ -14,13 +14,16 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml)
 
-> **Version note:** **v4.0.0** is the latest published release,
+> **Version note:** **v5.1.0** is the latest published release,
 > including the Windows installer on the
-> [v4.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v4.0.0).
-> **v4.1.0–v5.1.0** upgrades are merged on `main`; their installer
-> ships with the next release.
+> [v5.1.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.1.0).
+> The v4.1.0–v5.1.0 upgrades are all included in the v5.1.0 installer.
+> **Releases policy:** only the latest release and the previous two
+> versions are kept on the
+> [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases)
+> (currently v5.1.0, v5.0.0 and v4.0.0).
 
-## What's new in v5.1.0 (unreleased)
+## What's new in v5.1.0
 
 Community feedback release (thanks ZOM on Dev.to):
 
@@ -44,9 +47,9 @@ Community feedback release (thanks ZOM on Dev.to):
   modified core files and extra core scripts. Offline-safe: without
   network it reports `unavailable` and the scan is unaffected.
 - **UTF-16LE test:** PowerShell `-EncodedCommand` payloads are covered
-  by a regression test. 114 tests passing.
+  by a regression test. 116 tests passing.
 
-## What's new in v5.0.0 (unreleased)
+## What's new in v5.0.0
 
 - **YARA-style rules:** built-in rules (request+eval, encoded loader,
   upload shell) plus import of your own `.yar`/`.yara` files via
@@ -61,7 +64,7 @@ Community feedback release (thanks ZOM on Dev.to):
   included in exported reports. CLI `--save-baseline` /
   `--compare-baseline` already supported and unchanged.
 
-## What's new in v4.4.0 (unreleased)
+## What's new in v4.4.0
 
 - **AST + taint analysis:** user-controlled input (GET/POST/REQUEST/
   cookie/headers/files/env/argv) is tracked through assignments into
@@ -74,7 +77,7 @@ Community feedback release (thanks ZOM on Dev.to):
   int(), shlex.quote, ...) clear taint, and reassignment to a safe
   value clears it too, keeping clean code clean.
 
-## What's new in v4.3.0 (unreleased)
+## What's new in v4.3.0
 
 - **GUI refresh:** animated count-up metric counters, progress-bar shine,
   High-risk card red glow pulse, clean large risk-donut centre text,
@@ -84,7 +87,7 @@ Community feedback release (thanks ZOM on Dev.to):
   and Scan Activity area-gradient chart with hover file/score tooltips.
   Same GUI source ships in the Windows installer (parity preserved).
 
-## What's new in v4.2.0 (unreleased)
+## What's new in v4.2.0
 
 - **Remediation & Prevention Guide:** when malicious code is found, the
   tool now tells you exactly how to recover and prevent it happening
@@ -98,7 +101,7 @@ Community feedback release (thanks ZOM on Dev.to):
   scheduled scans). Available in the GUI (Overview → Remediation Guide)
   and in JSON, TXT, HTML and SARIF reports.
 
-## What's new in v4.1.0 (unreleased)
+## What's new in v4.1.0
 
 - **Deobfuscation engine:** layered payloads are decoded as data —
   Base64, hex, ROT13, chr()/fromCharCode chains, string concatenation,
@@ -184,9 +187,9 @@ Community feedback release (thanks ZOM on Dev.to):
 - Allowlist suppression by relative path or SHA-256, and CI exit codes with `--fail-on`.
 - Read-only scanning; files are never run or modified.
 
-## Download ShellHunt Desktop (v4.0.0)
+## Download ShellHunt Desktop (v5.1.0)
 
-**Windows users:** download [`ShellHunt-Setup-4.0.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v4.0.0/ShellHunt-Setup-4.0.0-Windows-x64.exe) from the [v4.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v4.0.0), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
+**Windows users:** download [`ShellHunt-Setup-5.1.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.1.0/ShellHunt-Setup-5.1.0-Windows-x64.exe) from the [v5.1.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.1.0), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
 
 [![Get Windows Installer](https://img.shields.io/badge/Get%20Windows%20Installer-GitHub%20Releases-2563eb?style=for-the-badge&logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest)
 
@@ -213,7 +216,7 @@ Use a 64-bit Python installation where available. On Windows, install Python fro
 
 ## Quick installation — Windows
 
-**Recommended — Windows installer:** Download [`ShellHunt-Setup-4.0.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v4.0.0/ShellHunt-Setup-4.0.0-Windows-x64.exe) from the [v4.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v4.0.0). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
+**Recommended — Windows installer:** Download [`ShellHunt-Setup-5.1.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.1.0/ShellHunt-Setup-5.1.0-Windows-x64.exe) from the [v5.1.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.1.0). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
 
 **Run from source instead:**
 1. Download or clone this repository and extract it to a normal folder, for example `C:\Tools\ShellHunt-Pro`.
