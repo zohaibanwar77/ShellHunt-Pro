@@ -81,15 +81,13 @@ jobs:
       - name: Install Inno Setup
         run: choco install innosetup -y --no-progress
 
-      - name: Build Windows installer
+      - name: Build Windows installer and portable zip
         run: |
           Push-Location installer
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" "ShellHunt.iss"
-          Pop-Location
+          Pop-Location; python scripts/make_portable.py
         shell: pwsh
 
-      - name: Build portable zip        
-          run: python scripts/make_portable.py     
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
@@ -135,3 +133,4 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             gh release upload $tag --repo "${{ github.repository }}" --clobber $installer $portable source/dependency-license-audit.txt
           }
+      -       - 
