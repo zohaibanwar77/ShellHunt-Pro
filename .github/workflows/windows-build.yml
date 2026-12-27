@@ -91,9 +91,9 @@ jobs:
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
-          name: ShellHunt-Windows-v5.1.1
+          name: ShellHunt-Windows-v5.4.0
           path: |
-            source/dist/installer/ShellHunt-Setup-5.1.1-Windows-x64.exe
+            source/dist/installer/ShellHunt-Setup-5.4.0-Windows-x64.exe
             source/dist/ShellHunt/
             source/dependency-license-audit.txt
           if-no-files-found: error
@@ -110,25 +110,21 @@ jobs:
           $version = $tag.TrimStart('v')
           $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"
           $notes = @"
-          ## ShellHunt-Pro v5.1.1 — Windows Desktop
+          ## ShellHunt-Pro v5.4.0 — Windows Desktop
 
           Defensive multi-language web-shell detection and static security analysis.
 
-          ### What's fixed in v5.1.1
-          - GUI layout responsive fix — the Overview layout no longer overflows, and the High Risk card is visible again
-          - Multi-language scanning — PHP, ASP/ASPX, JSP, Node.js, Python and PowerShell web shells
-          - Deobfuscation — layered decoding and normalization to expose hidden payloads, with decoded-layer SHA256 evidence for each decoded layer
-          - Header taint analysis — tracks untrusted HTTP header input through code to dangerous sinks
-          - Allowlist manager — manage known-good files and findings to cut false alarms
-          - WordPress checksum check — verify WordPress core files against official checksums
-          - Remediation guidance — plain-language why-it-matters and how-to-fix advice for every finding
-          - AST and taint analysis — tracks untrusted input through code to dangerous sinks
-          - YARA-style rules — expanded signature rules for known web-shell patterns
-          - Integrity monitoring — tampering checks for files and server configuration
-          - 117 tests passing, with GUI/installer version parity verified in CI
+          ### What's new in v5.4.0 (v5.2–v5.4)
+          - v5.2 quick wins — PDF report export, Ruby and Go web-shell detection, Urdu language support, and parallel scanning for faster large-tree scans
+          - v5.3 signature database — signature DB auto-update (--update-signatures) so detection rules stay current without a full reinstall
+          - v5.4 quarantine and monitoring — quarantine vault for suspicious files, scheduled scans, Telegram alerts, and folder watch mode (--watch)
+          - GUI layout responsive fix — the Overview layout no longer overflows, and the High Risk card is visible again; GUI and installer are error-free
+          - Multi-language scanning — PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby and Go web shells
+          - Deobfuscation, header taint analysis, allowlist manager, WordPress checksum check, AST/taint analysis, YARA-style rules, integrity monitoring and remediation guidance
+          - 136 tests passing, with GUI/installer version parity verified in CI
 
           ### Download
-          Run ShellHunt-Setup-5.1.1-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required).
+          Run ShellHunt-Setup-5.4.0-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required).
 
           > SmartScreen note: this installer is unsigned (not yet code-signed), so Windows may warn — click More info > Run anyway. Only download from this official repository. Code signing is planned as the project grows.
           "@
