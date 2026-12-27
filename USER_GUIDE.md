@@ -1,6 +1,6 @@
 # ShellHunt-Pro — Desktop User Guide
 
-Version: 3.1.0
+Version: 5.5.0
 
 ## 1. Purpose
 
@@ -12,11 +12,11 @@ Only scan folders you own or are explicitly authorized to inspect.
 
 ### Install the ready-made desktop setup (recommended)
 
-The v3.1.0 Windows installer is published permanently on GitHub Releases:
-1. Download [`ShellHunt-Setup-3.1.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v3.1.0/ShellHunt-Setup-3.1.0-Windows-x64.exe) from the [v3.1.0 Release page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v3.1.0).
-2. Optionally verify the SHA-256 checksum: `933fa93475b72bd3709795f2b7f719246545c01635b4f5ca4f8f742d43b8d6a6`.
+The v5.5.0 Windows installer is published on GitHub Releases:
+1. Download [`ShellHunt-Setup-5.5.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.5.0/ShellHunt-Setup-5.5.0-Windows-x64.exe) from the [v5.5.0 Release page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.5.0), or use the portable zip (no installation).
+2. Optionally verify the SHA-256 checksum published with the release assets.
 3. Run the `.exe`. If SmartScreen appears, confirm the download came from this official GitHub Release. The installer is not code-signed, so Windows may display an unrecognized-publisher warning.
-4. Follow the setup wizard. It installs for the current Windows user, adds a Start Menu shortcut, optionally creates a Desktop shortcut, and offers to launch ShellHunt.
+4. Follow the setup wizard. It installs for the current Windows user. Choose Desktop/Start Menu shortcuts, the Explorer 'Scan with ShellHunt' folder right-click menu, and optional script-file 'Open with' association. The finish page can launch ShellHunt and check for updates. Uninstalling backs up your settings to Documents; reinstalling restores them.
 5. After installation, launch **ShellHunt Desktop** from the Start Menu or Desktop shortcut.
 
 The packaged application does not require the end user to install Python separately. The successful build passed the repository's core test suite, dependency license audit, PyInstaller packaging, and Inno Setup installer compilation. The permanent installer is attached to the GitHub Release; the separate Actions build artifact is temporary.
@@ -110,14 +110,31 @@ Scores are heuristic weights, not probabilities.
 - **Ctrl+Enter** — start scan. **Esc** — stop scan.
 - **Ctrl+E** — export reports.
 - **F1** — open this quick guide in the application.
+- **Ctrl+K** — command palette: search and run any feature.
 
 The Windows installer ships the identical GUI, so these work the same in the installed app.
 
-## 10. What ShellHunt does not do
+
+## 10. GUI & installer features (v5.5)
+
+- **Command palette (Ctrl+K):** type to search every feature, Enter to run.
+- **Drag & drop:** drop a folder (or a file inside one) anywhere in the window to select it for scanning.
+- **Recent:** the top-bar Recent menu lists recent folders and scans; click a scan to rescan it.
+- **Themes:** Settings → Theme (dark/light) and Accent color; choices persist in `~/.shellhunt/settings.json`.
+- **Live progress:** current file, files/sec and ETA while scanning.
+- **Code preview:** double-click a finding to see evidence plus the surrounding code with the flagged line highlighted (read-only).
+- **Right-click a finding:** quarantine (backup first), add to allowlist, copy path, open containing folder.
+- **Toasts & welcome tour:** scan/update notifications bottom-right; first launch shows a short tour (replay from Settings or Help).
+- **Auto-update:** checked on startup (Settings toggle); if a newer release exists you get a toast and a download offer. Start Menu also has "Check for ShellHunt updates".
+- **Explorer integration:** right-click any folder → "Scan with ShellHunt". Optional "Open with" for script files scans the containing folder.
+- **Portable zip:** unzip and run `ShellHunt.exe` — no installation; settings are shared with the installed version.
+- **Settings backup:** uninstall copies settings to `Documents\ShellHunt-Settings-Backup.json`; reinstall restores them automatically.
+
+## 11. What ShellHunt does not do
 
 ShellHunt does not execute scripts, emulate PHP/ASP/JSP/Python runtimes, guarantee malware detection, modify source files, delete files, or automatically quarantine threats. Use a separate, trusted incident-response process for containment and remediation.
 
-## 11. Troubleshooting
+## 12. Troubleshooting
 
 **GUI dependency missing:** run `py -m pip install -r requirements-gui.txt` on Windows or `python -m pip install -r requirements-gui.txt` inside your Linux virtual environment.
 
