@@ -33,7 +33,8 @@ from shellhunt.scanner import (Allowlist, FileResult, apply_allowlist, apply_wor
 from shellhunt.wordpress import check_wordpress
 from shellhunt.yara_rules import default_yara_rules, load_yara_rules
 from shellhunt.remediation import build_remediation_guide, guide_to_text
-from shellhunt.reporting import build_report, write_html_report, write_json_report, write_text_report
+from shellhunt.reporting import build_report, write_html_report, write_json_report, write_pdf_report, write_text_report
+from shellhunt.i18n import tr
 
 
 APP_NAME = "ShellHunt Desktop"
@@ -125,7 +126,7 @@ class ScanWorker(QObject):
                 progress_callback=self.progress.emit,
                 cancel_check=self.cancel_event.is_set,
                 yara_rules=(default_yara_rules() + load_yara_rules(self.yara_path))
-                if self.yara_path else None,
+                if self.yara_path else None, workers=4, cms_whitelist=True,
             )
             if self.cancel_event.is_set():
                 self.stopped.emit()
@@ -652,6 +653,7 @@ class ShellHuntWindow(QMainWindow):
         self.cancel_event: Event | None = None
         self.chart_animations = []
         self.motion_enabled = True
+        self.language = 'en'
         self.accent_color = '#20c8ff'
         self.last_scan_at: datetime | None = None
         self.scan_started_at: datetime | None = None
@@ -783,6 +785,11 @@ class ShellHuntWindow(QMainWindow):
                 label.setMinimumWidth(0)
                 label.setSizePolicy(QSizePolicy.Policy.Ignored,
                                     QSizePolicy.Policy.Preferred)
+        for w in self.findChildren(QTableWidget):
+            w.setMinimumWidth(0); w.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+        for w in self.findChildren(QPushButton):
+            w.setMinimumWidth(0)
+        self.setMinimumSize(900, 600)
         self.setWindowIcon(self._make_window_icon())
 
         file_menu = self.menuBar().addMenu("File")
@@ -852,6 +859,9 @@ class ShellHuntWindow(QMainWindow):
         self.motion_button.setChecked(True)
         self.motion_button.clicked.connect(self._toggle_motion)
         box.addWidget(self.motion_button)
+        box.addWidget(QLabel(tr(self.language,"language")))
+        self.language_selector = QComboBox(); self.language_selector.addItem("English","en"); self.language_selector.addItem("اردو (Urdu)","ur")
+        self.language_selector.currentIndexChanged.connect(self._change_language); box.addWidget(self.language_selector)
         box.addWidget(QLabel("Accent color"))
         self.accent_selector = QComboBox()
         self.accent_selector.addItem("Electric Cyan", "#20c8ff")
@@ -883,6 +893,20 @@ class ShellHuntWindow(QMainWindow):
         self._control_animations = getattr(self, "_control_animations", [])
         self._control_animations.append(animation)
 
+    def _change_language(self, index):
+        try:
+            self.language = self.language_selector.itemData(index) or "en"
+            self.dashboard_nav.setText("▦   "+tr(self.language,"overview"))
+            self.scan_nav.setText("⌕   "+tr(self.language,"scanner"))
+            self.results_nav.setText("▤   "+tr(self.language,"findings"))
+            self.reports_nav.setText("▥   "+tr(self.language,"reports"))
+            self.custom_rules_nav.setText("⬡   "+tr(self.language,"custom_rules"))
+            self.settings_nav.setText("⚙   "+tr(self.language,"settings"))
+            self.help_nav.setText("ⓘ   "+tr(self.language,"help"))
+            self.ready_label.setText("●  "+tr(self.language,"ready"))
+            self.report_export_button.setText(tr(self.language,"export"))
+        except Exception as exc:
+            QMessageBox.warning(self, tr(self.language,"error"), f"{exc}\n{tr(self.language,'try_again')}")
     def _toggle_motion(self, checked):
         self.motion_enabled = checked
         self.motion_button.setText("✓   Smooth page animations: ON" if checked else "○   Smooth page animations: OFF")
@@ -2003,10 +2027,10 @@ class ShellHuntWindow(QMainWindow):
             target = Path(prefix)
             write_json_report(report, target.with_suffix(".json"))
             write_text_report(report, target.with_suffix(".txt"))
-            write_html_report(report, target.with_suffix(".html"))
-            QMessageBox.information(self, "Reports exported", f"Reports saved:\n{target.with_suffix('.json')}\n{target.with_suffix('.txt')}\n{target.with_suffix('.html')}")
+            write_html_report(report, target.with_suffix(".html")); write_pdf_report(report, target.with_suffix(".pdf"))
+            QMessageBox.information(self, tr(self.language,"exported"), f"Reports saved:\n{target.with_suffix('.json')}\n{target.with_suffix('.txt')}\n{target.with_suffix('.html')}\n{target.with_suffix('.pdf')}")
         except Exception as exc:
-            QMessageBox.critical(self, "Export failed", str(exc))
+            QMessageBox.critical(self, tr(self.language,"export_failed"), f"{exc}\n{tr(self.language,'try_again')}")
 
     def show_help(self):
         guide = """BEFORE YOU START
@@ -2038,7 +2062,13 @@ ShellHunt reads supported files only. It does not execute, edit, delete, or quar
         QMessageBox.about(self, "About ShellHunt", f"{APP_NAME} v{APP_VERSION}\n\nDefensive static-analysis desktop interface.\nScanned files are not executed or modified.")
 
 
+def _friendly_excepthook(exc_type, exc, tb):
+    try:
+        QMessageBox.critical(None, "ShellHunt — Something went wrong", f"{exc}\nPlease check the folder/permissions and try again. The app will stay open.")
+    except Exception:
+        pass
 def main():
+    sys.excepthook = _friendly_excepthook
     app = QApplication(sys.argv)
     app.setApplicationName(APP_NAME)
     app.setStyle("Fusion")

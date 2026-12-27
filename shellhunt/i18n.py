@@ -1,0 +1,6 @@
+"""English/Urdu UI strings (v5.2 Urdu GUI toggle)."""
+TRANSLATIONS={
+ "en":{"overview":"Overview","scanner":"File Scanner","findings":"Findings","reports":"Reports","custom_rules":"Custom Rules","settings":"Settings","help":"Help & About","language":"Language / زبان","start_scan":"Start Scan","stop":"Stop","browse":"Browse folder","export":"Export Reports","ready":"Ready for Scan","scanning":"Scanning…","no_results":"No scan results","run_first":"Run a scan before exporting reports.","exported":"Reports exported","export_failed":"Export failed","error":"Something went wrong","try_again":"Please check the folder/permissions and try again."},
+ "ur":{"overview":"جائزہ","scanner":"فائل اسکینر","findings":"نتائج","reports":"رپورٹس","custom_rules":"اپنے اصول","settings":"ترتیبات","help":"مدد اور تعارف","language":"Language / زبان","start_scan":"اسکین شروع کریں","stop":"روکیں","browse":"فولڈر منتخب کریں","export":"رپورٹس محفوظ کریں","ready":"اسکین کے لیے تیار","scanning":"اسکین ہو رہا ہے…","no_results":"کوئی نتیجہ نہیں","run_first":"رپورٹ سے پہلے اسکین چلائیں۔","exported":"رپورٹس محفوظ ہو گئیں","export_failed":"رپورٹ محفوظ نہیں ہوئی","error":"کچھ مسئلہ ہوا","try_again":"فولڈر/اجازت چیک کر کے دوبارہ کوشش کریں۔"},
+}
+def tr(lang,key): return TRANSLATIONS.get(lang,TRANSLATIONS["en"]).get(key,TRANSLATIONS["en"].get(key,key))
