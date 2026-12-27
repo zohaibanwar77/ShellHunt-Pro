@@ -1,10 +1,11 @@
 # Changelog
 
 All notable changes to ShellHunt-Pro are documented here. The latest
-published release is **4.0.0** (2026-12-26), with a Windows installer
-published on the GitHub Release. The previous release was **3.1.0**.
+published release is **5.1.0** (2026-12-27), with a Windows installer
+published on the GitHub Release. Only the latest release and the
+previous two versions are kept on the Releases page.
 
-## [5.1.0] - Unreleased
+## [5.1.0] - 2026-12-27
 
 ### Added
 
@@ -19,9 +20,9 @@ published on the GitHub Release. The previous release was **3.1.0**.
   (`shellhunt/wordpress.py`, CLI `--wordpress-check`, GUI button),
   offline-safe; `wordpress_tampering` category (weight 25).
 - UTF-16LE PowerShell `-EncodedCommand` regression test.
-- 13 new tests (114 total). Package and installer version 5.1.0.
+- 13 new tests (116 total). Package and installer version 5.1.0.
 
-## [5.0.0] - Unreleased
+## [5.0.0] - 2026-12-27
 
 ### Added
 
@@ -32,7 +33,7 @@ published on the GitHub Release. The previous release was **3.1.0**.
   new/modified/deleted alerts, included in exported reports.
 - 8 new tests. Package and installer version 5.0.0 (parity preserved).
 
-## [4.4.0] - Unreleased
+## [4.4.0] - Included in v5.1.0 installer
 
 ### Added
 
@@ -43,7 +44,7 @@ published on the GitHub Release. The previous release was **3.1.0**.
   and correlation bonuses. 8 new tests.
 - Package and installer version bumped to 4.4.0 (parity preserved).
 
-## [4.3.0] - Unreleased
+## [4.3.0] - Included in v5.1.0 installer
 
 ### Changed
 
@@ -53,7 +54,7 @@ published on the GitHub Release. The previous release was **3.1.0**.
   borders/headings, Scan Activity hover tooltips. Package and installer
   version bumped to 4.3.0 (parity preserved). No release/tag yet.
 
-## [4.2.0] - Unreleased
+## [4.2.0] - Included in v5.1.0 installer
 
 ### Added
 
@@ -69,10 +70,9 @@ published on the GitHub Release. The previous release was **3.1.0**.
 
 ### Changed
 
-- Package and installer version bumped to 4.2.0 (parity preserved). No
-  release/tag yet; the installer ships with the next release.
+- Package and installer version bumped to 4.2.0 (parity preserved). Included in the v5.1.0 installer.
 
-## [4.1.0] - Unreleased
+## [4.1.0] - Included in v5.1.0 installer
 
 ### Added
 
@@ -91,10 +91,9 @@ published on the GitHub Release. The previous release was **3.1.0**.
 
 ### Changed
 
-- Package and installer version bumped to 4.1.0 (parity preserved). No
-  release/tag yet; the installer ships with the next release.
+- Package and installer version bumped to 4.1.0 (parity preserved). Included in the v5.1.0 installer.
 
-## [4.0.0] - Unreleased
+## [4.0.0] - 2026-12-26
 
 ### Added
 
