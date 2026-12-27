@@ -19,11 +19,11 @@ description: "ShellHunt-Pro is a free, open-source defensive security tool for m
 <meta property="og:title" content="ShellHunt-Pro — Web Shell Scanner — Malware &amp; Backdoor Detection">
 <meta property="og:description" content="Free open-source web shell scanner with neon Windows GUI, CLI, SARIF export and CI exit codes. Read-only static analysis — scanned files are never executed.">
 <meta property="og:url" content="https://zohaibanwar77.github.io/ShellHunt-Pro/">
-<meta property="og:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v5.4.0.png">
+<meta property="og:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v5.4.0.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ShellHunt-Pro — Web Shell Scanner — Multi-Language Malware &amp; Backdoor Detection">
 <meta name="twitter:description" content="Defensive PHP web shell detection and static security analysis. Windows GUI + CLI, SARIF, allowlist, CI-ready.">
-<meta name="twitter:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v5.4.0.png">
+<meta name="twitter:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v5.4.0.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 88 22 82 62 50 94 18 62 12 22Z' fill='%230a1c38' stroke='%2320c8ff' stroke-width='6'/%3E%3Cpath d='M34 50l11 11 22-24' fill='none' stroke='%23a8f1ff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -304,7 +304,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <div class="chip chip2"><span class="c">SARIF</span> + CI exit codes<small>GitHub code scanning ready</small></div>
       <figure class="frame">
         <div class="frame-bar" aria-hidden="true"><span class="dot" style="background:#ff365e"></span><span class="dot" style="background:#ffa51f"></span><span class="dot" style="background:#08d69b"></span><span>ShellHunt Desktop • v5.4.0 — Security Overview</span></div>
-        <img src="images/shellhunt-dashboard-v5.4.0.png" alt="ShellHunt-Pro v5.4.0 dashboard — web shell scanner with Quick Scan and full Scan Report" width="1920" height="1080">
+        <img src="images/shellhunt-dashboard-v5.4.0.jpg" alt="ShellHunt-Pro v5.4.0 dashboard — web shell scanner with Quick Scan and full Scan Report" width="1280" height="720">
         <div class="scanline" aria-hidden="true"></div>
       </figure>
       <figcaption class="hero-note">Real screenshot after scanning the included sample fixtures. Every number shown comes from the actual scan — no sample data is presented as results.</figcaption>

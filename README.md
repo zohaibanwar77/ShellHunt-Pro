@@ -61,7 +61,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 
 ## Desktop preview
 
-![ShellHunt Desktop dashboard — real screenshot, lab scan](docs/images/shellhunt-dashboard-v5.4.0.png)
+![ShellHunt Desktop dashboard — real screenshot, lab scan](docs/images/shellhunt-dashboard-v5.4.0.jpg)
 
 *Real screenshot of the desktop GUI after scanning the
 included `lab_webroot` fixtures. Counts, percentages and times are the actual
