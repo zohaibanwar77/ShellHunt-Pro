@@ -869,6 +869,7 @@ class ShellHuntWindow(QMainWindow):
         self.accent_selector.addItem("Ocean Blue", "#258bff")
         self.accent_selector.currentIndexChanged.connect(self._change_accent)
         box.addWidget(self.accent_selector)
+        self.sig_button=QPushButton("🛡️   Update signature database"); self.sig_button.clicked.connect(self._update_signatures); box.addWidget(self.sig_button)
         box.addWidget(QLabel("Privacy & scanning"))
         privacy = QLabel("● Local processing only\n● Read-only file inspection\n● Scanned content is never executed\n● Scanner does not upload files to a cloud service")
         privacy.setObjectName("Muted")
@@ -907,6 +908,16 @@ class ShellHuntWindow(QMainWindow):
             self.report_export_button.setText(tr(self.language,"export"))
         except Exception as exc:
             QMessageBox.warning(self, tr(self.language,"error"), f"{exc}\n{tr(self.language,'try_again')}")
+    def _update_signatures(self):
+        try:
+            from shellhunt.signatures import update_signatures
+            self.sig_button.setEnabled(False); self.sig_button.setText("Updating signatures…")
+            result=update_signatures()
+            QMessageBox.information(self,"Signature database",str(result))
+        except Exception as exc:
+            QMessageBox.warning(self,tr(self.language,"error"),f"{exc}\n{tr(self.language,'try_again')}")
+        finally:
+            self.sig_button.setEnabled(True); self.sig_button.setText("🛡️   Update signature database")
     def _toggle_motion(self, checked):
         self.motion_enabled = checked
         self.motion_button.setText("✓   Smooth page animations: ON" if checked else "○   Smooth page animations: OFF")

@@ -115,6 +115,9 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-html", action="store_true", help="Do not write the HTML report"
     )
+    parser.add_argument("--signatures",help="Signature DB JSON path (default bundled/local)")
+    parser.add_argument("--update-signatures",action="store_true",help="Download SHA256-verified signature DB from GitHub Releases and exit")
+    parser.add_argument("--no-signatures",action="store_true",help="Disable signature matching")
     parser.add_argument("--pdf",action="store_true",help="Also write executive PDF report (<out>.pdf)")
     parser.add_argument("--workers",type=int,default=4,help="Parallel scan workers (default 4, 1=serial)")
     parser.add_argument("--cms-whitelist",action="store_true",help="Whitelist known CMS core files (WP/Joomla/Drupal/Magento) below High risk")
@@ -165,6 +168,9 @@ def main(argv: list[str] | None = None) -> int:
         for entry in current.entries:
             print(f"  {entry}")
         return 0
+    if args.update_signatures:
+        from .signatures import update_signatures
+        print(update_signatures()); return 0
     if not args.root:
         parser.error("--root is required to scan")
     root = Path(args.root)
@@ -180,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
             args.max_file_size,
             rules,
             set(args.exclude_dir),
-            allowlist=allowlist, workers=max(1,args.workers), cms_whitelist=args.cms_whitelist,
+            allowlist=allowlist, workers=max(1,args.workers), cms_whitelist=args.cms_whitelist, signature_db=({} if args.no_signatures else __import__('shellhunt.signatures',fromlist=['load_signature_db']).load_signature_db(args.signatures)),
             yara_rules=(default_yara_rules() + load_yara_rules(Path(args.yara)))
             if args.yara else None,
         )
