@@ -11,7 +11,7 @@ description: "ShellHunt-Pro is a free, open-source defensive security tool for m
 <meta name="description" content="ShellHunt-Pro is a free, open-source defensive security tool for multi-language web shell detection (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) and static security analysis. Web shell scanner with Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes.">
 <meta name="keywords" content="web shell scanner, webshell detection, malware detection, backdoor scanner, php security, asp jsp nodejs python powershell, yara rules, taint analysis, deobfuscation, file integrity monitoring, static analysis, SARIF, incident response, blue team, defensive security tool">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ShellHunt-Pro","applicationCategory":"SecurityApplication","operatingSystem":"Windows, Linux, macOS","description":"Free open-source defensive web shell scanner: multi-language malware and backdoor detection with AST taint analysis, YARA-style rules, deobfuscation and file integrity monitoring.","url":"https://zohaibanwar77.github.io/ShellHunt-Pro/","downloadUrl":"https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest","softwareVersion":"5.1.1","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Zohaib Anwar","url":"https://github.com/zohaibanwar77"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ShellHunt-Pro","applicationCategory":"SecurityApplication","operatingSystem":"Windows, Linux, macOS","description":"Free open-source defensive web shell scanner: multi-language malware and backdoor detection with AST taint analysis, YARA-style rules, deobfuscation and file integrity monitoring.","url":"https://zohaibanwar77.github.io/ShellHunt-Pro/","downloadUrl":"https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest","softwareVersion":"5.2.0","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Zohaib Anwar","url":"https://github.com/zohaibanwar77"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <meta name="author" content="Zohaib Anwar">
 <link rel="canonical" href="https://zohaibanwar77.github.io/ShellHunt-Pro/">
@@ -286,7 +286,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
     <h1>ShellHunt<span class="grad">-Pro</span><br>Multi-Language Web Shell Detection<br>&amp; Static Security Analysis</h1>
     <p class="sub"><strong>ShellHunt-Pro is a free, open-source web shell scanner</strong> that finds suspicious web shells and malicious scripts (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) hiding in a website's files. Read-only static analysis only — scanned files are never executed, edited or deleted, so it is safe for incident-response triage.</p>
     <div class="badges" aria-label="Highlights">
-      <span class="badge"><b>v5.1.0</b> installer released</span><span class="badge"><b>117</b> tests passing</span>
+      <span class="badge"><b>v5.1.0</b> installer released</span><span class="badge"><b>124</b> tests passing</span>
       <span class="badge">Windows GUI</span>
       <span class="badge">CLI + CI</span>
       <span class="badge">SARIF 2.1.0</span>
@@ -317,7 +317,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
   </header>
 
   <section id="whats-new" class="reveal">
-    <p class="eyebrow">What's New in v5.1.1</p>
+    <p class="eyebrow">What's New in v5.2.0</p>
     <h2>Smarter, broader, clearer</h2>
     <div class="cards v4-cards">
       <article class="card"><h3>🌐 Multi-Language Rules</h3><p>Detection now covers ASP/ASPX, JSP, Node.js, Python and PowerShell web shells — not only PHP.</p></article>
@@ -331,8 +331,8 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <article class="card"><h3>🛡️ Tampering Checks</h3><p>Double-extension files, suspicious .htaccess rules and weakened web.config settings are flagged.</p></article>
     </div>
     <div class="lang-chips"><span>PHP</span><span>ASP / ASPX</span><span>JSP</span><span>Node.js</span><span>Python</span><span>PowerShell</span></div>
-    <div class="v4-stats"><div><b>6</b><small>Languages covered</small></div><div><b>117</b><small>Tests passing</small></div><div><b>4</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
-    <p class="sub"><strong>New in v5.1.1:</strong> responsive Overview layout fits 1366×768 and 1920×1080 with all cards including High Risk on-screen. <strong>v5.1:</strong> decoded-layer SHA-256 evidence, header taint seeds, visible allowlist manager, WordPress core checksum comparison vs wordpress.org. <strong>v5.0:</strong> YARA rules + integrity monitoring. <strong>v4.4:</strong> AST + taint analysis. <strong>v4.3:</strong> GUI refresh with animated counters, glow alerts and hover insights. <strong>v4.2:</strong> Remediation &amp; Prevention Guide. <strong>v4.1:</strong> a deobfuscation engine that decodes layered Base64/hex/ROT13/char-code payloads as data and scans the recovered code — showing the full decoding chain — plus entropy analysis for packed/encrypted-looking segments. Decoded code is never executed. The v5.1.0 Windows installer below is the current download. Only the latest release and the previous two versions are kept on the Releases page.</p>
+    <div class="v4-stats"><div><b>6</b><small>Languages covered</small></div><div><b>124</b><small>Tests passing</small></div><div><b>4</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
+    <p class="sub"><strong>New in v5.2.0:</strong> responsive Overview layout fits 1366×768 and 1920×1080 with all cards including High Risk on-screen. <strong>v5.1:</strong> decoded-layer SHA-256 evidence, header taint seeds, visible allowlist manager, WordPress core checksum comparison vs wordpress.org. <strong>v5.0:</strong> YARA rules + integrity monitoring. <strong>v4.4:</strong> AST + taint analysis. <strong>v4.3:</strong> GUI refresh with animated counters, glow alerts and hover insights. <strong>v4.2:</strong> Remediation &amp; Prevention Guide. <strong>v4.1:</strong> a deobfuscation engine that decodes layered Base64/hex/ROT13/char-code payloads as data and scans the recovered code — showing the full decoding chain — plus entropy analysis for packed/encrypted-looking segments. Decoded code is never executed. The v5.1.0 Windows installer below is the current download. Only the latest release and the previous two versions are kept on the Releases page.</p>
   </section>
 
   <section id="features" class="reveal">

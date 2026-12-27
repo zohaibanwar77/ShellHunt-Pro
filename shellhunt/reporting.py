@@ -385,3 +385,36 @@ def build_sarif_report(report: dict) -> dict:
 
 def write_sarif_report(report: dict, destination: Path) -> None:
     _write_text(destination, json.dumps(build_sarif_report(report), indent=2))
+
+def _pdf_escape(s:str)->str:
+    return s.replace("\\","\\\\").replace("(","\\(").replace(")","\\)")
+def write_pdf_report(report: dict, destination: Path) -> None:
+    """Dependency-free executive PDF report (v5.2)."""
+    lines=[f"ShellHunt-Pro v{report['version']} — Scan Report",f"Generated (UTC): {report['generated_utc']}",f"Scan root: {report['scan_root']}",""]
+    lines += [f"{k.replace('_',' ').title()}: {v}" for k,v in report["summary"].items()]+["","Top findings:"]
+    for item in report["results"][:50]:
+        if item.get("score",0)>0:
+            lines.append(f"[{item['risk']}] {item['score']}/100 {item['path']} — {item.get('verdict','')}")
+            for f in item.get("findings",[])[:5]:
+                lines.append(f"  - {f['category']} line {f.get('line') or '-'}: {f['description']}")
+    lines += ["",report.get("notice","")]
+    # paginate 48 lines/page, Helvetica, latin-1 safe
+    pages=[lines[i:i+48] for i in range(0,len(lines),48)] or [[ ]]
+    objects=[]; page_ids=[]
+    # 1 catalog 2 pages 3 font, then page/content pairs
+    next_id=4; contents=[]
+    for pg in pages:
+        stream="BT /F1 11 Tf 50 800 Td 14 TL\n"+"\n".join(f"({_pdf_escape(l.encode('latin-1','replace').decode('latin-1')[:110])}) Tj T*" for l in pg)+"\nET"
+        contents.append((next_id,next_id+1,stream)); page_ids.append(next_id); next_id+=2
+    objs={1:"<< /Type /Catalog /Pages 2 0 R >>",2:f"<< /Type /Pages /Kids [{' '.join(f'{i} 0 R' for i in page_ids)}] /Count {len(page_ids)} >>",3:"<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>"}
+    for pid,cid,stream in contents:
+        objs[pid]=f"<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents {cid} 0 R /Resources << /Font << /F1 3 0 R >> >> >>"
+        objs[cid]=f"<< /Length {len(stream.encode('latin-1'))} >>\nstream\n{stream}\nendstream"
+    out=bytearray(b"%PDF-1.4\n"); offsets={}
+    for oid in sorted(objs):
+        offsets[oid]=len(out); out+=f"{oid} 0 obj\n{objs[oid]}\nendobj\n".encode('latin-1')
+    xref=len(out); n=max(objs)+1
+    out+=f"xref\n0 {n}\n0000000000 65535 f \n".encode()
+    for oid in range(1,n): out+=f"{offsets[oid]:010d} 00000 n \n".encode()
+    out+=f"trailer\n<< /Size {n} /Root 1 0 R >>\nstartxref\n{xref}\n%%EOF\n".encode()
+    destination.parent.mkdir(parents=True,exist_ok=True); destination.write_bytes(bytes(out))

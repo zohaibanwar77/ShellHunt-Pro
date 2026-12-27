@@ -5,7 +5,7 @@
 ; Artwork in assets/generated is produced by scripts/make_icon.py from the
 ; GUI brand mark before this script runs (see windows-build.yml).
 #define AppName "ShellHunt Desktop"
-#define AppVersion "5.1.1"
+#define AppVersion "5.2.0"
 #define AppPublisher "Zohaib Anwar"
 #define AppExeName "ShellHunt.exe"
 
@@ -27,6 +27,18 @@ WizardImageFile=..\assets\generated\wizard.bmp
 WizardSmallImageFile=..\assets\generated\wizard-small.bmp
 ArchitecturesInstallIn64BitMode=x64compatible
 PrivilegesRequired=lowest
+CloseApplications=yes
+RestartApplications=no
+UsePreviousAppDir=yes
+UsePreviousGroup=yes
+UsePreviousTasks=yes
+UninstallDisplayName={#AppName} {#AppVersion}
+AppPublisherURL=https://github.com/zohaibanwar77/ShellHunt-Pro
+AppSupportURL=https://github.com/zohaibanwar77/ShellHunt-Pro/issues
+AppUpdatesURL=https://github.com/zohaibanwar77/ShellHunt-Pro/releases
+VersionInfoVersion={#AppVersion}.0
+VersionInfoCompany={#AppPublisher}
+VersionInfoDescription=ShellHunt Desktop defensive web shell scanner
 LicenseFile=..\LICENSE
 
 [Files]
@@ -36,7 +48,8 @@ Source: "..\USER_GUIDE.md"; DestDir: "{app}\Documentation"; Flags: ignoreversion
 Source: "..\THIRD_PARTY_NOTICES.md"; DestDir: "{app}\Documentation"; Flags: ignoreversion
 
 [Icons]
-Name: "{group}\ShellHunt Desktop"; Filename: "{app}\{#AppExeName}"
+Name: "{group}\ShellHunt Desktop"; Filename: "{app}\{#AppExeName}"; WorkingDir: "{app}"
+Name: "{group}\Uninstall ShellHunt Desktop"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\ShellHunt Desktop"; Filename: "{app}\{#AppExeName}"; Tasks: desktopicon
 
 [Tasks]
@@ -44,3 +57,6 @@ Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription:
 
 [Run]
 Filename: "{app}\{#AppExeName}"; Description: "Launch ShellHunt Desktop"; Flags: postinstall nowait skipifsilent
+
+[UninstallDelete]
+Type: filesandordirs; Name: "{app}\Documentation"

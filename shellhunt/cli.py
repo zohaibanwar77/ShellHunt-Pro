@@ -11,6 +11,7 @@ from .reporting import (
     build_report,
     write_html_report,
     write_json_report,
+    write_pdf_report,
     write_sarif_report,
     write_text_report,
 )
@@ -114,6 +115,9 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-html", action="store_true", help="Do not write the HTML report"
     )
+    parser.add_argument("--pdf",action="store_true",help="Also write executive PDF report (<out>.pdf)")
+    parser.add_argument("--workers",type=int,default=4,help="Parallel scan workers (default 4, 1=serial)")
+    parser.add_argument("--cms-whitelist",action="store_true",help="Whitelist known CMS core files (WP/Joomla/Drupal/Magento) below High risk")
     parser.add_argument(
         "--sarif",
         action="store_true",
@@ -176,7 +180,7 @@ def main(argv: list[str] | None = None) -> int:
             args.max_file_size,
             rules,
             set(args.exclude_dir),
-            allowlist=allowlist,
+            allowlist=allowlist, workers=max(1,args.workers), cms_whitelist=args.cms_whitelist,
             yara_rules=(default_yara_rules() + load_yara_rules(Path(args.yara)))
             if args.yara else None,
         )
@@ -219,6 +223,8 @@ def main(argv: list[str] | None = None) -> int:
             write_html_report(report, html_path)
         if args.sarif:
             write_sarif_report(report, sarif_path)
+        if args.pdf:
+            write_pdf_report(report, prefix.with_suffix(".pdf"))
     except OSError as exc:
         parser.error(f"Unable to write report: {exc}")
 
@@ -236,6 +242,8 @@ def main(argv: list[str] | None = None) -> int:
         print(f"HTML report:            {html_path}")
     if args.sarif:
         print(f"SARIF report:           {sarif_path}")
+    if args.pdf:
+        print(f"PDF report:             {prefix.with_suffix('.pdf')}")
     if wordpress is not None:
         print(f"WordPress check:        {wordpress['status']}"
               + (f" (v{wordpress['version']}, "

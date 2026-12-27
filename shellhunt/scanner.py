@@ -15,6 +15,7 @@ from collections import Counter
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from typing import Callable, Iterable
 
 from shellhunt.deobfuscate import decode_layers, high_entropy_segments
@@ -25,7 +26,8 @@ DEFAULT_EXTENSIONS = {
     ".php", ".phtml", ".php3", ".php4", ".php5", ".asp", ".aspx",
     ".ashx", ".asmx", ".axd", ".jsp", ".jspx", ".jspa", ".jsw", ".jsv",
     ".jspf", ".js", ".mjs", ".cjs", ".py", ".pyw", ".pl", ".cgi",
-    ".sh", ".ps1", ".psm1", ".cfm", ".rb", ".erb", ".shtml", ".config",
+    ".sh", ".ps1", ".psm1", ".cfm", ".rb", ".erb", ".rake", ".gemspec",
+    ".go", ".shtml", ".config",
 }
 # Server config files whose name matters more than their suffix.
 SPECIAL_FILENAMES = {".htaccess", "web.config"}
@@ -70,6 +72,12 @@ DEFAULT_PATTERNS = {
         r"\bInvoke-Expression\b|\bIEX\s*\(",
         r"\bStart-Process\b[^\n]*-WindowStyle\s+Hidden",
         r"-EncodedCommand\b",
+        r"\b(?:system|exec|spawn)\s*\(\s*(?:params|request|cookies)",
+        r"`[^`]*#\{[^}]*\}`",
+        r"\bIO\s*\.\s*popen\s*\(",
+        r"\bOpen3\s*\.",
+        r"\bexec\s*\.\s*Command(?:Context)?\s*\(",
+        r"\bsyscall\s*\.\s*Exec\s*\(",
     ],
     "code_evaluation": [
         r"\beval\s*\(\s*\$",
@@ -91,6 +99,10 @@ DEFAULT_PATTERNS = {
         r"\bExecute(?:Global)?\s*\(\s*(?:Decode|Unescape|Chr)",
         r"\bInvoke-Expression\b[^\n]*(?:FromBase64String|DownloadString)",
         r"\bIEX\s*\([^)]*(?:FromBase64String|DownloadString)",
+        r"\b(?:eval|instance_eval|class_eval|module_eval)\s*\(\s*(?:params|request)",
+        r"\bMarshal\s*\.\s*load\s*\(",
+        r"\bYAML\s*\.\s*(?:load|unsafe_load)\s*\(",
+        r"\bplugin\s*\.\s*Open\s*\(",
     ],
     "file_writing": [
         r"\b(?:file_put_contents|move_uploaded_file)\s*\(",
@@ -103,6 +115,9 @@ DEFAULT_PATTERNS = {
         r"\bopen\s*\([^)]*,\s*[\"'][wa]b?[\"']\s*\)",
         r"\bshutil\s*\.\s*(?:copy|move)\s*\(",
         r"\b(?:Out-File|Set-Content|Add-Content)\b[^\n]*\.(?:php|asp|aspx|jsp|ps1)",
+        r"\bFile\s*\.\s*(?:write|open)\s*\([^)]*params",
+        r"\bos\s*\.\s*(?:WriteFile|Create)\s*\(",
+        r"\bio\s*\.\s*Copy\s*\([^)]*Request",
     ],
     "payload_decoding": [
         r"\b(?:base64_decode|gzinflate|gzuncompress|str_rot13|hex2bin)\s*\(",
@@ -113,6 +128,9 @@ DEFAULT_PATTERNS = {
         r"\bbase64\s*\.\s*b64decode\s*\(",
         r"\bcodecs\s*\.\s*decode\s*\([^)]*rot",
         r"\[Convert\]\s*::\s*FromBase64String\s*\(",
+        r"\bBase64\s*\.\s*(?:decode64|strict_decode64)\s*\(",
+        r"\bencoding/base64\b",
+        r"\bbase64\s*\.\s*StdEncoding\s*\.\s*DecodeString\s*\(",
     ],
     "remote_fetch": [
         r"\b(?:curl_exec|curl_init|fsockopen|pfsockopen)\s*\(",
@@ -126,6 +144,10 @@ DEFAULT_PATTERNS = {
         r"\burllib\s*\.\s*request\s*\.\s*urlopen\s*\(",
         r"\b(?:Invoke-WebRequest|Invoke-RestMethod|DownloadString|DownloadFile)\b",
         r"\bNet\.WebClient\b",
+        r"\bNet::HTTP\s*\.",
+        r"\bURI\s*\.\s*open\s*\(",
+        r"\bhttp\s*\.\s*(?:Get|Post)\s*\(",
+        r"\bnet/http\b",
     ],
     "request_input": [
         r"\$_(?:GET|POST|REQUEST|COOKIE|FILES)\b",
@@ -134,6 +156,10 @@ DEFAULT_PATTERNS = {
         r"\breq\s*\.\s*(?:query|body|params|headers)\b",
         r"\brequest\s*\.\s*(?:args|form|values|files|json)\b",
         r"\b\$_(?:SERVER)\s*\[\s*[\"']HTTP_",
+        r"\bparams\s*\[",
+        r"\brequest\s*\.\s*(?:params|cookies|headers)\b",
+        r"\br\s*\.\s*(?:URL\.Query|FormValue|Header\.Get)\s*\(",
+        r"\bhttp\.Request\b",
     ],
     "dynamic_include": [
         r"\b(?:include|include_once|require|require_once)\s*\(?\s*\$",
@@ -142,6 +168,8 @@ DEFAULT_PATTERNS = {
         r"<jsp:include\s+page\s*=\s*[\"'][^\"']*\$",
         r"\brequire\s*\(\s*(?:req|request|input|data)",
         r"\bimportlib\s*\.\s*import_module\s*\(\s*(?:request|input|data)",
+        r"\b(?:require|load)\s*\(?\s*params",
+        r"\bERB\s*\.\s*new\s*\([^)]*params",
     ],
     "htaccess_tampering": [
         r"\bAddHandler\s+application/x-httpd-php\s+\.(?:jpg|png|gif|txt|html)",
@@ -378,6 +406,7 @@ class FileResult:
     allowlisted: bool = False
     allowlist_entry: str = ""
     verdict: str = "Clean"
+    cms_whitelist: str = ""
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -800,6 +829,8 @@ def scan_directory(
     cancel_check: Callable[[], bool] | None = None,
     allowlist: Allowlist | None = None,
     yara_rules: list[YaraRule] | None = None,
+    workers: int = 1,
+    cms_whitelist: bool = False,
 ) -> list[FileResult]:
     root = root.expanduser().resolve()
     if not root.exists() or not root.is_dir():
@@ -834,9 +865,10 @@ def scan_directory(
         )
     ]
     total = len(targets)
-    for index, path in enumerate(targets, 1):
+    def _process(index_path):
+        index, path = index_path
         if cancel_check is not None and cancel_check():
-            break
+            return None
         if progress_callback is not None:
             progress_callback(
                 index, total, path.relative_to(root).as_posix()
@@ -844,7 +876,7 @@ def scan_directory(
         try:
             relative = path.relative_to(root)
             if any(part.lower() in excluded for part in relative.parts[:-1]):
-                continue
+                return None
             if path.is_symlink() or not path.is_file() or (
                 path.suffix.lower() not in extensions
                 and path.name.lower() not in SPECIAL_FILENAMES
@@ -853,7 +885,7 @@ def scan_directory(
                     for suffix in path.suffixes[:-1]
                 )
             ):
-                continue
+                return None
             stat = path.stat(follow_symlinks=False)
             modified = datetime.fromtimestamp(stat.st_mtime, timezone.utc)
             result = FileResult(
@@ -866,8 +898,8 @@ def scan_directory(
                     f"Skipped: file exceeds size limit "
                     f"({max_file_size} bytes)"
                 )
-                results.append(result)
-                continue
+                return result
+                return None
             try:
                 raw = path.read_bytes()
                 result.sha256 = hashlib.sha256(raw).hexdigest()
@@ -926,9 +958,28 @@ def scan_directory(
                     result.verdict = verdict_label(result.score)
             except OSError as exc:
                 result.error = f"Read error: {exc}"
-            results.append(result)
+            return result
         except OSError:
-            continue
+            return None
+        return None
+    if workers and workers > 1 and total > 1:
+        done = 0
+        with ThreadPoolExecutor(max_workers=min(workers, 32)) as pool:
+            futures = {pool.submit(_process, (i, pth)): pth for i, pth in enumerate(targets, 1)}
+            for fut in as_completed(futures):
+                if cancel_check is not None and cancel_check():
+                    for f in futures: f.cancel()
+                    break
+                res = fut.result()
+                if res is not None: results.append(res)
+                done += 1
+                if progress_callback is not None:
+                    progress_callback(done, total, futures[fut].relative_to(root).as_posix())
+    else:
+        for i, pth in enumerate(targets, 1):
+            if cancel_check is not None and cancel_check(): break
+            res = _process((i, pth))
+            if res is not None: results.append(res)
     if progress_callback is not None:
         progress_callback(
             total,
@@ -937,6 +988,8 @@ def scan_directory(
             if cancel_check is not None and cancel_check()
             else "Complete",
         )
+    if cms_whitelist:
+        apply_cms_whitelist(results, root)
     if allowlist is not None:
         apply_allowlist(results, allowlist)
     results.sort(
@@ -1009,3 +1062,41 @@ def apply_wordpress_check(results: list[FileResult], check: dict) -> int:
     results.sort(
         key=lambda item: (item.allowlisted, -item.score, item.path.lower()))
     return flagged
+
+
+#: Known CMS core locations. Files there with only weak/medium signals
+#: are marked CMS-whitelisted (evidence kept, excluded from counts like
+#: allowlist). High-risk files are never whitelisted.
+CMS_CORE_PATTERNS = {
+    "wordpress": ("wp-admin/", "wp-includes/"),
+    "joomla": ("administrator/components/", "libraries/joomla/", "libraries/src/"),
+    "drupal": ("core/lib/", "core/modules/", "core/themes/"),
+    "magento": ("vendor/magento/", "app/code/Magento/", "lib/internal/Magento/"),
+}
+CMS_MARKERS = {
+    "wordpress": ("wp-includes/version.php", "wp-config.php"),
+    "joomla": ("configuration.php", "administrator/manifests/files/joomla.xml"),
+    "drupal": ("core/lib/Drupal.php", "sites/default/settings.php"),
+    "magento": ("app/etc/env.php", "bin/magento"),
+}
+
+def detect_cms(root: Path) -> list[str]:
+    return [name for name, markers in CMS_MARKERS.items()
+            if any((root / m).exists() for m in markers)]
+
+def apply_cms_whitelist(results: list[FileResult], root: Path) -> int:
+    detected = detect_cms(root)
+    if not detected:
+        return 0
+    count = 0
+    for result in results:
+        if result.score >= 60 or result.allowlisted:
+            continue
+        for cms in detected:
+            if any(result.path.startswith(pref) for pref in CMS_CORE_PATTERNS[cms]):
+                result.cms_whitelist = cms
+                result.allowlisted = True
+                result.allowlist_entry = f"cms-whitelist:{cms}"
+                count += 1
+                break
+    return count
