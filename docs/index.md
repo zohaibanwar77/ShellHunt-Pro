@@ -19,11 +19,11 @@ description: "ShellHunt-Pro is a free, open-source defensive security tool for m
 <meta property="og:title" content="ShellHunt-Pro — Web Shell Scanner — Malware &amp; Backdoor Detection">
 <meta property="og:description" content="Free open-source web shell scanner with neon Windows GUI, CLI, SARIF export and CI exit codes. Read-only static analysis — scanned files are never executed.">
 <meta property="og:url" content="https://zohaibanwar77.github.io/ShellHunt-Pro/">
-<meta property="og:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v3.3.png">
+<meta property="og:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v5.4.0.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ShellHunt-Pro — Web Shell Scanner — Multi-Language Malware &amp; Backdoor Detection">
 <meta name="twitter:description" content="Defensive PHP web shell detection and static security analysis. Windows GUI + CLI, SARIF, allowlist, CI-ready.">
-<meta name="twitter:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v3.3.png">
+<meta name="twitter:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v5.4.0.jpg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath d='M50 4 88 22 82 62 50 94 18 62 12 22Z' fill='%230a1c38' stroke='%2320c8ff' stroke-width='6'/%3E%3Cpath d='M34 50l11 11 22-24' fill='none' stroke='%23a8f1ff' stroke-width='8' stroke-linecap='round'/%3E%3C/svg%3E">
 <style>
 :root{
@@ -304,7 +304,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <div class="chip chip2"><span class="c">SARIF</span> + CI exit codes<small>GitHub code scanning ready</small></div>
       <figure class="frame">
         <div class="frame-bar" aria-hidden="true"><span class="dot" style="background:#ff365e"></span><span class="dot" style="background:#ffa51f"></span><span class="dot" style="background:#08d69b"></span><span>ShellHunt Desktop • v5.4.0 — Security Overview</span></div>
-        <img src="images/shellhunt-dashboard-v3.3.png" alt="ShellHunt-Pro dashboard — web shell scanner with Quick Scan and full Scan Report" width="1280" height="800">
+        <img src="images/shellhunt-dashboard-v5.4.0.jpg" alt="ShellHunt-Pro v5.4.0 dashboard — web shell scanner with Quick Scan and full Scan Report" width="1280" height="720">
         <div class="scanline" aria-hidden="true"></div>
       </figure>
       <figcaption class="hero-note">Real screenshot after scanning the included sample fixtures. Every number shown comes from the actual scan — no sample data is presented as results.</figcaption>
@@ -320,7 +320,7 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
     <p class="eyebrow">What's New in v5.4.0</p>
     <h2>Smarter, broader, clearer</h2>
     <div class="cards v4-cards">
-      <article class="card"><h3>🌐 Multi-Language Rules</h3><p>Detection now covers ASP/ASPX, JSP, Node.js, Python and PowerShell web shells — not only PHP.</p></article>
+      <article class="card"><h3>🌐 Multi-Language Rules</h3><p>Detection covers PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby and Go web shells.</p></article>
       <article class="card"><h3>🎯 Correlation Scoring</h3><p>Dangerous signal combinations score higher, single weak signals score lower — fewer false alarms, plain verdict per file.</p></article>
       <article class="card"><h3>💡 Why + How to Fix</h3><p>Every finding explains why it matters and how to fix it, in JSON, TXT, HTML, SARIF reports and the GUI.</p></article>
       <article class="card"><h3>🧭 Remediation &amp; Prevention Guide</h3><p>Found malware? Step-by-step cleanup playbook: isolate, back up evidence, replace files, rotate every password, update, rescan until clean — plus a prevention checklist. In the GUI and every report.</p></article>
@@ -328,10 +328,13 @@ footer{margin-top:76px;border-top:1px solid var(--line);background:rgba(5,11,24,
       <article class="card"><h3>🧬 AST + Taint Analysis</h3><p>User input tracked through variables into eval, shell, include and upload sinks — with the full source → sink path as evidence. Sanitized input stays clean.</p></article>
       <article class="card"><h3>🌐 WordPress Checksums + Evidence</h3><p>Compare WordPress core files with official wordpress.org checksums, inspect capped decoded layers with SHA-256 fingerprints, and manage the allowlist visibly in GUI/CLI.</p></article>
       <article class="card"><h3>🧩 YARA + Integrity</h3><p>Import YARA-style rules, match shell patterns, and monitor file integrity — new, modified and deleted file alerts against a SHA-256 baseline.</p></article>
+      <article class="card"><h3>📄 PDF Reports + Urdu GUI</h3><p>Executive PDF reports, English/Urdu interface toggle, parallel fast scan and CMS whitelists for WordPress/Joomla/Drupal/Magento.</p></article>
+      <article class="card"><h3>🗄️ Signature Database</h3><p>Bundled offline signature/hash database with SHA256-verified auto-update from GitHub Releases.</p></article>
+      <article class="card"><h3>🔒 Quarantine + Alerts</h3><p>Quarantine/clean/restore with backup manifest, scheduled scans, folder watch and Telegram alerts.</p></article>
       <article class="card"><h3>🛡️ Tampering Checks</h3><p>Double-extension files, suspicious .htaccess rules and weakened web.config settings are flagged.</p></article>
     </div>
     <div class="lang-chips"><span>PHP</span><span>ASP / ASPX</span><span>JSP</span><span>Node.js</span><span>Python</span><span>PowerShell</span></div>
-    <div class="v4-stats"><div><b>6</b><small>Languages covered</small></div><div><b>136</b><small>Tests passing</small></div><div><b>4</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
+    <div class="v4-stats"><div><b>8</b><small>Languages covered</small></div><div><b>136</b><small>Tests passing</small></div><div><b>5</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
     <p class="sub"><strong>Current release v5.4.0:</strong> PDF reports, Ruby/Go rules, Urdu GUI, parallel fast scan, signature database with verified auto-update, quarantine/restore, scheduled scans, folder watch and Telegram alerts — plus AST + taint analysis, YARA-style rules, deobfuscation, WordPress checksum comparison, integrity monitoring and a remediation guide. <strong>136 tests passing.</strong> Only the latest release and the previous two versions are kept on the Releases page.</p>
   </section>
 
