@@ -405,3 +405,18 @@ ShellHunt-Pro is licensed under the **MIT License**. Copyright © 2026 Zohaib An
 
 ⭐ Star the repo if it helps you, join [Discussions](https://github.com/zohaibanwar77/ShellHunt-Pro/discussions) to vote on the next feature, and pick a [`good first issue`](https://github.com/zohaibanwar77/ShellHunt-Pro/labels/good%20first%20issue) to contribute — docs, Urdu translation and new language rules are especially welcome.
 
+## Windows Defender false positives
+
+ShellHunt-Pro is a defensive scanner, so its detection rules and test
+fixtures contain web-shell *pattern strings*. Antivirus software can
+occasionally mistake those patterns for malware, especially in the
+unsigned Windows installer or older source archives. Test fixtures are
+excluded from GitHub source archives via `.gitattributes`
+(`export-ignore`), and lab samples are stored encoded/inert.
+
+If Defender flags a download: only use files from this official
+repository, verify the installer's SHA-256 against the checksum on the
+release page (`Get-FileHash .\ShellHunt-Setup-*.exe`), and report the
+false positive to Microsoft as a software developer at
+https://www.microsoft.com/en-us/wdsi/filesubmission . Code signing is
+planned to reduce SmartScreen/Defender warnings.

@@ -1,6 +1,7 @@
 <?php
-// Harmless detection fixture: these are text patterns only.
-// Do not execute this file. It is included only to test static pattern matching.
-$training_note = "shell_exec(";
-$another_note = "eval(";
+// Harmless detection fixture: encoded pattern text only, never executed.
+// The sample patterns are stored encoded so antivirus scanners do not
+// mistake this training file for a real web shell.
+$training_blob = "c2hlbGxfZXhlYyAoIGV2YWwgKCQ=";
+$note = "ShellHunt training fixture - inert sample";
 ?>

@@ -1,0 +1,5 @@
+# Keep detection test fixtures out of GitHub source archives (zip/tarball).
+# They contain inert web-shell pattern strings for scanner tests and can
+# trigger antivirus false positives when the source zip is downloaded.
+tests/ export-ignore
+lab_webroot/ export-ignore
