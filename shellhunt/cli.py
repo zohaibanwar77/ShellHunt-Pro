@@ -118,6 +118,11 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument("--signatures",help="Signature DB JSON path (default bundled/local)")
     parser.add_argument("--update-signatures",action="store_true",help="Download SHA256-verified signature DB from GitHub Releases and exit")
     parser.add_argument("--no-signatures",action="store_true",help="Disable signature matching")
+    parser.add_argument("--quarantine",metavar="DIR",help="Quarantine High-risk files to DIR with backup manifest (opt-in)")
+    parser.add_argument("--restore",metavar="RELATIVE",help="Restore quarantined file (needs --root and --quarantine)")
+    parser.add_argument("--watch",type=int,metavar="SECONDS",help="Watch folder for changes for N seconds then scan")
+    parser.add_argument("--schedule",type=int,metavar="MINUTES",help="Print scheduled-scan cron/Windows Task command and exit")
+    parser.add_argument("--telegram-alert",action="store_true",help="Send Telegram alert on High findings (env SHELLHUNT_TELEGRAM_BOT_TOKEN/CHAT_ID)")
     parser.add_argument("--pdf",action="store_true",help="Also write executive PDF report (<out>.pdf)")
     parser.add_argument("--workers",type=int,default=4,help="Parallel scan workers (default 4, 1=serial)")
     parser.add_argument("--cms-whitelist",action="store_true",help="Whitelist known CMS core files (WP/Joomla/Drupal/Magento) below High risk")
@@ -168,6 +173,10 @@ def main(argv: list[str] | None = None) -> int:
         for entry in current.entries:
             print(f"  {entry}")
         return 0
+    if args.schedule:
+        from .monitor import schedule_config; import json as _j; print(_j.dumps(schedule_config(args.root or '.',args.schedule,args.out),indent=2)); return 0
+    if args.restore:
+        from .quarantine import restore_file; print(restore_file(args.quarantine,args.restore,args.root)); return 0
     if args.update_signatures:
         from .signatures import update_signatures
         print(update_signatures()); return 0
@@ -180,6 +189,8 @@ def main(argv: list[str] | None = None) -> int:
         allowlist = (
             load_allowlist(Path(args.allowlist)) if args.allowlist else None
         )
+        if args.watch:
+            from .monitor import watch_folder; print("Watching, changes:", watch_folder(root, seconds=args.watch))
         results = scan_directory(
             root,
             args.recent_days,
@@ -234,6 +245,12 @@ def main(argv: list[str] | None = None) -> int:
     except OSError as exc:
         parser.error(f"Unable to write report: {exc}")
 
+    if args.quarantine:
+        from .quarantine import quarantine_high
+        print("Quarantined:", quarantine_high(results, root, args.quarantine))
+    if args.telegram_alert and any(r.score>=60 and not r.allowlisted for r in results):
+        from .monitor import telegram_alert
+        print("Telegram:", telegram_alert(f"ShellHunt-Pro: High-risk findings in {root} — check report {prefix}.pdf"))
     summary = report["summary"]
     print("\nSHELLHUNT SCAN COMPLETE\n" + "=" * 48)
     print(

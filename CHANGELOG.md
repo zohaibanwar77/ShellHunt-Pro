@@ -5,8 +5,8 @@ published release is **5.1.0** (2026-12-27), with a Windows installer
 published on the GitHub Release. Only the latest release and the
 previous two versions are kept on the Releases page.
 
-## [5.3.0]
-- PDF reports, Ruby/Go, Urdu GUI, parallel scan, CMS whitelists, GUI/installer polish (130 tests).
+## [5.4.0]
+- PDF reports, Ruby/Go, Urdu GUI, parallel scan, CMS whitelists, GUI/installer polish (136 tests).
 
 ## [5.1.1]
 
@@ -16,7 +16,7 @@ previous two versions are kept on the Releases page.
   fits 1366×768 and 1920×1080, all metric cards (including High Risk)
   visible, compact sidebar and report action row, wrapping labels.
 - 1 new GUI layout regression test (117 total). Package and installer
-  version 5.3.0.
+  version 5.4.0.
 
 ## [5.1.0] - 2026-12-27
 

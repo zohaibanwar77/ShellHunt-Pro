@@ -14,7 +14,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml)
 
-> **Version note:** **v5.3.0** (responsive GUI layout fix) is in code;
+> **Version note:** **v5.4.0** (responsive GUI layout fix) is in code;
 > **v5.1.0** is the latest published release,
 > including the Windows installer on the
 > [v5.1.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.1.0).
@@ -24,7 +24,10 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 > [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases)
 > (currently v5.1.0, v5.0.0 and v4.0.0).
 
-## What's new in v5.3.0
+## What's new in v5.4.0
+
+- Quarantine/clean/restore with backup manifest (`--quarantine DIR`, `--restore`, GUI Settings), scheduled scans (`--schedule`), folder watch (`--watch`), Telegram alerts (`--telegram-alert`, token via env only).
+
 
 - Signature/hash database (bundled, offline) + SHA256-verified auto-update from GitHub Releases (`--update-signatures`, GUI Settings button), `signature_match` findings.
 
@@ -35,7 +38,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - **Responsive Overview layout:** the dashboard now fits laptop screens
   (1366×768) and large displays (1920×1080) without horizontal overflow —
   all five metric cards, including **High Risk**, stay on-screen, with
-  compact sidebar/report actions and wrapping labels. 130 tests passing.
+  compact sidebar/report actions and wrapping labels. 136 tests passing.
 
 ## What's new in v5.1.0
 
@@ -61,7 +64,7 @@ Community feedback release (thanks ZOM on Dev.to):
   modified core files and extra core scripts. Offline-safe: without
   network it reports `unavailable` and the scan is unaffected.
 - **UTF-16LE test:** PowerShell `-EncodedCommand` payloads are covered
-  by a regression test. 130 tests passing.
+  by a regression test. 136 tests passing.
 
 ## What's new in v5.0.0
 
