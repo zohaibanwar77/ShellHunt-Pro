@@ -67,7 +67,8 @@ QFrame#TopBar { background:#0d1729; border:1px solid #1e2d45; border-radius:13px
 QFrame#Panel, QFrame#MetricCard { background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #0b1d3a,stop:0.55 #09172e,stop:1 #120f2e); border:1px solid #1d4e8a; border-radius:14px; }
 QFrame#Panel:hover, QFrame#MetricCard:hover { border-color:#27aaff; }
 QFrame#MetricCard { padding:3px; }
-QPushButton { background:#182941; color:#dce7f5; border:1px solid #2a405d; border-radius:9px; padding:10px 15px; font-weight:650; }
+QPushButton { background:#182941; color:#dce7f5; border:1px solid #2a405d; border-radius:9px; padding:7px 10px; font-weight:650; }
+QPushButton#CompactButton { padding:6px 8px; font-size:12px; }
 QPushButton:hover { background:#203653; border-color:#3b587b; }
 QPushButton:pressed { background:#142238; }
 QPushButton#Primary { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:1 #5228b8); color:#fff; border:1px solid #28baff; }
@@ -218,13 +219,20 @@ class GradientLabel(QLabel):
         self._font_size = font_size
         self._alignment = alignment
         self.setMinimumHeight(font_size + 12)
-        metrics = self.fontMetrics()
-        self.setMinimumWidth(int(len(text) * font_size * 0.68) + 8)
+        # Never let a decorative heading dictate the window width: it
+        # shrinks/elides with its panel instead of pushing cards off-screen.
+        self.setMinimumWidth(0)
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
 
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        font = QFont("Segoe UI", self._font_size, QFont.Weight.ExtraBold)
+        size = self._font_size
+        font = QFont("Segoe UI", size, QFont.Weight.ExtraBold)
+        while size > 10 and painter.fontMetrics().horizontalAdvance(self.text()) > self.width():
+            size -= 1
+            font = QFont("Segoe UI", size, QFont.Weight.ExtraBold)
+            painter.setFont(font)
         _gradient_text(painter, self.rect(), self.text(), font, alignment=self._alignment)
         painter.end()
 
@@ -276,17 +284,19 @@ class MetricCard(QFrame):
         self.accent = accent
         layout = QVBoxLayout(self)
         layout.setSpacing(2)
-        layout.setContentsMargins(10, 7, 10, 7)
+        layout.setContentsMargins(8, 6, 8, 6)
         top = QHBoxLayout()
         tile = QLabel(icon)
         tile.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        tile.setFixedSize(32, 32)
+        tile.setFixedSize(28, 28)
         c = QColor(accent)
         tile.setStyleSheet(f"background:rgba({c.red()},{c.green()},{c.blue()},38); color:{accent}; border:1px solid {accent}; border-radius:10px; font-size:18px; font-weight:800;")
         top.addWidget(tile)
         caption = QLabel(label)
         caption.setWordWrap(True)
         caption.setStyleSheet("color:#c7d5ea; font-size:12px; font-weight:650;")
+        caption.setMinimumWidth(0)
+        caption.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         top.addWidget(caption, 1)
         layout.addLayout(top)
         bottom = QHBoxLayout()
@@ -297,6 +307,8 @@ class MetricCard(QFrame):
         self.sublabel = QLabel("No scan yet")
         self.sublabel.setObjectName("Muted")
         self.sublabel.setWordWrap(True)
+        self.sublabel.setMinimumWidth(0)
+        self.sublabel.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         bottom.addWidget(self.sublabel, 1)
         layout.addLayout(bottom)
         self.sparkline = Sparkline(accent)
@@ -579,7 +591,7 @@ class RiskDonutChart(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.counts = {"High": 0, "Medium": 0, "Low": 0}
-        self.setMinimumSize(92, 92)
+        self.setMinimumSize(76, 76)
 
     def set_counts(self, counts):
         self.counts = dict(counts)
@@ -624,7 +636,7 @@ class ShellHuntWindow(QMainWindow):
         super().__init__()
         self.setWindowTitle(f"{APP_NAME}  •  v{APP_VERSION}")
         self.resize(1280, 800)
-        self.setMinimumSize(980, 640)
+        self.setMinimumSize(900, 600)
         self.setToolTip("ShellHunt performs read-only static analysis of supported script files.")
         self.results: list[FileResult] = []
         self.visible_results: list[FileResult] = []
@@ -656,13 +668,14 @@ class ShellHuntWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("Sidebar")
-        sidebar.setFixedWidth(250)
+        sidebar.setFixedWidth(220)
+        self.sidebar = sidebar
         side = QVBoxLayout(sidebar)
-        side.setContentsMargins(18, 22, 18, 18)
+        side.setContentsMargins(14, 16, 14, 14)
         side.setSpacing(8)
         logo_row = QHBoxLayout()
         logo_row.addStretch()
-        self.brand_mark = BrandMark()
+        self.brand_mark = BrandMark(size=96)
         logo_row.addWidget(self.brand_mark)
         logo_row.addStretch()
         side.addLayout(logo_row)
@@ -743,8 +756,8 @@ class ShellHuntWindow(QMainWindow):
 
         content = QWidget()
         self.content_layout = QVBoxLayout(content)
-        self.content_layout.setContentsMargins(18, 14, 18, 10)
-        self.content_layout.setSpacing(18)
+        self.content_layout.setContentsMargins(12, 10, 12, 8)
+        self.content_layout.setSpacing(10)
         outer.addWidget(content, 1)
 
         self.pages = QStackedWidget()
@@ -762,6 +775,14 @@ class ShellHuntWindow(QMainWindow):
         center_version.setObjectName("Muted")
         self.statusBar().addPermanentWidget(center_version)
         self.statusBar().showMessage("Local analysis only • Source files remain untouched.")
+        # Long explanatory labels must wrap/shrink, never force the whole
+        # window (and Overview cards) wider than a laptop screen.
+        for label in self.findChildren(QLabel):
+            if label.objectName() not in ("Badge", "VersionPill"):
+                label.setWordWrap(True)
+                label.setMinimumWidth(0)
+                label.setSizePolicy(QSizePolicy.Policy.Ignored,
+                                    QSizePolicy.Policy.Preferred)
         self.setWindowIcon(self._make_window_icon())
 
         file_menu = self.menuBar().addMenu("File")
@@ -782,6 +803,15 @@ class ShellHuntWindow(QMainWindow):
         about_action.triggered.connect(self.show_about)
         help_menu.addAction(about_action)
 
+
+    def resizeEvent(self, event):  # noqa: N802 - Qt API name
+        super().resizeEvent(event)
+        # Compact chrome on laptop-width windows so every Overview card,
+        # including High Risk, stays on-screen without horizontal scroll.
+        compact = event.size().width() < 1500
+        self.sidebar.setFixedWidth(196 if compact else 220)
+        margin = 10 if compact else 12
+        self.content_layout.setContentsMargins(margin, 10, margin, 8)
 
     def _make_window_icon(self):
         icon = QIcon()
@@ -890,7 +920,7 @@ class ShellHuntWindow(QMainWindow):
         self.quick_path.setObjectName("Muted")
         self.quick_path.setToolTip("Selected scan folder (same selection as File Scanner)")
         self.quick_path.setMinimumWidth(0)
-        self.quick_path.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        self.quick_path.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         row.addWidget(self.quick_path, 1)
         self.quick_rules_label = QLabel("Rules: Default")
         self.quick_rules_label.setObjectName("Eyebrow")
@@ -941,45 +971,69 @@ class ShellHuntWindow(QMainWindow):
         title = GradientLabel("▤   Scan Report", 13)
         header.addWidget(title)
         header.addStretch()
+        actions = QHBoxLayout()
+        actions.setSpacing(6)
         self.report_guide_button = QPushButton("🛡️ Remediation Guide")
         self.report_guide_button.setToolTip(
             "How to clean up and prevent website malware, matched to this scan")
         self.report_guide_button.clicked.connect(self.show_remediation_guide)
-        header.addWidget(self.report_guide_button)
+        self.report_guide_button.setObjectName("CompactButton")
+        actions.addWidget(self.report_guide_button, 1)
+        self.report_guide_button.setMinimumWidth(0)
+        self.report_guide_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.baseline_save_button = QPushButton("💾 Baseline")
         self.baseline_save_button.setToolTip(
             "Save a SHA-256 integrity baseline of this scan to detect "
             "new/modified/deleted files later")
         self.baseline_save_button.clicked.connect(self.save_baseline)
-        header.addWidget(self.baseline_save_button)
+        self.baseline_save_button.setObjectName("CompactButton")
+        actions.addWidget(self.baseline_save_button, 1)
+        self.baseline_save_button.setMinimumWidth(0)
+        self.baseline_save_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.baseline_compare_button = QPushButton("🔍 Integrity")
         self.baseline_compare_button.setToolTip(
             "Compare this scan with a saved baseline: new, modified and "
             "deleted file alerts")
         self.baseline_compare_button.clicked.connect(self.compare_with_baseline)
-        header.addWidget(self.baseline_compare_button)
+        self.baseline_compare_button.setObjectName("CompactButton")
+        actions.addWidget(self.baseline_compare_button, 1)
+        self.baseline_compare_button.setMinimumWidth(0)
+        self.baseline_compare_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.allowlist_button = QPushButton("✅ Allowlist")
         self.allowlist_button.setToolTip(
             "View, add and remove allowlist entries (known-good paths / "
             "SHA-256 hashes excluded from indicator counts)")
         self.allowlist_button.clicked.connect(self.manage_allowlist)
-        header.addWidget(self.allowlist_button)
+        self.allowlist_button.setObjectName("CompactButton")
+        actions.addWidget(self.allowlist_button, 1)
+        self.allowlist_button.setMinimumWidth(0)
+        self.allowlist_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.wordpress_button = QPushButton("🌐 WordPress")
         self.wordpress_button.setToolTip(
             "Compare WordPress core files with official wordpress.org "
             "checksums (offline-safe)")
         self.wordpress_button.clicked.connect(self.run_wordpress_check)
-        header.addWidget(self.wordpress_button)
+        self.wordpress_button.setObjectName("CompactButton")
+        actions.addWidget(self.wordpress_button, 1)
+        self.wordpress_button.setMinimumWidth(0)
+        self.wordpress_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.report_export_button = QPushButton("Export Reports")
         self.report_export_button.clicked.connect(self.export_reports)
-        header.addWidget(self.report_export_button)
+        self.report_export_button.setObjectName("CompactButton")
+        actions.addWidget(self.report_export_button, 1)
+        self.report_export_button.setMinimumWidth(0)
+        self.report_export_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         self.report_findings_button = QPushButton("View Findings  →")
         self.report_findings_button.setObjectName("LinkButton")
         self.report_findings_button.clicked.connect(lambda: self._navigate(2))
         header.addWidget(self.report_findings_button)
         box.addLayout(header)
+        box.addLayout(actions)
         self.report_verdict = QLabel("Run a scan to generate the full report")
         self.report_verdict.setObjectName("Verdict")
+        self.report_verdict.setWordWrap(True)
+        self.report_verdict.setMinimumWidth(0)
+        self.report_verdict.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         self.report_verdict.setStyleSheet(
             "color:#a9c3e2; background:#0d1d36; border:1px solid #24466e;")
         box.addWidget(self.report_verdict)
@@ -1022,9 +1076,9 @@ class ShellHuntWindow(QMainWindow):
         header_view.setSectionResizeMode(1, QHeaderView.ResizeMode.Fixed)
         header_view.setSectionResizeMode(2, QHeaderView.ResizeMode.Fixed)
         header_view.setSectionResizeMode(3, QHeaderView.ResizeMode.Fixed)
-        self.report_table.setColumnWidth(1, 84)
+        self.report_table.setColumnWidth(1, 72)
         self.report_table.setColumnWidth(2, 52)
-        self.report_table.setColumnWidth(3, 150)
+        self.report_table.setColumnWidth(3, 118)
         self.report_table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.report_table.cellClicked.connect(self._open_report_finding)
         self.report_table.setMouseTracking(True)
@@ -1110,11 +1164,16 @@ class ShellHuntWindow(QMainWindow):
         subtitle = QLabel("Local, read-only threat analysis — scan and full report on one page.")
         subtitle.setObjectName("Muted")
         subtitle.setStyleSheet("font-size:12px;")
+        subtitle.setWordWrap(True)
+        subtitle.setMinimumWidth(0)
+        subtitle.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         title_block.addWidget(subtitle)
         title_row.addLayout(title_block)
         title_row.addStretch()
         self.dashboard_status = QLabel("●  LOCAL  |  READ-ONLY  |  Last scan: —")
         self.dashboard_status.setObjectName("StatusPill")
+        self.dashboard_status.setMinimumWidth(0)
+        self.dashboard_status.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         title_row.addWidget(self.dashboard_status, 0, Qt.AlignmentFlag.AlignVCenter)
         layout.addLayout(title_row)
         layout.addWidget(self._build_quick_scan())
@@ -1147,7 +1206,7 @@ class ShellHuntWindow(QMainWindow):
         self._empty_pulse.start()
 
         cards = QHBoxLayout()
-        cards.setSpacing(12)
+        cards.setSpacing(8)
         self.card_scanned = MetricCard("Files Scanned", "📁", "#12bfff")
         self.card_flagged = MetricCard("Files with Indicators", "▤", "#875cff")
         self.card_high = MetricCard("High Risk", "⚠", "#ff365e")
@@ -1160,7 +1219,7 @@ class ShellHuntWindow(QMainWindow):
         layout.addLayout(cards)
 
         charts = QHBoxLayout()
-        charts.setSpacing(14)
+        charts.setSpacing(10)
         activity_panel = QFrame()
         activity_panel.setObjectName("Panel")
         activity_layout = QVBoxLayout(activity_panel)
@@ -1195,6 +1254,9 @@ class ShellHuntWindow(QMainWindow):
             text = QLabel(name + " Risk")
             count = QLabel("0  •  0%")
             count.setObjectName("Muted")
+            text.setMinimumWidth(0)
+            text.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+            count.setMinimumWidth(0)
             line.addWidget(dot)
             line.addWidget(text, 1)
             line.addWidget(count)
@@ -1207,11 +1269,11 @@ class ShellHuntWindow(QMainWindow):
         layout.addLayout(charts)
 
         bottom = QHBoxLayout()
-        bottom.setSpacing(14)
+        bottom.setSpacing(10)
         bottom.addWidget(self._build_scan_report(), 9)
 
         side_column = QVBoxLayout()
-        side_column.setSpacing(14)
+        side_column.setSpacing(10)
         recent_panel = QFrame()
         recent_panel.setObjectName("Panel")
         recent_layout = QVBoxLayout(recent_panel)
@@ -1230,6 +1292,8 @@ class ShellHuntWindow(QMainWindow):
             line = QLabel("•  No scan activity yet")
             line.setObjectName("Muted")
             line.setWordWrap(True)
+            line.setMinimumWidth(0)
+            line.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
             recent_layout.addWidget(line)
             self.recent_activity_labels.append(line)
         side_column.addWidget(recent_panel, 1)
@@ -1252,7 +1316,11 @@ class ShellHuntWindow(QMainWindow):
         version_pill = QLabel(f"v{APP_VERSION}")
         version_pill.setObjectName("VersionPill")
         pill_row.addWidget(version_pill)
-        pill_row.addWidget(QLabel("Decoded-layer evidence, header taint, allowlist manager, WordPress checksums"), 1)
+        updates_text = QLabel("Responsive layout, decoded-layer evidence, header taint, allowlist, WordPress checksums")
+        updates_text.setWordWrap(True)
+        updates_text.setMinimumWidth(0)
+        updates_text.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        pill_row.addWidget(updates_text, 1)
         updates_layout.addLayout(pill_row)
         for item in (
             "✓  Scan directly from Overview; full report result below",
@@ -1261,6 +1329,8 @@ class ShellHuntWindow(QMainWindow):
             label = QLabel(item)
             label.setObjectName("Muted")
             label.setWordWrap(True)
+            label.setMinimumWidth(0)
+            label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
             updates_layout.addWidget(label)
         side_column.addWidget(updates_panel, 1)
         bottom.addLayout(side_column, 4)
@@ -1769,6 +1839,9 @@ class ShellHuntWindow(QMainWindow):
             verdict = f"✓  No indicators found in {total:,} scanned files — review still advised"
             style = "color:#8ff0cd; background:#07231f; border:1px solid #0d7a5c;"
         self.report_verdict.setText(verdict)
+        self.report_verdict.setWordWrap(True)
+        self.report_verdict.setMinimumWidth(0)
+        self.report_verdict.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
         self.report_verdict.setStyleSheet(style)
         duration = f"{self.scan_duration_s:.1f}s" if self.scan_duration_s is not None else "—"
         values = {

@@ -48,6 +48,18 @@ class GuiStartupSmokeTest(unittest.TestCase):
         self.assertEqual(sum(window.risk_donut.counts.values()), 10)
         window.close()
 
+    def test_overview_fits_laptop_width_without_horizontal_overflow(self):
+        window = ShellHuntWindow()
+        window.resize(1366, 768)
+        window.show()
+        self.app.processEvents()
+        self.assertLess(window.minimumSizeHint().width(), 1366)
+        inner = window.pages.currentWidget().widget()
+        for card in (window.card_scanned, window.card_flagged, window.card_high,
+                     window.card_medium, window.card_low):
+            self.assertLessEqual(card.geometry().right(), inner.width())
+        window.close()
+
     def test_refresh_summary_uses_real_counts(self):
         window = ShellHuntWindow()
         window.results = [
