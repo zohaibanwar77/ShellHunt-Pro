@@ -16,13 +16,17 @@ from .reporting import (
 )
 from .yara_rules import default_yara_rules, load_yara_rules
 from .scanner import (
+    Allowlist,
     FileResult,
+    apply_wordpress_check,
     compare_baseline,
     create_baseline,
     load_allowlist,
     load_rules,
+    save_allowlist,
     scan_directory,
 )
+from .wordpress import check_wordpress
 
 #: Minimum score that triggers each ``--fail-on`` level.  "low" means any
 #: file with a content indicator (score above zero); a clean file is
@@ -49,7 +53,7 @@ def make_parser() -> argparse.ArgumentParser:
             "executed or modified."
         ),
     )
-    parser.add_argument("--root", required=True, help="Directory to scan")
+    parser.add_argument("--root", help="Directory to scan (not needed for allowlist management)")
     parser.add_argument(
         "--out",
         default="reports/shellhunt-report",
@@ -69,6 +73,19 @@ def make_parser() -> argparse.ArgumentParser:
             "are ignored"
         ),
     )
+    parser.add_argument(
+        "--allowlist-list", action="store_true",
+        help="List entries in --allowlist file and exit (no scan)")
+    parser.add_argument(
+        "--allowlist-add", action="append", default=[], metavar="ENTRY",
+        help="Add a relative path or sha256:<hex> to --allowlist and exit; repeatable")
+    parser.add_argument(
+        "--allowlist-remove", action="append", default=[], metavar="ENTRY",
+        help="Remove an entry from --allowlist and exit; repeatable")
+    parser.add_argument(
+        "--wordpress-check", action="store_true",
+        help="Compare WordPress core files with official wordpress.org "
+             "checksums (offline-safe; skipped gracefully without network)")
     parser.add_argument(
         "--recent-days",
         type=int,
@@ -124,7 +141,30 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(
             "--recent-days must be >= 0 and --max-file-size must be > 0"
         )
+    # Visible allowlist management: list/add/remove without scanning.
+    if args.allowlist_list or args.allowlist_add or args.allowlist_remove:
+        if not args.allowlist:
+            parser.error("--allowlist FILE is required for allowlist management")
+        allowlist_path = Path(args.allowlist)
+        try:
+            current = (load_allowlist(allowlist_path)
+                       if allowlist_path.exists() else Allowlist())
+            for entry in args.allowlist_add:
+                current = current.with_entry(entry)
+            for entry in args.allowlist_remove:
+                current = current.without_entry(entry)
+            if args.allowlist_add or args.allowlist_remove:
+                save_allowlist(current, allowlist_path)
+        except (ValueError, OSError) as exc:
+            parser.error(str(exc))
+        print(f"Allowlist: {allowlist_path} ({len(current.entries)} entries)")
+        for entry in current.entries:
+            print(f"  {entry}")
+        return 0
+    if not args.root:
+        parser.error("--root is required to scan")
     root = Path(args.root)
+    wordpress = None
     try:
         rules = load_rules(Path(args.rules)) if args.rules else load_rules()
         allowlist = (
@@ -150,6 +190,12 @@ def main(argv: list[str] | None = None) -> int:
             ):
                 raise ValueError("Invalid ShellHunt baseline file")
             changes = compare_baseline(results, baseline)
+        if args.wordpress_check:
+            wordpress = check_wordpress(root)
+            apply_wordpress_check(results, wordpress)
+            if allowlist is not None:
+                from .scanner import apply_allowlist
+                apply_allowlist(results, allowlist)
         if args.save_baseline:
             target = Path(args.save_baseline)
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -161,7 +207,7 @@ def main(argv: list[str] | None = None) -> int:
         parser.error(str(exc))
 
     prefix = Path(args.out)
-    report = build_report(root, results, changes)
+    report = build_report(root, results, changes, wordpress)
     json_path = prefix.with_suffix(".json")
     text_path = prefix.with_suffix(".txt")
     html_path = prefix.with_suffix(".html")
@@ -190,6 +236,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"HTML report:            {html_path}")
     if args.sarif:
         print(f"SARIF report:           {sarif_path}")
+    if wordpress is not None:
+        print(f"WordPress check:        {wordpress['status']}"
+              + (f" (v{wordpress['version']}, "
+                 f"{len(wordpress['modified'])} modified, "
+                 f"{len(wordpress['extra_scripts'])} extra scripts)"
+                 if wordpress["status"] == "ok" else ""))
     if changes is not None:
         print(
             f"Baseline: +{len(changes['added'])} added, "

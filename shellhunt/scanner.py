@@ -50,6 +50,7 @@ DEFAULT_WEIGHTS = {
     "high_entropy": 10,
     "taint_flow": 35,
     "yara_match": 30,
+    "wordpress_tampering": 25,
 }
 DEFAULT_PATTERNS = {
     "command_execution": [
@@ -269,6 +270,14 @@ CATEGORY_GUIDANCE = {
         "Review the matched strings in context; if the file is not part "
         "of your application, remove it and follow the Remediation Guide.",
     ),
+    "wordpress_tampering": (
+        "This WordPress core file does not match the official "
+        "wordpress.org checksum for the installed version (or is a "
+        "script upstream does not ship). Tampered core files are a "
+        "classic backdoor hiding place.",
+        "Replace the file with a fresh copy from wordpress.org, then "
+        "audit how it changed, rotate all passwords/salts, and rescan.",
+    ),
     "hidden_name": (
         "Dot-files are easy to overlook during manual cleanup.",
         "Confirm the file is expected; hidden scripts in web roots should "
@@ -336,6 +345,9 @@ class Finding:
     evidence: str = ""
     why: str = ""
     fix: str = ""
+    # Capped decoded-layer evidence (chain, sha256, preview) for
+    # decoded_payload findings; empty for other categories.
+    decoded_layers: list[dict] = field(default_factory=list)
 
     def __post_init__(self) -> None:
         if not self.why or not self.fix:
@@ -386,6 +398,58 @@ class Allowlist:
             return f"sha256:{result.sha256.lower()}"
         return ""
 
+    @property
+    def entries(self) -> list[str]:
+        """All entries as written in an allowlist file, sorted."""
+        return sorted(self.paths) + [
+            f"sha256:{digest}" for digest in sorted(self.sha256_hashes)
+        ]
+
+    def with_entry(self, entry: str) -> "Allowlist":
+        parsed = parse_allowlist_entry(entry)
+        if parsed.startswith("sha256:"):
+            return Allowlist(self.paths,
+                             self.sha256_hashes | {parsed[7:]})
+        return Allowlist(self.paths | {parsed}, self.sha256_hashes)
+
+    def without_entry(self, entry: str) -> "Allowlist":
+        parsed = parse_allowlist_entry(entry)
+        if parsed.startswith("sha256:"):
+            return Allowlist(self.paths,
+                             self.sha256_hashes - {parsed[7:]})
+        return Allowlist(self.paths - {parsed}, self.sha256_hashes)
+
+
+def parse_allowlist_entry(entry: str) -> str:
+    """Validate/normalize one allowlist entry; raise ValueError if bad."""
+    entry = entry.strip()
+    if entry.lower().startswith("sha256:"):
+        digest = entry.split(":", 1)[1].strip().lower()
+        if not _SHA256_HEX.fullmatch(digest):
+            raise ValueError(
+                "'sha256:' must be followed by 64 hex characters")
+        return f"sha256:{digest}"
+    normalized = entry.replace("\\", "/")
+    while normalized.startswith("./"):
+        normalized = normalized[2:]
+    parts = normalized.split("/")
+    if (not normalized or normalized.startswith("/")
+            or re.match(r"^[A-Za-z]:", normalized)
+            or ".." in parts or "" in parts):
+        raise ValueError(
+            f"Invalid allowlist entry {entry!r}: must be a path "
+            "relative to the scan root or sha256:<hex>")
+    return normalized
+
+
+def save_allowlist(allowlist: Allowlist, path: Path) -> None:
+    """Write *allowlist* to *path* in load_allowlist() format."""
+    lines = ["# ShellHunt allowlist — one relative path or "
+             "sha256:<hex> per line"]
+    lines.extend(allowlist.entries)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
 
 def load_allowlist(path: Path) -> Allowlist:
     """Load an allowlist text file.
@@ -406,31 +470,16 @@ def load_allowlist(path: Path) -> Allowlist:
         entry = raw_line.strip()
         if not entry or entry.startswith("#"):
             continue
-        if entry.lower().startswith("sha256:"):
-            digest = entry.split(":", 1)[1].strip()
-            if not _SHA256_HEX.fullmatch(digest):
-                raise ValueError(
-                    f"Invalid allowlist entry on line {number}: "
-                    "'sha256:' must be followed by 64 hex characters"
-                )
-            hashes.add(digest.lower())
-            continue
-        normalized = entry.replace("\\", "/")
-        while normalized.startswith("./"):
-            normalized = normalized[2:]
-        parts = normalized.split("/")
-        if (
-            not normalized
-            or normalized.startswith("/")
-            or re.match(r"^[A-Za-z]:", normalized)
-            or ".." in parts
-            or "" in parts
-        ):
+        try:
+            parsed = parse_allowlist_entry(entry)
+        except ValueError as exc:
             raise ValueError(
-                f"Invalid allowlist entry on line {number}: {entry!r} "
-                "must be a path relative to the scan root"
-            )
-        paths.add(normalized)
+                f"Invalid allowlist entry on line {number}: {exc}"
+            ) from exc
+        if parsed.startswith("sha256:"):
+            hashes.add(parsed[7:])
+        else:
+            paths.add(parsed)
     return Allowlist(paths=frozenset(paths), sha256_hashes=frozenset(hashes))
 
 
@@ -627,7 +676,10 @@ def analyze_content(text: str, rules: dict | None = None, filename: str = "", ya
     # Deobfuscation: decode layered payloads as data and scan the
     # recovered text with the same rules.  Decoded code is never run.
     reported: set[tuple[tuple[str, ...], str]] = set()
+    decoded_reported = 0
     for layer in decode_layers(text):
+        if decoded_reported >= 5:  # cap evidence volume per file
+            break
         dangerous = _dangerous_categories(layer.text, rules)
         if not dangerous:
             continue
@@ -635,15 +687,25 @@ def analyze_content(text: str, rules: dict | None = None, filename: str = "", ya
         if key in reported:
             continue
         reported.add(key)
+        decoded_reported += 1
         chain = " -> ".join(layer.chain)
-        snippet = " ".join(layer.text.split())[:140]
+        snippet = " ".join(layer.text.split())[:500]
+        digest = hashlib.sha256(layer.text.encode("utf-8")).hexdigest()
         findings.append(
             Finding(
                 "decoded_payload",
                 f"Decoded payload ({chain}) contains "
                 + ", ".join(sorted(dangerous)).replace("_", " "),
                 layer.line,
-                f"chain: {chain} | decoded: {snippet}",
+                f"chain: {chain} | sha256: {digest} | "
+                f"decoded[{len(layer.text)} chars, capped]: {snippet}",
+                decoded_layers=[{
+                    "chain": list(layer.chain),
+                    "sha256": digest,
+                    "length": len(layer.text),
+                    "preview": snippet,
+                    "line": layer.line,
+                }],
             )
         )
     # AST + taint: user input reaching a dangerous sink, with the
@@ -905,3 +967,45 @@ def compare_baseline(results: list[FileResult], baseline: dict) -> dict:
         ),
         "removed": sorted(set(old) - set(current)),
     }
+
+
+def apply_wordpress_check(results: list[FileResult], check: dict) -> int:
+    """Flag tampered/extra WP core files in *results*; return count.
+
+    Only ``status == "ok"`` checks change anything, so an offline or
+    non-WordPress scan is completely unaffected.
+    """
+    if check.get("status") != "ok":
+        return 0
+    by_path = {result.path: result for result in results}
+    flagged = 0
+    for kind in ("modified", "extra_scripts"):
+        for relative in check.get(kind, []):
+            result = by_path.get(relative)
+            if result is None:
+                result = FileResult(relative, 0, "")
+                results.append(result)
+                by_path[relative] = result
+            if any(f.category == "wordpress_tampering"
+                   for f in result.findings):
+                continue
+            detail = (
+                "does not match the official wordpress.org checksum"
+                if kind == "modified" else
+                "is a script inside a WordPress core directory that "
+                "wordpress.org does not ship")
+            result.findings.append(Finding(
+                "wordpress_tampering",
+                f"WordPress {check.get('version', '')} core file "
+                f"{detail}: {relative}",
+                None,
+                f"wordpress.org checksums v{check.get('version', '')} "
+                f"| {kind}: {relative}",
+            ))
+            result.score = calculate_score(result.findings)
+            result.risk = risk_label(result.score)
+            result.verdict = verdict_label(result.score)
+            flagged += 1
+    results.sort(
+        key=lambda item: (item.allowlisted, -item.score, item.path.lower()))
+    return flagged

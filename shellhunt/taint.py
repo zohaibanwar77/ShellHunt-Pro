@@ -135,7 +135,11 @@ def _analyze_python(text: str) -> list[TaintFlow]:
 # ------------------------------------------------- structural statement parser
 
 _LANG_SOURCES = {
-    "PHP": [r"\$_(?:GET|POST|REQUEST|COOKIE|FILES)\b", r"\$_SERVER\s*\[\s*['\"]HTTP_",
+    "PHP": [r"\$_(?:GET|POST|REQUEST|COOKIE|FILES|ENV)\b",
+            r"\$_SERVER\s*\[\s*['\"]HTTP_[A-Z_]*['\"]?\s*\]?",
+            r"\$_SERVER\s*\[\s*['\"](?:REQUEST_URI|QUERY_STRING|PHP_SELF)['\"]",
+            r"\b(?:getallheaders|apache_request_headers)\s*\(",
+            r"\bgetenv\s*\(",
             r"file_get_contents\s*\(\s*['\"]php://input"],
     "JavaScript": [r"\breq(?:uest)?\s*\.\s*(?:query|body|params|headers|cookies)\b",
                    r"\bprocess\s*\.\s*env\b", r"\bprocess\s*\.\s*argv\b"],
@@ -145,7 +149,11 @@ _LANG_SOURCES = {
     "PowerShell": [r"\$env:", r"\$args\b", r"\bRead-Host\b"],
 }
 _LANG_SINKS = {
-    "PHP": [(r"\b(?:eval|assert|create_function)\s*\(", "eval"),
+    "PHP": [(r"\beval\s*\(", "eval"),
+            (r"\bassert\s*\(", "assert (string eval)"),
+            (r"\bcreate_function\s*\(", "create_function"),
+            (r"\bpreg_replace\s*\(\s*['\"][^'\"]*/[a-zA-Z]*e[a-zA-Z]*['\"]",
+             "preg_replace /e (code execution)"),
             (r"\b(?:system|exec|shell_exec|passthru|proc_open|popen)\s*\(", "shell command"),
             (r"\b(?:include|include_once|require|require_once)\b", "dynamic include"),
             (r"\b(?:file_put_contents|move_uploaded_file|fwrite)\s*\(", "file write/upload"),

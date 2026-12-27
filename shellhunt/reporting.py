@@ -30,11 +30,17 @@ _CATEGORY_DESCRIPTIONS = {
     "double_extension": "Double-extension filename trick.",
     "htaccess_tampering": "Suspicious .htaccess execution rule.",
     "config_tampering": "Weakened ASP.NET web.config protection.",
+    "decoded_payload": "Dangerous code recovered from obfuscated layers.",
+    "taint_flow": "User input flows into a dangerous sink.",
+    "yara_match": "YARA-style rule match.",
+    "high_entropy": "High-entropy packed/encrypted segment.",
+    "wordpress_tampering": "WordPress core file differs from wordpress.org checksum.",
 }
 
 
 def build_report(
-    root: Path, results: list[FileResult], changes: dict | None = None
+    root: Path, results: list[FileResult], changes: dict | None = None,
+    wordpress: dict | None = None,
 ) -> dict:
     # Allowlisted files keep their evidence in "results" but are excluded
     # from every indicator count.
@@ -67,6 +73,7 @@ def build_report(
             sum(x.risk == "Low" for x in suspects),
         ),
         "baseline_changes": changes,
+        "wordpress_check": wordpress,
         "results": [x.to_dict() for x in results],
         "notice": (
             "Indicators are heuristic evidence, not proof of compromise. "
@@ -135,12 +142,27 @@ def write_text_report(report: dict, destination: Path) -> None:
             )
             if finding["evidence"]:
                 lines.append(f"    Evidence: {finding['evidence']}")
+            for layer in finding.get("decoded_layers") or []:
+                lines.append(
+                    f"    Decoded layer ({' -> '.join(layer['chain'])}) "
+                    f"sha256={layer['sha256']} "
+                    f"length={layer['length']}: {layer['preview']}")
             if finding.get("why"):
                 lines.append(f"    Why it matters: {finding['why']}")
             if finding.get("fix"):
                 lines.append(f"    How to fix: {finding['fix']}")
         if not item["findings"] and not item["error"]:
             lines.append("  No configured indicators found.")
+        lines.append("")
+    wp = report.get("wordpress_check")
+    if wp:
+        lines += ["WORDPRESS CORE CHECKSUM CHECK", "-" * 72,
+                  f"Status: {wp.get('status')} | Version: {wp.get('version')}"]
+        if wp.get("reason"):
+            lines.append(f"Reason: {wp['reason']}")
+        for key in ("modified", "missing", "extra_scripts"):
+            lines.append(f"{key.replace('_', ' ').title()}: "
+                         f"{', '.join(wp.get(key) or []) or 'None'}")
         lines.append("")
     guide = report.get("remediation_guide")
     if guide:
@@ -172,6 +194,14 @@ def write_html_report(report: dict, destination: Path) -> None:
                     html.escape(f.get("fix", "")),
                 )
                 for f in item["findings"]
+            ) + "".join(
+                "<li>Decoded layer ({}) sha256=<code>{}</code> "
+                "length={}<pre>{}</pre></li>".format(
+                    html.escape(" -> ".join(layer["chain"])),
+                    html.escape(layer["sha256"]), layer["length"],
+                    html.escape(layer["preview"]))
+                for f in item["findings"]
+                for layer in (f.get("decoded_layers") or [])
             ) + "</ul>"
         else:
             findings = "—"
@@ -197,6 +227,16 @@ def write_html_report(report: dict, destination: Path) -> None:
                 html.escape(notes),
             )
         )
+    wp = report.get("wordpress_check")
+    if wp:
+        lines += ["WORDPRESS CORE CHECKSUM CHECK", "-" * 72,
+                  f"Status: {wp.get('status')} | Version: {wp.get('version')}"]
+        if wp.get("reason"):
+            lines.append(f"Reason: {wp['reason']}")
+        for key in ("modified", "missing", "extra_scripts"):
+            lines.append(f"{key.replace('_', ' ').title()}: "
+                         f"{', '.join(wp.get(key) or []) or 'None'}")
+        lines.append("")
     guide = report.get("remediation_guide") or {}
     guide_steps = "".join(
         f"<li><b>{html.escape(st['title'])}</b> — {html.escape(st['detail'])}</li>"
@@ -270,6 +310,7 @@ def build_sarif_report(report: dict) -> dict:
                     "risk": item["risk"],
                     "sha256": item["sha256"],
                     "allowlisted": bool(item.get("allowlisted")),
+                    "decoded_layers": finding.get("decoded_layers") or [],
                 },
             }
             if item.get("allowlisted"):
@@ -335,6 +376,7 @@ def build_sarif_report(report: dict) -> dict:
                     "summary": report["summary"],
                     "notice": report["notice"],
                     "remediation_guide": report.get("remediation_guide"),
+                    "wordpress_check": report.get("wordpress_check"),
                 },
             }
         ],
