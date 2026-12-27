@@ -5,6 +5,16 @@ published release is **5.1.0** (2026-12-27), with a Windows installer
 published on the GitHub Release. Only the latest release and the
 previous two versions are kept on the Releases page.
 
+## [5.1.1] - Unreleased
+
+### Fixed
+
+- GUI Overview horizontal overflow on laptop screens: responsive layout
+  fits 1366×768 and 1920×1080, all metric cards (including High Risk)
+  visible, compact sidebar and report action row, wrapping labels.
+- 1 new GUI layout regression test (117 total). Package and installer
+  version 5.1.1.
+
 ## [5.1.0] - 2026-12-27
 
 ### Added
