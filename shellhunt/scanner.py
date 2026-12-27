@@ -21,6 +21,7 @@ from typing import Callable, Iterable
 from shellhunt.deobfuscate import decode_layers, high_entropy_segments
 from shellhunt.taint import analyze_taint
 from shellhunt.yara_rules import YaraRule, default_yara_rules
+from shellhunt.signatures import load_signature_db, match_signatures
 
 DEFAULT_EXTENSIONS = {
     ".php", ".phtml", ".php3", ".php4", ".php5", ".asp", ".aspx",
@@ -53,6 +54,7 @@ DEFAULT_WEIGHTS = {
     "taint_flow": 35,
     "yara_match": 30,
     "wordpress_tampering": 25,
+    "signature_match": 40,
 }
 DEFAULT_PATTERNS = {
     "command_execution": [
@@ -306,6 +308,7 @@ CATEGORY_GUIDANCE = {
         "Replace the file with a fresh copy from wordpress.org, then "
         "audit how it changed, rotate all passwords/salts, and rescan.",
     ),
+    "signature_match": ("This file matches a known web-shell signature/hash in the ShellHunt signature database.","Remove the file, rotate credentials, audit upload path, rescan."),
     "hidden_name": (
         "Dot-files are easy to overlook during manual cleanup.",
         "Confirm the file is expected; hidden scripts in web roots should "
@@ -831,6 +834,7 @@ def scan_directory(
     yara_rules: list[YaraRule] | None = None,
     workers: int = 1,
     cms_whitelist: bool = False,
+    signature_db: dict | None = None,
 ) -> list[FileResult]:
     root = root.expanduser().resolve()
     if not root.exists() or not root.is_dir():
@@ -908,6 +912,8 @@ def scan_directory(
                 else:
                     content = raw.decode("utf-8", errors="replace")
                     result.findings = analyze_content(content, rules, path.name, yara_rules)
+                    for hit in match_signatures(content, result.sha256, signature_db if signature_db is not None else load_signature_db()):
+                        result.findings.append(Finding("signature_match", f"Known signature: {hit['name']} ({hit['type']})", None, hit['name']))
                     suffixes = [
                         suffix.lower() for suffix in path.suffixes
                     ]

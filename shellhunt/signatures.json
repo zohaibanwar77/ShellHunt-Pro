@@ -1,0 +1,12 @@
+{"version":"2026.12.28","signatures":[
+ {"name":"Generic PHP shell (request+eval)","severity":"High","patterns":["$_GET","eval("]},
+ {"name":"Generic PHP shell (request+system)","severity":"High","patterns":["$_REQUEST","system("]},
+ {"name":"ASP shell (request+execute)","severity":"High","patterns":["Request(","Execute("]},
+ {"name":"JSP shell (request+runtime)","severity":"High","patterns":["getParameter","Runtime.getRuntime"]},
+ {"name":"Node shell (req+child_process)","severity":"High","patterns":["req.query","child_process"]},
+ {"name":"Python shell (request+subprocess)","severity":"High","patterns":["request.args","subprocess"]},
+ {"name":"Ruby shell (params+system)","severity":"High","patterns":["params[","system("]},
+ {"name":"Go shell (FormValue+exec.Command)","severity":"High","patterns":["FormValue","exec.Command"]},
+ {"name":"PowerShell encoded loader","severity":"High","patterns":["-EncodedCommand","FromBase64String"]},
+ {"name":"Upload shell (move_uploaded_file+request)","severity":"High","patterns":["move_uploaded_file","$_FILES"]}
+],"hashes":{}}
