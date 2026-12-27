@@ -283,6 +283,8 @@ ShellHunt-Pro is licensed under the **MIT License**. Copyright © 2026 Zohaib An
 
 ## Community
 
+🎵 Watch daily networking & ethical hacking videos, tool demos and security tips on TikTok: **[HackNet Hub (@hacknet.hub)](https://www.tiktok.com/@hacknet.hub)**
+
 ⭐ Star the repo if it helps you, join [Discussions](https://github.com/zohaibanwar77/ShellHunt-Pro/discussions) to vote on the next feature, and pick a [`good first issue`](https://github.com/zohaibanwar77/ShellHunt-Pro/labels/good%20first%20issue) to contribute — docs, Urdu translation and new language rules are especially welcome.
 
 ## Windows Defender false positives
