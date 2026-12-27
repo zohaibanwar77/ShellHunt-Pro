@@ -9,13 +9,13 @@ from pathlib import Path
 from threading import Event
 
 try:
-    from PySide6.QtCore import QObject, QThread, Signal, Qt, QPropertyAnimation, QEasingCurve, QPointF, QRectF, QTimer
-    from PySide6.QtGui import QAction, QFont, QPainter, QPainterPath, QPen, QBrush, QColor, QPolygonF, QLinearGradient, QIcon, QPixmap
+    from PySide6.QtCore import QObject, QThread, Signal, Qt, QPropertyAnimation, QEasingCurve, QPointF, QRectF, QTimer, QUrl
+    from PySide6.QtGui import QAction, QFont, QPainter, QPainterPath, QPen, QBrush, QColor, QPolygonF, QLinearGradient, QIcon, QPixmap, QDesktopServices, QGuiApplication, QTextCursor, QTextCharFormat
     from PySide6.QtWidgets import (
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
         QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget, QButtonGroup,
         QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit, QGraphicsOpacityEffect,
-        QGridLayout, QScrollArea, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox, QToolTip, QGraphicsDropShadowEffect, QListWidget, QInputDialog
+        QGridLayout, QScrollArea, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox, QToolTip, QGraphicsDropShadowEffect, QListWidget, QInputDialog, QMenu, QPlainTextEdit, QTextEdit, QCheckBox, QStackedLayout
     )
 except ModuleNotFoundError as exc:
     if exc.name and exc.name.startswith("PySide6"):
@@ -35,6 +35,7 @@ from shellhunt.yara_rules import default_yara_rules, load_yara_rules
 from shellhunt.remediation import build_remediation_guide, guide_to_text
 from shellhunt.reporting import build_report, write_html_report, write_json_report, write_pdf_report, write_text_report
 from shellhunt.i18n import tr
+from shellhunt import preferences as prefs
 
 
 APP_NAME = "ShellHunt Desktop"
@@ -635,6 +636,142 @@ class RiskDonutChart(QWidget):
         painter.end()
 
 
+LIGHT_STYLE = """
+QWidget { background:#eef2f8; color:#16233a; font-family:'Segoe UI','Arial',sans-serif; font-size:13px; }
+QMainWindow { background:#eef2f8; }
+QMenuBar { background:#ffffff; color:#33465f; border-bottom:1px solid #cfdaea; padding:5px 10px; }
+QMenuBar::item { padding:7px 11px; border-radius:6px; }
+QMenuBar::item:selected { background:#dbe7f7; color:#0b1c33; }
+QMenu { background:#ffffff; color:#16233a; border:1px solid #c3d2e6; padding:6px; }
+QMenu::item { padding:8px 24px; border-radius:5px; }
+QMenu::item:selected { background:#dbe7f7; }
+QFrame#Sidebar { background:#e3ebf7; border-right:1px solid #c3d2e6; }
+QLabel#Brand { color:#0b1c33; font-size:22px; font-weight:800; }
+QLabel#Muted { color:#5a6f8c; }
+QLabel#PageTitle { color:#0b1c33; font-size:27px; font-weight:700; }
+QLabel#Metric { color:#0b1c33; font-size:26px; font-weight:750; }
+QLabel#Eyebrow { color:#5a6f8c; font-size:10px; font-weight:700; }
+QPushButton#HistoryButton { background:#ffffff; border:1px solid #b9cbe2; border-radius:8px; padding:6px 14px; font-size:16px; font-weight:800; color:#17507e; }
+QPushButton#HistoryButton:disabled { color:#9db1c9; background:#eef2f8; }
+QLabel#Badge { color:#fff; background:#e8264a; border-radius:9px; padding:1px 7px; font-size:11px; font-weight:800; }
+QFrame#SystemCard { background:#dff5ec; border:1px solid #0d7a5c; border-radius:13px; }
+QLabel#SystemTitle { color:#0a6b4f; font-size:14px; font-weight:800; }
+QLabel#VersionPill { color:#04150e; background:#19e39a; border-radius:9px; padding:3px 10px; font-weight:800; }
+QPushButton#LinkButton { background:transparent; border:0; color:#087fca; padding:4px 6px; font-weight:700; }
+QLabel#StatusPill { color:#0a6b4f; background:#dff5ec; border:1px solid #7fc9ae; border-radius:10px; padding:7px 12px; font-size:11px; font-weight:700; }
+QFrame#TopBar { background:#ffffff; border:1px solid #cfdaea; border-radius:13px; }
+QFrame#Panel, QFrame#MetricCard { background:#ffffff; border:1px solid #b9cbe2; border-radius:14px; }
+QFrame#Panel:hover, QFrame#MetricCard:hover { border-color:#27aaff; }
+QPushButton { background:#ffffff; color:#1d3350; border:1px solid #b9cbe2; border-radius:9px; padding:7px 10px; font-weight:650; }
+QPushButton#CompactButton { padding:6px 8px; font-size:12px; }
+QPushButton:hover { background:#e7effa; border-color:#7fa8d4; }
+QPushButton#Primary { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:1 #5228b8); color:#fff; border:1px solid #28baff; }
+QPushButton#StopButton { background:#fde7ec; color:#b31236; border:1px solid #e58aa0; }
+QLabel#Verdict { font-size:13px; font-weight:800; padding:5px 12px; border-radius:9px; }
+QLabel#StatValue { color:#0b1c33; font-size:15px; font-weight:800; }
+QLabel#StatLabel { color:#5a6f8c; font-size:10px; font-weight:700; }
+QTableWidget, QTableWidget#ReportTable { background:#ffffff; alternate-background-color:#f2f6fc; color:#1d3350; border:1px solid #c3d2e6; border-radius:11px; gridline-color:#dbe5f2; selection-background-color:#cfe4fb; }
+QHeaderView::section { background:#e3ebf7; color:#33465f; padding:12px 10px; border:0; border-bottom:1px solid #c3d2e6; font-weight:700; }
+QTableWidget::item { padding:9px; border-bottom:1px solid #e2eaf5; }
+QPushButton#NavButton { background:transparent; color:#42597a; border:1px solid transparent; border-radius:9px; text-align:left; padding:12px 14px; font-weight:600; }
+QPushButton#NavButton:hover { background:#d3e2f5; color:#0b1c33; }
+QPushButton#NavButton:checked { color:#fff; background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:1 #5228b8); border:1px solid #28baff; }
+QPushButton:disabled { color:#93a7c0; background:#e6edf6; border-color:#cfdaea; }
+QLineEdit, QComboBox, QPlainTextEdit, QTextBrowser { background:#ffffff; color:#16233a; border:1px solid #b9cbe2; border-radius:9px; padding:9px 11px; selection-background-color:#9fd0f5; }
+QProgressBar { background:#d7e3f2; border:0; border-radius:5px; height:9px; text-align:center; color:#1d3350; }
+QProgressBar::chunk { background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:0.6 #20c8ff,stop:1 #7b4dff); border-radius:5px; }
+QStatusBar { background:#ffffff; color:#5a6f8c; border-top:1px solid #cfdaea; }
+QToolTip { color:#0b1c33; background:#ffffff; border:1px solid #b9cbe2; padding:6px 8px; }
+QScrollArea { border:0; background:transparent; }
+"""
+
+
+class Toast(QFrame):
+    """Small auto-hiding notification pinned to the window corner."""
+
+    def __init__(self, parent, title: str, message: str, accent="#20c8ff"):
+        super().__init__(parent)
+        self.setObjectName("Panel")
+        self.setStyleSheet(
+            f"QFrame#Panel {{ background:#0d1d36; border:1px solid {accent};"
+            " border-left:4px solid " + accent + "; border-radius:12px; }")
+        box = QVBoxLayout(self)
+        box.setContentsMargins(14, 10, 14, 10)
+        head = QLabel(title)
+        head.setStyleSheet("color:#f4f7fc;font-weight:800;font-size:13px;")
+        body = QLabel(message)
+        body.setStyleSheet("color:#b9cbe2;font-size:12px;")
+        body.setWordWrap(True)
+        box.addWidget(head)
+        box.addWidget(body)
+        self.setFixedWidth(340)
+        self.adjustSize()
+        self._timer = QTimer(self)
+        self._timer.setSingleShot(True)
+        self._timer.timeout.connect(self.dismiss)
+
+    def show_toast(self, duration_ms: int = 5200):
+        parent = self.parentWidget()
+        if parent is not None:
+            self.move(parent.width() - self.width() - 18,
+                      parent.height() - self.height() - 54)
+        self.show()
+        self.raise_()
+        self._timer.start(duration_ms)
+
+    def dismiss(self):
+        self.hide()
+        self.deleteLater()
+
+
+class CommandPalette(QDialog):
+    """Ctrl+K fuzzy command launcher (VS Code style)."""
+
+    def __init__(self, parent, commands):
+        super().__init__(parent)
+        self.setWindowTitle("Command Palette")
+        self.setModal(True)
+        self.resize(560, 420)
+        self._commands = commands
+        self._visible = list(commands)
+        self.chosen = None
+        layout = QVBoxLayout(self)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText("Type a command…  (Enter to run, Esc to close)")
+        self.search.textChanged.connect(self._refilter)
+        self.search.returnPressed.connect(self._accept_current)
+        layout.addWidget(self.search)
+        self.listing = QListWidget()
+        self.listing.itemDoubleClicked.connect(lambda _i: self._accept_current())
+        layout.addWidget(self.listing)
+        self._refilter("")
+        self.search.setFocus()
+
+    def _refilter(self, query):
+        self._visible = prefs.filter_commands(self._commands, query)
+        self.listing.clear()
+        for command in self._visible:
+            hint = command.get("hint", "")
+            self.listing.addItem(
+                command["title"] + (f"    —  {hint}" if hint else ""))
+        if self.listing.count():
+            self.listing.setCurrentRow(0)
+
+    def _accept_current(self):
+        row = self.listing.currentRow()
+        if 0 <= row < len(self._visible):
+            self.chosen = self._visible[row]
+            self.accept()
+
+
+class UpdateWorker(QObject):
+    finished = Signal(object)
+
+    def run(self):
+        self.finished.emit(prefs.check_for_update(APP_VERSION))
+
+
+
 class ShellHuntWindow(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -655,9 +792,6 @@ class ShellHuntWindow(QMainWindow):
         self.worker: ScanWorker | None = None
         self.cancel_event: Event | None = None
         self.chart_animations = []
-        self.motion_enabled = True
-        self.language = 'en'
-        self.accent_color = '#20c8ff'
         self.last_scan_at: datetime | None = None
         self.scan_started_at: datetime | None = None
         self._scan_started_mono: float | None = None
@@ -666,6 +800,15 @@ class ShellHuntWindow(QMainWindow):
         self.activity_events: list[tuple[str, str, datetime]] = []
         self._nav_history: list[int] = [0]
         self._nav_pos = 0
+        prefs.restore_settings()
+        self.settings = prefs.load_settings()
+        self.theme = self.settings.get("theme", "dark")
+        self.accent_color = self.settings.get("accent", "#20c8ff")
+        self.language = self.settings.get("language", "en")
+        self.motion_enabled = bool(self.settings.get("motion", True))
+        self._toasts = []
+        self._update_thread = None
+        self.setAcceptDrops(True)
 
         central = QWidget()
         self.setCentralWidget(central)
@@ -782,7 +925,15 @@ class ShellHuntWindow(QMainWindow):
         self.history_label = QLabel("Overview"); self.history_label.setObjectName("Muted")
         history_bar.addWidget(self.back_button); history_bar.addWidget(self.forward_button)
         history_bar.addWidget(self.history_label); history_bar.addStretch()
-        hint = QLabel("Alt+←/→ navigate  •  Ctrl+1–7 pages  •  Ctrl+Enter scan  •  F1 help")
+        self.recent_button = QPushButton("🕘 Recent ▾")
+        self.recent_button.setToolTip("Recent folders and scans — one click to rescan")
+        self.recent_button.clicked.connect(self._show_recent_menu)
+        history_bar.addWidget(self.recent_button)
+        self.palette_button = QPushButton("⌘ Commands  Ctrl+K")
+        self.palette_button.setToolTip("Command palette — search every feature (Ctrl+K)")
+        self.palette_button.clicked.connect(self.open_command_palette)
+        history_bar.addWidget(self.palette_button)
+        hint = QLabel("Ctrl+K commands  •  Alt+←/→ navigate  •  Ctrl+Enter scan  •  F1 help")
         hint.setObjectName("Muted"); history_bar.addWidget(hint)
         self.content_layout.addLayout(history_bar)
         self.pages = QStackedWidget()
@@ -814,6 +965,11 @@ class ShellHuntWindow(QMainWindow):
             w.setMinimumWidth(0)
         self.setMinimumSize(900, 600)
         self.setWindowIcon(self._make_window_icon())
+        self._apply_theme(self.theme, persist=False)
+        self._apply_accent(self.accent_color, persist=False)
+        if not self.motion_enabled:
+            self.motion_button.setChecked(False)
+            self.motion_button.setText("○   Smooth page animations: OFF")
 
         file_menu = self.menuBar().addMenu("File")
         open_action = QAction("Select scan folder…", self)
@@ -829,6 +985,10 @@ class ShellHuntWindow(QMainWindow):
         file_menu.addAction(scan_action)
         stop_action = QAction("Stop scan", self); stop_action.setShortcut("Esc")
         stop_action.triggered.connect(self.stop_scan); file_menu.addAction(stop_action)
+        palette_action = QAction("Command palette…", self)
+        palette_action.setShortcut("Ctrl+K")
+        palette_action.triggered.connect(self.open_command_palette)
+        file_menu.addAction(palette_action)
         view_menu = self.menuBar().addMenu("View")
         self.back_action = QAction("Back", self); self.back_action.setShortcut("Alt+Left")
         self.back_action.triggered.connect(self.go_back); view_menu.addAction(self.back_action)
@@ -849,6 +1009,12 @@ class ShellHuntWindow(QMainWindow):
         guide_action.setShortcut("F1")
         guide_action.triggered.connect(self.show_help)
         help_menu.addAction(guide_action)
+        update_action = QAction("Check for updates…", self)
+        update_action.triggered.connect(lambda: self.check_updates(manual=True))
+        help_menu.addAction(update_action)
+        tour_action = QAction("Welcome tour…", self)
+        tour_action.triggered.connect(lambda: self.show_first_run_wizard(force=True))
+        help_menu.addAction(tour_action)
         about_action = QAction("About ShellHunt", self)
         about_action.triggered.connect(self.show_about)
         help_menu.addAction(about_action)
@@ -924,15 +1090,39 @@ class ShellHuntWindow(QMainWindow):
         box.addWidget(QLabel(tr(self.language,"language")))
         self.language_selector = QComboBox(); self.language_selector.addItem("English","en"); self.language_selector.addItem("اردو (Urdu)","ur")
         self.language_selector.currentIndexChanged.connect(self._change_language); box.addWidget(self.language_selector)
+        box.addWidget(QLabel("Theme"))
+        self.theme_selector = QComboBox()
+        self.theme_selector.addItem("🌙 Dark (neon)", "dark")
+        self.theme_selector.addItem("☀️ Light", "light")
+        self.theme_selector.setCurrentIndex(1 if self.theme == "light" else 0)
+        self.theme_selector.currentIndexChanged.connect(
+            lambda i: self._apply_theme(self.theme_selector.itemData(i)))
+        box.addWidget(self.theme_selector)
         box.addWidget(QLabel("Accent color"))
         self.accent_selector = QComboBox()
         self.accent_selector.addItem("Electric Cyan", "#20c8ff")
         self.accent_selector.addItem("Neon Violet", "#8b70ff")
         self.accent_selector.addItem("Ocean Blue", "#258bff")
+        self.accent_selector.addItem("Emerald", "#08d69b")
+        self.accent_selector.addItem("Alert Red", "#ff365e")
+        for _i in range(self.accent_selector.count()):
+            if self.accent_selector.itemData(_i) == self.accent_color:
+                self.accent_selector.setCurrentIndex(_i)
         self.accent_selector.currentIndexChanged.connect(self._change_accent)
         box.addWidget(self.accent_selector)
         self.sig_button=QPushButton("🛡️   Update signature database"); self.sig_button.clicked.connect(self._update_signatures); box.addWidget(self.sig_button)
         self.quarantine_button=QPushButton("🧰   Quarantine High-risk files (backup first)"); self.quarantine_button.clicked.connect(self._quarantine_high); box.addWidget(self.quarantine_button)
+        self.update_check_box = QCheckBox("Check for updates automatically on startup")
+        self.update_check_box.setChecked(bool(self.settings.get("check_updates", True)))
+        self.update_check_box.toggled.connect(self._toggle_update_check)
+        box.addWidget(self.update_check_box)
+        self.update_button = QPushButton("⬆️   Check for updates now")
+        self.update_button.clicked.connect(lambda: self.check_updates(manual=True))
+        box.addWidget(self.update_button)
+        self.tour_button = QPushButton("👋   Run welcome tour again")
+        self.tour_button.clicked.connect(lambda: self.show_first_run_wizard(force=True))
+        box.addWidget(self.tour_button)
+        box.addWidget(QLabel("Tip: drag & drop a folder anywhere in the window to scan it. Ctrl+K opens the command palette. Right-click any finding for quarantine / allowlist / copy path / open folder."))
         box.addWidget(QLabel("Scheduled scans: CLI --schedule MINUTES • Folder watch: --watch SECONDS • Telegram alerts: --telegram-alert (env token)"))
         box.addWidget(QLabel("Privacy & scanning"))
         privacy = QLabel("● Local processing only\n● Read-only file inspection\n● Scanned content is never executed\n● Scanner does not upload files to a cloud service")
@@ -961,6 +1151,8 @@ class ShellHuntWindow(QMainWindow):
     def _change_language(self, index):
         try:
             self.language = self.language_selector.itemData(index) or "en"
+            self.settings["language"] = self.language
+            self._save_settings()
             self.dashboard_nav.setText("▦   "+tr(self.language,"overview"))
             self.scan_nav.setText("⌕   "+tr(self.language,"scanner"))
             self.results_nav.setText("▤   "+tr(self.language,"findings"))
@@ -994,15 +1186,278 @@ class ShellHuntWindow(QMainWindow):
             QMessageBox.warning(self,tr(self.language,"error"),f"{exc}\n{tr(self.language,'try_again')}")
     def _toggle_motion(self, checked):
         self.motion_enabled = checked
+        self.settings["motion"] = bool(checked)
+        self._save_settings()
         self.motion_button.setText("✓   Smooth page animations: ON" if checked else "○   Smooth page animations: OFF")
         self._pulse_control(self.motion_button)
 
     def _change_accent(self, index):
-        self.accent_color = self.accent_selector.itemData(index)
-        for button in (self.scan_button, self.quick_scan_button):
-            button.setStyleSheet(f"QPushButton#Primary {{ background:{self.accent_color}; color:#fff; border:1px solid {self.accent_color}; }}")
+        self._apply_accent(self.accent_selector.itemData(index))
         self._pulse_control(self.accent_selector)
         self.statusBar().showMessage(f"Accent theme changed to {self.accent_selector.currentText()}", 2500)
+
+    def _apply_accent(self, color, persist=True):
+        self.accent_color = color or "#20c8ff"
+        for button in (getattr(self, "scan_button", None),
+                       getattr(self, "quick_scan_button", None)):
+            if button is not None:
+                button.setStyleSheet(
+                    f"QPushButton#Primary {{ background:{self.accent_color};"
+                    f" color:#fff; border:1px solid {self.accent_color}; }}")
+        if persist:
+            self.settings["accent"] = self.accent_color
+            self._save_settings()
+
+    def _apply_theme(self, theme, persist=True):
+        self.theme = "light" if theme == "light" else "dark"
+        app = QApplication.instance()
+        if app is not None:
+            app.setStyleSheet(LIGHT_STYLE if self.theme == "light" else DARK_STYLE)
+        if persist:
+            self.settings["theme"] = self.theme
+            self._save_settings()
+            self.show_toast("Theme changed",
+                            f"{'Light' if self.theme == 'light' else 'Dark'} theme applied.")
+
+    def _save_settings(self):
+        try:
+            prefs.save_settings(self.settings)
+        except OSError:
+            pass
+
+    def _toggle_update_check(self, checked):
+        self.settings["check_updates"] = bool(checked)
+        self._save_settings()
+
+    def show_toast(self, title, message, accent=None):
+        toast = Toast(self, title, message, accent or self.accent_color)
+        self._toasts = [t for t in self._toasts if t.isVisible()]
+        self._toasts.append(toast)
+        toast.show_toast()
+        return toast
+
+    # --- drag & drop -------------------------------------------------
+    def dragEnterEvent(self, event):  # noqa: N802 - Qt API name
+        if event.mimeData().hasUrls():
+            event.acceptProposedAction()
+
+    def dropEvent(self, event):  # noqa: N802 - Qt API name
+        paths = [url.toLocalFile() for url in event.mimeData().urls()]
+        if self._accept_dropped_paths(paths):
+            event.acceptProposedAction()
+
+    def _accept_dropped_paths(self, paths) -> bool:
+        target = prefs.dropped_scan_target(paths)
+        if target is None:
+            self.show_toast("Nothing to scan",
+                            "Drop a folder (or a file inside one) to scan it.",
+                            "#ffa51f")
+            return False
+        self.set_scan_folder(target)
+        self.show_toast("Folder ready", f"{target} — press Start Scan.")
+        return True
+
+    def set_scan_folder(self, folder):
+        self.scan_root = Path(folder)
+        self.selected_path.setText(str(self.scan_root))
+        self.quick_path.setText(str(self.scan_root))
+        prefs.add_recent_folder(self.settings, str(self.scan_root))
+        self._save_settings()
+        self._log_activity("📁", f"Folder selected: {self.scan_root.name}")
+
+    # --- recent folders / scans --------------------------------------
+    def _show_recent_menu(self):
+        menu = QMenu(self)
+        folders = self.settings.get("recent_folders", [])
+        scans = self.settings.get("recent_scans", [])
+        if not folders and not scans:
+            menu.addAction("No recent folders yet").setEnabled(False)
+        for folder in folders:
+            action = menu.addAction(f"📁  {folder}")
+            action.triggered.connect(
+                lambda _c=False, f=folder: self.set_scan_folder(Path(f)))
+        if scans:
+            menu.addSeparator()
+            menu.addAction("Recent scans — click to rescan").setEnabled(False)
+            for scan in scans:
+                label = (f"ϟ  {scan.get('folder', '')}  •  "
+                         f"{scan.get('files', 0):,} files, "
+                         f"{scan.get('flagged', 0):,} flagged, "
+                         f"{scan.get('high', 0):,} High")
+                action = menu.addAction(label)
+                action.triggered.connect(
+                    lambda _c=False, f=scan.get("folder", ""):
+                    self._rescan_folder(f))
+        menu.exec(self.recent_button.mapToGlobal(
+            self.recent_button.rect().bottomLeft()))
+
+    def _rescan_folder(self, folder):
+        if folder and Path(folder).is_dir():
+            self.set_scan_folder(Path(folder))
+            self.start_scan(origin="overview")
+        else:
+            self.show_toast("Folder not found", str(folder), "#ffa51f")
+
+    # --- command palette ---------------------------------------------
+    def _commands(self):
+        return [
+            {"title": "Start scan", "hint": "Ctrl+Enter",
+             "run": lambda: self.start_scan("overview")},
+            {"title": "Stop scan", "hint": "Esc", "run": self.stop_scan},
+            {"title": "Browse folder…", "hint": "Ctrl+O",
+             "run": lambda: self.choose_folder(stay_on_overview=True)},
+            {"title": "Go to Overview", "hint": "Ctrl+1",
+             "run": lambda: self._navigate(0)},
+            {"title": "Go to File Scanner", "hint": "Ctrl+2",
+             "run": lambda: self._navigate(1)},
+            {"title": "Go to Findings", "hint": "Ctrl+3",
+             "run": lambda: self._navigate(2)},
+            {"title": "Go to Settings", "hint": "Ctrl+6",
+             "run": lambda: self._navigate(3)},
+            {"title": "Export reports (JSON/TXT/HTML/PDF)", "hint": "Ctrl+E",
+             "run": self.export_reports},
+            {"title": "Remediation Guide", "hint": "cleanup playbook",
+             "run": self.show_remediation_guide},
+            {"title": "Allowlist manager", "hint": "known-good files",
+             "run": self.manage_allowlist},
+            {"title": "WordPress checksum check", "hint": "wordpress.org",
+             "run": self.run_wordpress_check},
+            {"title": "Save integrity baseline", "hint": "SHA-256",
+             "run": self.save_baseline},
+            {"title": "Compare with baseline", "hint": "integrity",
+             "run": self.compare_with_baseline},
+            {"title": "Quarantine High-risk files", "hint": "backup first",
+             "run": self._quarantine_high},
+            {"title": "Update signature database", "hint": "verified",
+             "run": self._update_signatures},
+            {"title": "Check for updates", "hint": f"current v{APP_VERSION}",
+             "run": lambda: self.check_updates(manual=True)},
+            {"title": "Toggle dark / light theme", "hint": "appearance",
+             "run": lambda: self._apply_theme(
+                 "light" if self.theme == "dark" else "dark")},
+            {"title": "Welcome tour", "hint": "first-run guide",
+             "run": lambda: self.show_first_run_wizard(force=True)},
+            {"title": "Help & shortcuts", "hint": "F1", "run": self.show_help},
+            {"title": "About ShellHunt", "hint": f"v{APP_VERSION}",
+             "run": self.show_about},
+        ]
+
+    def open_command_palette(self):
+        palette = CommandPalette(self, self._commands())
+        if palette.exec() and palette.chosen:
+            palette.chosen["run"]()
+
+    # --- auto-update check -------------------------------------------
+    def check_updates(self, manual=False):
+        if self._update_thread is not None and self._update_thread.isRunning():
+            return
+        self._update_manual = manual
+        self._update_thread = QThread()
+        worker = UpdateWorker()
+        worker.moveToThread(self._update_thread)
+        self._update_thread.started.connect(worker.run)
+        worker.finished.connect(self._update_checked)
+        worker.finished.connect(self._update_thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        self._update_thread.finished.connect(self._update_thread.deleteLater)
+        self._update_worker = worker
+        self._update_thread.start()
+
+    def _update_checked(self, result):
+        self._update_thread = None
+        if result.get("update_available"):
+            latest = result["latest"]
+            self.show_toast("Update available",
+                            f"ShellHunt-Pro v{latest} is out — "
+                            f"you have v{APP_VERSION}.", "#19e39a")
+            answer = QMessageBox.question(
+                self, "Update available",
+                f"ShellHunt-Pro v{latest} is available "
+                f"(you have v{APP_VERSION}).\n\n"
+                "Open the download page now? Your settings and "
+                "recent folders are kept.")
+            if answer == QMessageBox.StandardButton.Yes and result.get("url"):
+                QDesktopServices.openUrl(QUrl(result["url"]))
+        elif getattr(self, "_update_manual", False):
+            if result.get("status") == "ok":
+                QMessageBox.information(
+                    self, "Check for updates",
+                    f"You are on the latest version (v{APP_VERSION}).")
+            else:
+                QMessageBox.warning(
+                    self, "Check for updates",
+                    "Could not reach GitHub (offline-safe). "
+                    "Please try again when you are online.")
+
+    # --- first-run wizard --------------------------------------------
+    def show_first_run_wizard(self, force=False):
+        if self.settings.get("first_run_done") and not force:
+            return
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Welcome to ShellHunt-Pro")
+        dialog.resize(560, 430)
+        layout = QVBoxLayout(dialog)
+        pages = [
+            ("👋 Welcome to ShellHunt-Pro",
+             "Defensive, read-only web-shell scanner. It never executes, "
+             "edits or uploads your files — scanning is 100% local."),
+            ("📁 Pick a folder",
+             "Browse for a website/project folder, drag & drop it anywhere "
+             "in the window, or right-click a folder in Windows Explorer "
+             "and choose “Scan with ShellHunt”. Recent folders stay one "
+             "click away in the Recent menu."),
+            ("⌘ Work fast",
+             "Ctrl+K command palette • Ctrl+Enter scan • Alt+Left/Right "
+             "back/forward • Ctrl+1–7 pages • Esc stop • F1 help. "
+             "Right-click any finding to quarantine, allowlist, copy its "
+             "path or open its folder."),
+            ("🛡️ Stay protected",
+             "Review High findings first, open the Remediation Guide, "
+             "export a PDF report, and let ShellHunt check for updates "
+             "automatically (Settings)."),
+        ]
+        stack = QStackedLayout()
+        for title, body in pages:
+            page = QWidget()
+            page_box = QVBoxLayout(page)
+            head = QLabel(title)
+            head.setStyleSheet("font-size:19px;font-weight:800;")
+            text = QLabel(body)
+            text.setWordWrap(True)
+            page_box.addWidget(head)
+            page_box.addWidget(text)
+            page_box.addStretch()
+            stack.addWidget(page)
+        layout.addLayout(stack)
+        nav = QHBoxLayout()
+        back = QPushButton("← Back")
+        skip = QPushButton("Skip tour")
+        nxt = QPushButton("Next →")
+        nxt.setObjectName("Primary")
+        nav.addWidget(back)
+        nav.addWidget(skip)
+        nav.addStretch()
+        nav.addWidget(nxt)
+        layout.addLayout(nav)
+
+        def sync():
+            index = stack.currentIndex()
+            back.setEnabled(index > 0)
+            nxt.setText("Finish ✓" if index == len(pages) - 1 else "Next →")
+        back.clicked.connect(
+            lambda: (stack.setCurrentIndex(stack.currentIndex() - 1), sync()))
+        skip.clicked.connect(dialog.reject)
+        def advance():
+            if stack.currentIndex() == len(pages) - 1:
+                dialog.accept()
+            else:
+                stack.setCurrentIndex(stack.currentIndex() + 1)
+                sync()
+        nxt.clicked.connect(advance)
+        sync()
+        dialog.exec()
+        self.settings["first_run_done"] = True
+        self._save_settings()
 
     def _heading(self, title: str, subtitle: str) -> QVBoxLayout:
         layout = QVBoxLayout()
@@ -1190,6 +1645,9 @@ class ShellHuntWindow(QMainWindow):
         self.report_table.setColumnWidth(3, 118)
         self.report_table.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.report_table.cellClicked.connect(self._open_report_finding)
+        self.report_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.report_table.customContextMenuRequested.connect(
+            lambda pos: self._finding_context_menu(self.report_table, pos))
         self.report_table.setMouseTracking(True)
         self.report_table.cellEntered.connect(self._highlight_report_row)
         self._report_hover_row = -1
@@ -1425,7 +1883,7 @@ class ShellHuntWindow(QMainWindow):
         version_pill = QLabel(f"v{APP_VERSION}")
         version_pill.setObjectName("VersionPill")
         pill_row.addWidget(version_pill)
-        updates_text = QLabel("Back/forward navigation + keyboard shortcuts, responsive layout, header taint, allowlist, WordPress checksums")
+        updates_text = QLabel("Ctrl+K command palette, drag & drop, recent scans, dark/light themes, code preview, right-click actions, toasts, welcome tour, auto-update check")
         updates_text.setWordWrap(True)
         updates_text.setMinimumWidth(0)
         updates_text.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
@@ -1490,6 +1948,7 @@ class ShellHuntWindow(QMainWindow):
         self.scan_status.setObjectName("Muted")
         panel_layout.addWidget(self.scan_status)
         panel_layout.addWidget(QLabel("ShellHunt reads supported script files only. It does not run, edit, or delete them."))
+        panel_layout.addWidget(QLabel("💡 Tip: drag & drop a folder anywhere in this window, press Ctrl+K for the command palette, or use Recent (top bar) to rescan a previous folder."))
         layout.addWidget(panel)
         layout.addStretch()
         return page
@@ -1531,6 +1990,9 @@ class ShellHuntWindow(QMainWindow):
         self.findings_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
         layout.addWidget(self.findings_table)
         self.findings_table.cellDoubleClicked.connect(self.show_finding_details)
+        self.findings_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
+        self.findings_table.customContextMenuRequested.connect(
+            lambda pos: self._finding_context_menu(self.findings_table, pos))
         return page
 
     def _log_activity(self, icon: str, text: str):
@@ -1551,6 +2013,9 @@ class ShellHuntWindow(QMainWindow):
     def show_changelog(self):
         QMessageBox.information(
             self, f"ShellHunt-Pro v{APP_VERSION}",
+            "• v5.5: Ctrl+K palette, drag & drop, recents, themes, code\n"
+            "  preview, right-click actions, toasts, tour, auto-update\n"
+            "• v5.4.1: back/forward navigation + keyboard shortcuts\n"
             "• v5.1: decoded-layer SHA-256 evidence, header taint seeds,\n"
             "  legacy PHP sinks, visible allowlist manager, WordPress\n"
             "  core checksum comparison vs wordpress.org\n"
@@ -1572,10 +2037,7 @@ class ShellHuntWindow(QMainWindow):
     def choose_folder(self, stay_on_overview: bool = False):
         folder = QFileDialog.getExistingDirectory(self, "Select folder to scan")
         if folder:
-            self.scan_root = Path(folder)
-            self.selected_path.setText(str(self.scan_root))
-            self.quick_path.setText(str(self.scan_root))
-            self._log_activity("📁", f"Folder selected: {self.scan_root.name}")
+            self.set_scan_folder(Path(folder))
             if not stay_on_overview:
                 self._navigate(1)
 
@@ -1868,7 +2330,13 @@ class ShellHuntWindow(QMainWindow):
     def update_scan_progress(self, done: int, total: int, current: str):
         if total > 0:
             self._set_progress(min(done, total), total)
-            self._set_scan_status(f"Scanning {done:,} / {total:,} files • {current}")
+            elapsed = (time.monotonic() - self._scan_started_mono
+                       if self._scan_started_mono else 0.0)
+            stats = prefs.progress_stats(done, total, elapsed)
+            self._set_scan_status(
+                f"Scanning {done:,} / {total:,} files "
+                f"({stats['percent']:.0f}%) • {stats['speed']:,.0f} files/s • "
+                f"{prefs.format_eta(stats['eta_s'])} • {current}")
         else:
             self._set_progress(1, 1)
             self._set_scan_status("No supported files found" if current == "Complete" else current)
@@ -1887,6 +2355,20 @@ class ShellHuntWindow(QMainWindow):
         self._set_scan_status(f"Stopped • {len(results)} partial results" if was_stopped else f"Completed • {len(results)} supported files inspected")
         self.ready_label.setText("●  Ready for Scan")
         flagged_count = sum(1 for r in results if r.score > 0)
+        high_count = sum(1 for r in results if r.risk == "High" and r.score > 0)
+        if self.scan_root is not None and not was_stopped:
+            prefs.add_recent_scan(self.settings, str(self.scan_root),
+                                  len(results), flagged_count, high_count)
+            self._save_settings()
+        if high_count:
+            self.show_toast("⚠ High-risk findings",
+                            f"{high_count:,} High-risk file(s) need immediate "
+                            "review — open Findings or the Remediation Guide.",
+                            "#ff365e")
+        elif not was_stopped:
+            self.show_toast("✓ Scan complete",
+                            f"{len(results):,} files scanned, "
+                            f"{flagged_count:,} with indicators.", "#19e39a")
         self._log_activity("✓", f"Scan {'stopped' if was_stopped else 'completed'} — {len(results):,} files, {flagged_count:,} with indicators")
         self.statusBar().showMessage("Partial results ready for review." if was_stopped else "Scan completed. Review findings before taking action.")
         apply_allowlist(self.results, self.allowlist)
@@ -2065,6 +2547,69 @@ class ShellHuntWindow(QMainWindow):
             self.findings_table.setCellWidget(row, 1, pill)
         self.findings_table.resizeRowsToContents()
 
+    def _result_for_table_row(self, table, row):
+        item = table.item(row, 0)
+        if item is None:
+            return None
+        path = item.data(Qt.ItemDataRole.UserRole) or item.text()
+        return next((r for r in self.results if r.path == path), None)
+
+    def _finding_context_menu(self, table, pos):
+        row = table.rowAt(pos.y())
+        result = self._result_for_table_row(table, row) if row >= 0 else None
+        if result is None:
+            return None
+        table.selectRow(row)
+        menu, actions = self._build_finding_menu()
+        chosen = menu.exec(table.viewport().mapToGlobal(pos))
+        if chosen is actions["details"]:
+            self.show_finding_details_for(result)
+        elif chosen is actions["quarantine"]:
+            self._quarantine_one(result)
+        elif chosen is actions["allowlist"]:
+            self.allowlist = self.allowlist.with_entry(result.path)
+            self._reapply_allowlist()
+            self.show_toast("Allowlisted", result.path, "#19e39a")
+        elif chosen is actions["copy"]:
+            QGuiApplication.clipboard().setText(
+                str((self.scan_root / result.path) if self.scan_root
+                    else result.path))
+            self.show_toast("Path copied", result.path)
+        elif chosen is actions["open"] and self.scan_root is not None:
+            QDesktopServices.openUrl(
+                QUrl.fromLocalFile(str((self.scan_root / result.path).parent)))
+        return menu
+
+    @staticmethod
+    def _build_finding_menu():
+        menu = QMenu()
+        actions = {
+            "details": menu.addAction("🔍  View details + code preview"),
+            "quarantine": menu.addAction("🧰  Quarantine this file (backup first)"),
+            "allowlist": menu.addAction("✅  Add to allowlist"),
+            "copy": menu.addAction("📋  Copy path"),
+            "open": menu.addAction("📁  Open containing folder"),
+        }
+        return menu, actions
+
+    def _quarantine_one(self, result):
+        if self.scan_root is None:
+            return
+        answer = QMessageBox.question(
+            self, "Quarantine file",
+            f"Quarantine {result.path}?\n\nA verified backup copy is kept "
+            "in ~/.shellhunt/quarantine with a restore manifest.")
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        try:
+            from shellhunt.quarantine import quarantine_file
+            quarantine_file(self.scan_root, result.path,
+                            Path.home() / ".shellhunt" / "quarantine")
+            self.show_toast("Quarantined", result.path, "#ffa51f")
+            self._log_activity("🧰", f"Quarantined {result.path}")
+        except Exception as exc:
+            QMessageBox.warning(self, "Quarantine failed", str(exc))
+
     def show_finding_details(self, row: int, _column: int):
         path_item = self.findings_table.item(row, 0)
         if not path_item:
@@ -2098,7 +2643,58 @@ class ShellHuntWindow(QMainWindow):
                 "full cleanup & prevention playbook (isolate, back up "
                 "evidence, replace files, rotate all passwords, update, "
                 "rescan until clean).")
-        QMessageBox.information(self, "Finding details", "\n".join(details) or "No additional details.")
+        self._show_finding_dialog(result, details)
+
+    def show_finding_details_for(self, result):
+        row = next((i for i, r in enumerate(self.visible_results)
+                    if r.path == result.path), -1)
+        if row >= 0:
+            self.show_finding_details(row, 0)
+        else:
+            self._show_finding_dialog(
+                result, [f"File: {result.path}", f"Risk: {result.risk}",
+                         f"Score: {result.score}/100"])
+
+    def _show_finding_dialog(self, result, details):
+        dialog = QDialog(self)
+        dialog.setWindowTitle(f"Finding — {result.path}")
+        dialog.resize(760, 620)
+        layout = QVBoxLayout(dialog)
+        body = QTextBrowser()
+        body.setPlainText("\n".join(details) or "No additional details.")
+        layout.addWidget(body, 3)
+        first_line = next((f.line for f in result.findings if f.line), None)
+        if self.scan_root is not None:
+            preview = prefs.code_preview(self.scan_root / result.path,
+                                         first_line)
+            if preview["lines"]:
+                layout.addWidget(QLabel(
+                    f"Code preview (read-only) — highlighted line "
+                    f"{first_line or 1}:"))
+                editor = QPlainTextEdit()
+                editor.setReadOnly(True)
+                editor.setFont(QFont("Consolas", 10))
+                editor.setPlainText("\n".join(
+                    f"{number:>5}  {text}"
+                    for number, text in preview["lines"]))
+                selection = QTextEdit.ExtraSelection()
+                selection.format.setBackground(QColor("#5a1626"))
+                selection.format.setForeground(QColor("#ffd7df"))
+                cursor = QTextCursor(editor.document())
+                cursor.movePosition(QTextCursor.MoveOperation.Down,
+                                    QTextCursor.MoveMode.MoveAnchor,
+                                    preview["highlight"])
+                cursor.select(QTextCursor.SelectionType.LineUnderCursor)
+                selection.cursor = cursor
+                editor.setExtraSelections([selection])
+                editor.setTextCursor(cursor)
+                layout.addWidget(editor, 2)
+                dialog._preview_editor = editor
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        buttons.accepted.connect(dialog.accept)
+        layout.addWidget(buttons)
+        dialog.exec()
 
     def export_reports(self):
         if not self.results or self.scan_root is None:
@@ -2136,6 +2732,9 @@ Open Findings. Use the risk dropdown and search box to narrow results. Double-cl
 5. EXPORT REPORTS
 Choose Export reports to save JSON, TXT, and HTML reports. Store reports securely because paths and evidence snippets may contain sensitive information.
 
+KEYBOARD SHORTCUTS
+Ctrl+K command palette • Ctrl+O browse folder • Ctrl+Enter start scan • Esc stop • Ctrl+E export • Alt+Left/Right back/forward • Ctrl+1-7 pages • F1 help. Drag & drop a folder anywhere to scan it; right-click a finding for quarantine / allowlist / copy path / open folder.
+
 RISK GUIDE
 High (60–100): review first. Medium (30–59): investigate. Low (1–29): lower-priority indicator. Zero: no configured indicator detected. Scores are heuristic triage priorities, not malware probabilities. No finding does not prove a file is safe.
 
@@ -2152,14 +2751,29 @@ def _friendly_excepthook(exc_type, exc, tb):
         QMessageBox.critical(None, "ShellHunt — Something went wrong", f"{exc}\nPlease check the folder/permissions and try again. The app will stay open.")
     except Exception:
         pass
-def main():
+def main(argv=None):
     sys.excepthook = _friendly_excepthook
-    app = QApplication(sys.argv)
+    args = list(sys.argv[1:] if argv is None else argv)
+    app = QApplication([sys.argv[0]])
     app.setApplicationName(APP_NAME)
     app.setStyle("Fusion")
     app.setStyleSheet(DARK_STYLE)
     app.setFont(QFont("Segoe UI", 10))
     window = ShellHuntWindow()
+    # Explorer context menu / file association pass a folder or file path;
+    # the installer update shortcut passes --check-updates.
+    target = prefs.dropped_scan_target(
+        [a for a in args if not a.startswith("-")])
+    if target is not None:
+        window.set_scan_folder(target)
+        if "--scan" in args:
+            QTimer.singleShot(400, lambda: window.start_scan("overview"))
+    if "--check-updates" in args:
+        QTimer.singleShot(400, lambda: window.check_updates(manual=True))
+    elif window.settings.get("check_updates", True):
+        QTimer.singleShot(2500, lambda: window.check_updates(manual=False))
+    if not window.settings.get("first_run_done"):
+        QTimer.singleShot(600, window.show_first_run_wizard)
     window.setWindowOpacity(0.0)
     window.show()
     fade = QPropertyAnimation(window, b"windowOpacity", window)

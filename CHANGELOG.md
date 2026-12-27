@@ -1,9 +1,25 @@
 # Changelog
 
 All notable changes to ShellHunt-Pro are documented here. The latest
-published release is **5.4.1**, with a Windows installer
+published release is **5.5.0**, with a Windows installer
 published on the GitHub Release. Only the latest release and the
 previous two versions are kept on the Releases page.
+
+## [5.5.0] - 2026-12-28
+
+- All 15 GUI + installer improvements (GUI/installer parity):
+  Ctrl+K command palette; drag & drop folder scanning; recent
+  folders/scans menu; dark/light themes + 5 accent colors (persisted);
+  live progress with current file, speed and ETA; finding code preview
+  with highlighted evidence line; right-click finding menu (quarantine /
+  allowlist / copy path / open folder); toast notifications; first-run
+  welcome tour; auto-update check with download offer.
+- Installer: finish-page + Start Menu update-check shortcut; Explorer
+  "Scan with ShellHunt" folder context menu; optional script-file
+  "Open with" association; Desktop/Start Menu shortcut choices;
+  portable zip builder (scripts/make_portable.py); settings backed up
+  on uninstall and restored on reinstall.
+- 17 new tests (155 total). Package and installer version 5.5.0.
 
 ## [5.4.1] - 2026-12-28
 

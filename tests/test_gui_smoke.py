@@ -35,7 +35,7 @@ class GuiStartupSmokeTest(unittest.TestCase):
         self.assertEqual(window.custom_rules_nav.text(), "⬡   Custom Rules")
         self.assertEqual(window.help_nav.text(), "ⓘ   Help && About")
         self.assertTrue(window.motion_button.isChecked())
-        self.assertEqual(window.accent_selector.count(), 3)
+        self.assertEqual(window.accent_selector.count(), 5)
         self.assertTrue(window.dashboard_nav.isChecked())
         self.assertTrue(window.nav_group.exclusive())
         self.assertEqual(window.card_low.value.text(), "0")
