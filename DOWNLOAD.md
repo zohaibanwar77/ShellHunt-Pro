@@ -6,17 +6,17 @@ ShellHunt-Pro is a defensive, read-only static-analysis tool for identifying sus
 
 ## Windows desktop installer
 
-**Latest stable version:** 5.7.2  
+**Latest stable version:** 5.7.3  
 **Platform:** Windows 10/11, 64-bit  
-**Package:** `ShellHunt-Setup-5.7.2-Windows-x64.exe`
+**Package:** `ShellHunt-Setup-5.7.3-Windows-x64.exe`
 
 ### Download
 
-[**Download ShellHunt-Setup-5.7.2-Windows-x64.exe**](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.7.2/ShellHunt-Setup-5.7.2-Windows-x64.exe)
+[**Download ShellHunt-Setup-5.7.3-Windows-x64.exe**](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.7.3/ShellHunt-Setup-5.7.3-Windows-x64.exe)
 
-The installer is published as a permanent asset on the [v5.7.2 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.2). Do not use the source-code ZIP or temporary Actions artifact as the Windows installer.
+The installer is published as a permanent asset on the [v5.7.3 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.3). Do not use the source-code ZIP or temporary Actions artifact as the Windows installer.
 
-**SHA-256:** published with the v5.7.2 release assets; verify the downloaded installer against the checksum shown on the release page.
+**SHA-256:** published with the v5.7.3 release assets; verify the downloaded installer against the checksum shown on the release page.
 
 ### Install
 
