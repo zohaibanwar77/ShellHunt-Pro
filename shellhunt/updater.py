@@ -62,7 +62,8 @@ def release_highlights(body: str, limit: int = 6) -> list[str]:
 
 
 def install_kind(executable: str | None = None,
-                 frozen: bool | None = None) -> str:
+                 frozen: bool | None = None,
+                 platform: str | None = None) -> str:
     """'installed' | 'portable' | 'source'.
 
     An Inno Setup install always has its uninstaller (unins000.exe) next
@@ -70,7 +71,9 @@ def install_kind(executable: str | None = None,
     shellhunt_gui.py) update through git / the download page instead.
     """
     is_frozen = bool(getattr(sys, "frozen", False)) if frozen is None else frozen
-    if not is_frozen:
+    if not is_frozen or not (platform or sys.platform).startswith("win"):
+        # Linux/macOS source runs update via git pull, never by
+        # downloading the Windows installer/portable zip.
         return "source"
     exe = Path(executable or sys.executable)
     for candidate in exe.parent.glob("unins*.exe"):

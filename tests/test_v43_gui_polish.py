@@ -66,7 +66,7 @@ class GuiPolishV43Test(unittest.TestCase):
         self.assertEqual(pill.text(), "High")
         self.assertEqual(window.report_table.item(0, 0).toolTip(), "uploads/a.php")
         window.populate_table()
-        self.assertIsInstance(window.findings_table.cellWidget(0, 1), QLabel)
+        self.assertIsInstance(window.findings_table.cellWidget(0, 2), QLabel)
         window.close()
 
     def test_trend_labels_and_shine_bar(self):
