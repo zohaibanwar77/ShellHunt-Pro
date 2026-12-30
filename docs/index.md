@@ -335,6 +335,10 @@ pre.cli{overflow-x:auto}
 .scan-summary{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:18px;background:linear-gradient(135deg,rgba(37,99,235,.14),rgba(225,29,72,.10));overflow-wrap:anywhere}
 .scan-summary .counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .scan-summary .counts span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:.85rem;font-weight:700}
+.scan-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:12px}
+.scan-fact{border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:rgba(255,255,255,.04)}
+.scan-fact small{display:block;color:var(--muted);font-weight:800;letter-spacing:.05em}
+.scan-fact b{font-size:1.15rem}.scan-fact span{display:block;color:var(--muted);font-size:.85rem}
 .finding{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;background:rgba(255,255,255,.03)}
 .finding h4{margin:0 0 6px;font-size:1.02rem;line-height:1.4}
 .sev{font-weight:800;padding:2px 10px;border-radius:99px;font-size:.8rem}
@@ -396,7 +400,7 @@ pre.cli{overflow-x:auto}
     <h1>ShellHunt<span class="grad">-Pro</span><br>Multi-Language Web Shell Detection<br>&amp; Static Security Analysis</h1>
     <p class="sub"><strong>ShellHunt-Pro is a free, open-source web shell scanner</strong> that finds suspicious web shells and malicious scripts (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) hiding in a website's files. Read-only static analysis only — scanned files are never executed, edited or deleted, so it is safe for incident-response triage.</p>
     <div class="badges" aria-label="Highlights">
-      <span class="badge"><b>v5.7.7</b> installer released</span><span class="badge"><b>238</b> tests passing</span>
+      <span class="badge"><b>v5.7.7</b> installer released</span><span class="badge"><b>244</b> tests passing</span>
       <span class="badge">Windows GUI</span>
       <span class="badge">CLI + CI</span>
       <span class="badge">SARIF 2.1.0</span>
@@ -444,8 +448,8 @@ pre.cli{overflow-x:auto}
       <article class="card"><h3>🛡️ Tampering Checks</h3><p>Double-extension files, suspicious .htaccess rules and weakened web.config settings are flagged.</p></article>
     </div>
     <div class="lang-chips"><span>PHP</span><span>ASP / ASPX</span><span>JSP</span><span>Node.js</span><span>Python</span><span>PowerShell</span></div>
-    <div class="v4-stats"><div><b>8</b><small>Languages covered</small></div><div><b>238</b><small>Tests passing</small></div><div><b>5</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
-    <p class="sub"><strong>Current release v5.7.7:</strong> scrollable Quick User Guide that fits any screen, settings-change error fixed, new red-blue neon logo in the sidebar and everywhere, readable light-theme title — plus in-app update — new versions download inside the app (progress bar, SHA-256 verified) and upgrade your install in place, no uninstall or manual re-download — plus the professional card scan report — every finding its own severity-colored card with 🔥 damage, 🎯 possible attacks, 🛡️ how to defend and ✅ benefit sections, plus error-free installer with every task pre-ticked. Frontend security — remote URL scan (security headers, TLS, cookies, redirects, mixed content, hidden spam/SEO injection, defacement, external script inventory) plus deep JavaScript analysis (crypto miners, card skimmers/Magecart, obfuscation, keyloggers, data exfiltration) in CLI (<code>--url</code>) and GUI. Backend web-shell scanning remains ultra strong: AST + taint, YARA-style rules, deobfuscation, WordPress checks, quarantine, signature database. Every finding now explains its <strong>damage/risk, possible attacks, how to defend, and the benefit of fixing</strong>. <strong>238 tests passing.</strong> Only the latest release and the previous two versions are kept on the Releases page.</p>
+    <div class="v4-stats"><div><b>8</b><small>Languages covered</small></div><div><b>244</b><small>Tests passing</small></div><div><b>5</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
+    <p class="sub"><strong>Current release v5.7.7:</strong> scrollable Quick User Guide that fits any screen, settings-change error fixed, new red-blue neon logo in the sidebar and everywhere, readable light-theme title, domain + SSL expiry fact cards, Overview reflects frontend scans — plus in-app update — new versions download inside the app (progress bar, SHA-256 verified) and upgrade your install in place, no uninstall or manual re-download — plus the professional card scan report — every finding its own severity-colored card with 🔥 damage, 🎯 possible attacks, 🛡️ how to defend and ✅ benefit sections, plus error-free installer with every task pre-ticked. Frontend security — remote URL scan (security headers, TLS, cookies, redirects, mixed content, hidden spam/SEO injection, defacement, external script inventory) plus deep JavaScript analysis (crypto miners, card skimmers/Magecart, obfuscation, keyloggers, data exfiltration) in CLI (<code>--url</code>) and GUI. Backend web-shell scanning remains ultra strong: AST + taint, YARA-style rules, deobfuscation, WordPress checks, quarantine, signature database. Every finding now explains its <strong>damage/risk, possible attacks, how to defend, and the benefit of fixing</strong>. <strong>244 tests passing.</strong> Only the latest release and the previous two versions are kept on the Releases page.</p>
   </section>
 
   <section id="features" class="reveal">
@@ -782,7 +786,17 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
       var verdict = (sum.critical||sum.high) ? "⚠️ Serious issues found — fix Critical/High first." :
         (sum.medium ? "🟠 Some weaknesses found — see how to defend below." :
                       "✅ No serious issues found in this frontend scan.");
-      box.innerHTML = "<div class='scan-summary'><b>Report for " + escHtml(d.final_url||d.url) + "</b>" +
+      function fact(label, info, missing){
+        if(!info) return "<div class='scan-fact'><small>"+label+"</small><b>—</b><span>"+missing+"</span></div>";
+        var days = (info.days_left==null?"":info.days_left+" days left");
+        var extra = info.registrar||info.protocol||"";
+        return "<div class='scan-fact'><small>"+label+"</small><b>"+escHtml(info.expires||"?")+"</b><span>"+escHtml([days,extra].filter(Boolean).join(" · "))+"</span></div>";
+      }
+      var facts = "<div class='scan-facts'>" +
+        fact("📅 DOMAIN EXPIRY", d.domain, "Registration expiry not available via RDAP") +
+        fact("🔒 SSL / TLS EXPIRY", d.tls, "No TLS or check failed") +
+        "<div class='scan-fact'><small>🌐 HTTP STATUS</small><b>"+escHtml(d.status)+"</b><span>"+escHtml([d.server,d.powered_by].filter(Boolean).join(" · ")||"Server not disclosed")+"</span></div></div>";
+      box.innerHTML = "<div class='scan-summary'><b>Report for " + escHtml(d.final_url||d.url) + "</b>" + facts +
         "<p style='color:var(--muted);margin:6px 0 0'>" + verdict + " Every finding below explains the damage, possible attacks, how to defend, and the benefit of fixing it.</p>" +
         "<div class='counts'>" + counts + "</div></div>" +
         (findings.length ? findings.map(function(f){

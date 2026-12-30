@@ -21,8 +21,16 @@ h1{font-size:20px;margin:0 0 4px;color:#2de2ff}
 .sub{color:#9db4d4;margin:0 0 12px;word-break:break-all}
 .summary{background:#101c38;border:1px solid #24406e;border-radius:12px;
  padding:12px 14px;margin-bottom:14px}
-.pill{display:inline-block;border-radius:999px;padding:3px 12px;margin:2px 4px 2px 0;
- font-weight:700;font-size:13px;color:#0a1122}
+.pill{font-weight:800;font-size:13px;color:#0a1122}
+table.pills{border-collapse:separate;border-spacing:8px 4px;margin:6px 0 2px}
+table.pills td{border-radius:999px;padding:5px 16px;text-align:center}
+table.facts{border-collapse:separate;border-spacing:8px;width:100%}
+table.facts td{width:33%;background:#0e1830;border:1px solid #24406e;border-radius:10px;
+ padding:9px 12px;vertical-align:top}
+.fact-label{color:#8fb8dd;font-size:11px;font-weight:800;letter-spacing:.6px}
+.fact-value{font-size:16px;font-weight:800;color:#f2f8ff}
+.fact-sub{color:#9db4d4;font-size:12px}
+.warn{color:#ffb35c}.bad{color:#ff7a93}.good{color:#4fe3b1}
 .card{background:#0e1830;border:1px solid #24406e;border-left:6px solid #20c8ff;
  border-radius:12px;padding:12px 16px;margin-bottom:14px}
 .badge{display:inline-block;border-radius:6px;padding:2px 9px;font-weight:800;
@@ -30,9 +38,9 @@ h1{font-size:20px;margin:0 0 4px;color:#2de2ff}
 .title{font-size:16px;font-weight:700;margin:6px 0 8px}
 .label{color:#2de2ff;font-weight:700}
 .evidence{background:#08101f;border:1px solid #1c3054;border-radius:8px;
- padding:8px 10px;font-family:Consolas,monospace;font-size:12.5px;
+ padding:9px 12px;font-family:Consolas,monospace;font-size:13.5px;line-height:1.5;
  word-break:break-all;color:#bfe3ff;margin:6px 0}
-.section{margin:10px 0 0;padding:9px 12px;border-radius:9px;background:#101c38}
+.section{margin:10px 0 0;padding:8px 12px;border-left:3px solid #24406e}
 .section h3{margin:0 0 4px;font-size:14px}
 .damage h3{color:#ff7a93}.attacks h3{color:#ffb35c}
 .defend h3{color:#4fe3b1}.benefit h3{color:#7dd7ff}
@@ -75,17 +83,45 @@ def finding_card(severity, title, evidence="", why="", impact="",
     return "".join(body)
 
 
+def _expiry_fact(label, info, missing):
+    if not info:
+        return (f'<td><div class="fact-label">{label}</div>'
+                f'<div class="fact-value">—</div>'
+                f'<div class="fact-sub">{missing}</div></td>')
+    days = info.get("days_left")
+    cls = "good" if isinstance(days, int) and days >= 30 else \
+        "warn" if isinstance(days, int) and days >= 0 else "bad"
+    sub = f'<span class="{cls}">{days} days left</span>' \
+        if isinstance(days, int) else ""
+    extra = info.get("registrar") or info.get("protocol") or ""
+    if extra:
+        sub = (sub + " · " if sub else "") + _e(extra)
+    return (f'<td><div class="fact-label">{label}</div>'
+            f'<div class="fact-value">{_e(info.get("expires", "?"))}</div>'
+            f'<div class="fact-sub">{sub}</div></td>')
+
+
 def format_frontend_html(report: dict) -> str:
     s = report["summary"]
-    pills = "".join(
-        f'<span class="pill" style="background:{SEVERITY_COLORS[k]}">'
-        f'{k.title()} {s[k]}</span>'
+    # Qt rich text ignores inline-block/margins, so spaced pills are a
+    # table with cell spacing (v5.7.7: pills were jammed together).
+    pill_cells = "".join(
+        f'<td class="pill" style="background:{SEVERITY_COLORS[k]}">'
+        f'{k.title()}&nbsp;{s[k]}</td>'
         for k in ("critical", "high", "medium", "low", "info"))
-    tls = ""
-    if report.get("tls"):
-        t = report["tls"]
-        tls = (f"<br>TLS: {_e(t.get('protocol','?'))}, expires "
-               f"{_e(t.get('expires','?'))} ({_e(t.get('days_left','?'))} days)")
+    pills = f'<table class="pills"><tr>{pill_cells}</tr></table>'
+    server = " · ".join(x for x in (report.get("server"),
+                                     report.get("powered_by")) if x)
+    facts = (
+        '<table class="facts"><tr>'
+        + _expiry_fact("📅 DOMAIN EXPIRY", report.get("domain"),
+                       "Registration expiry not available via RDAP")
+        + _expiry_fact("🔒 SSL / TLS EXPIRY", report.get("tls"),
+                       "No TLS (plain HTTP) or check failed")
+        + f'<td><div class="fact-label">🌐 HTTP STATUS</div>'
+          f'<div class="fact-value">{_e(report["status"])}</div>'
+          f'<div class="fact-sub">{_e(server or "Server not disclosed")}'
+          f'</div></td></tr></table>')
     cards = "".join(finding_card(
         f["severity"],
         f["title"] + (f" (line {f['line']})" if f.get("line") else ""),
@@ -99,8 +135,7 @@ def format_frontend_html(report: dict) -> str:
     return (f"<html><head><style>{_STYLE}</style></head><body>"
             f"<h1>🌐 Frontend Security Report</h1>"
             f'<p class="sub">{_e(report["final_url"])}</p>'
-            f'<div class="summary"><span class="label">HTTP:</span> {_e(report["status"])}'
-            f"{tls}<br><br>{pills}</div>{cards}"
+            f'<div class="summary">{facts}{pills}</div>{cards}'
             f'<p class="muted">Limitations: {_e(" ".join(report.get("limitations", [])))}</p>'
             f"</body></html>")
 

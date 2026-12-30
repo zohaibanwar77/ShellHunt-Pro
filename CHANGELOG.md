@@ -17,7 +17,16 @@
   re-uploads assets instead of skipping when a release already exists.
 - Brand/title gradient is theme-aware: readable navy-blue on the light
   theme (was white-on-light), white-cyan on dark.
-- 238 tests passing (9 new regression tests).
+- Frontend report summary is now professional fact cards: 📅 domain
+  registration expiry (RDAP, registrar + days left), 🔒 SSL/TLS expiry
+  (days left, warning under 30 days), 🌐 HTTP status + server — with
+  properly spaced severity pills (Qt rich text jammed the old spans).
+- Overview reflects frontend scans: real finding counts on the cards,
+  risk donut/legend, scan activity and recent activity (domain/SSL
+  expiry events) instead of "No scan yet" placeholders; donut centre
+  label shrinks to fit. Free Scan website report shows the same
+  expiry fact cards.
+- 244 tests passing (15 new regression tests).
 
 ## v5.7.6 — In-app update
 

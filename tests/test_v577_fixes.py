@@ -81,3 +81,68 @@ class LogoAndThemeTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ExpiryAndOverviewTests(unittest.TestCase):
+    def test_rdap_expiry_parsing(self):
+        from datetime import datetime, timezone
+        from shellhunt.frontend import parse_rdap_expiry
+        info = parse_rdap_expiry(
+            {"events": [{"eventAction": "expiration",
+                         "eventDate": "2027-03-25T00:00:00Z"}],
+             "entities": [{"roles": ["registrar"],
+                           "vcardArray": ["vcard", [["fn", {}, "text",
+                                                     "Example Registrar"]]]}]},
+            now=datetime(2026, 12, 31, tzinfo=timezone.utc))
+        self.assertEqual(info["expires"], "25 Mar 2027")
+        self.assertEqual(info["days_left"], 84)
+        self.assertEqual(info["registrar"], "Example Registrar")
+        self.assertIsNone(parse_rdap_expiry({"events": []}))
+        self.assertIsNone(parse_rdap_expiry(None))
+
+    def test_scan_report_has_domain_server_and_expiry_cards(self):
+        from shellhunt.report_html import format_frontend_html
+        html = format_frontend_html({
+            "final_url": "https://example.com", "status": 200,
+            "summary": {"critical": 0, "high": 0, "medium": 1,
+                        "low": 0, "info": 1},
+            "tls": {"protocol": "TLSv1.3", "expires": "25 Mar 2027",
+                    "days_left": 85},
+            "domain": {"domain": "example.com", "expires": "13 Aug 2027",
+                       "days_left": 225, "registrar": "Example Registrar"},
+            "server": "nginx", "powered_by": "",
+            "findings": [], "limitations": []})
+        for needle in ("DOMAIN EXPIRY", "13 Aug 2027", "225 days left",
+                       "SSL / TLS EXPIRY", "25 Mar 2027", "85 days left",
+                       "HTTP STATUS", "nginx"):
+            self.assertIn(needle, html)
+
+    def test_pills_are_spaced_table_not_jammed_spans(self):
+        from shellhunt.report_html import format_frontend_html
+        html = format_frontend_html({
+            "final_url": "https://example.com", "status": 200,
+            "summary": {"critical": 0, "high": 0, "medium": 1,
+                        "low": 0, "info": 1},
+            "tls": None, "domain": None, "server": "", "powered_by": "",
+            "findings": [], "limitations": []})
+        self.assertIn('<table class="pills">', html)
+        self.assertIn("border-spacing:8px", html)
+        self.assertIn("Medium&nbsp;1", html)
+        # Graceful missing expiry, never a crash or fake date.
+        self.assertIn("not available via RDAP", html)
+
+    def test_overview_reflects_frontend_scan(self):
+        for needle in ("Frontend Findings", "URLs Scanned",
+                       "_last_frontend_report", "Domain expires",
+                       "SSL expires"):
+            self.assertIn(needle, GUI)
+
+    def test_donut_label_shrinks_to_fit(self):
+        self.assertIn("label_size", GUI)
+        self.assertIn("horizontalAdvance(label) > inner.width()", GUI)
+
+    def test_free_scan_site_shows_expiry_facts(self):
+        site = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
+        self.assertIn("DOMAIN EXPIRY", site)
+        self.assertIn("SSL / TLS EXPIRY", site)
+        self.assertIn("scan-facts", site)

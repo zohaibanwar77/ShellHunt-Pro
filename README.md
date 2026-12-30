@@ -18,7 +18,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 
 > **Current version: v5.7.7** — the latest published release, with the Windows installer on the
 > [v5.7.7 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.7)
-> (**238 tests passing**). Only the latest release and the previous two versions are kept on the
+> (**244 tests passing**). Only the latest release and the previous two versions are kept on the
 > [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases).
 > Full version history: [CHANGELOG.md](CHANGELOG.md).
 
@@ -29,7 +29,9 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
   Close button (update and integrity dialogs scroll too); the
   "Toast already deleted" error when changing Settings is fixed at
   the root; the new red-blue neon logo now truly shows in the sidebar
-  and everywhere; the brand title is readable on the light theme.
+  and everywhere; the brand title is readable on the light theme; the frontend report
+  shows 📅 domain expiry (RDAP) + 🔒 SSL expiry fact cards with spaced
+  severity pills, and Overview reflects frontend scans with real data.
 
 - **In-app update:** when a new version is out, ShellHunt offers
   **Update Now** inside the app — it downloads the verified installer
@@ -42,7 +44,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
   Fixing — in both the Frontend Scan page and backend finding details,
   replacing the old plain-text wall. Sidebar scan status now also
   updates after a frontend scan. Installer tasks stay pre-ticked.
-  238 tests passing.
+  244 tests passing.
 
 **Frontend security (v5.6 + v5.7) — backend AND frontend, ultra level:**
 
@@ -68,7 +70,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - Plus the responsive GUI/installer layout for any screen/DPI, and
   everything from v5.5.0: command palette, themes, quarantine,
   signature database, AST + taint, YARA-style rules, deobfuscation,
-  WordPress checks, PDF/SARIF reports. 238 tests passing.
+  WordPress checks, PDF/SARIF reports. 244 tests passing.
 
 ## Features
 

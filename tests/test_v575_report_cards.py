@@ -32,7 +32,7 @@ class FrontendHtmlReportTests(unittest.TestCase):
                         "🛡️ How to Defend / Fix", "✅ Benefit of Fixing"):
             self.assertIn(heading, page)
         self.assertIn("93 hidden links", page)
-        self.assertIn("Medium 1", page)
+        self.assertIn("Medium&nbsp;1", page)
         self.assertIn("TLSv1.3", page)
 
     def test_html_escaped(self):
