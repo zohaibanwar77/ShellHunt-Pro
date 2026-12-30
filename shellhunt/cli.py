@@ -55,6 +55,9 @@ def make_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument("--root", help="Directory to scan (not needed for allowlist management)")
+    parser.add_argument("--url", help="Frontend scan: fetch this URL (no JS execution) and check headers, TLS, cookies, redirects, hidden spam and scripts (v5.6/v5.7)")
+    parser.add_argument("--no-external-scripts", action="store_true",
+                        help="With --url: do not fetch external scripts for deep JS analysis")
     parser.add_argument(
         "--out",
         default="reports/shellhunt-report",
@@ -180,8 +183,31 @@ def main(argv: list[str] | None = None) -> int:
     if args.update_signatures:
         from .signatures import update_signatures
         print(update_signatures()); return 0
+    if args.url:
+        from .frontend import format_frontend_text, scan_url
+        try:
+            report = scan_url(args.url,
+                              fetch_external_scripts=not args.no_external_scripts)
+        except Exception as exc:
+            parser.error(f"Frontend scan failed: {exc}")
+        prefix = Path(args.out)
+        prefix.parent.mkdir(parents=True, exist_ok=True)
+        json_path = prefix.with_suffix(".json")
+        text_path = prefix.with_suffix(".txt")
+        json_path.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        text_path.write_text(format_frontend_text(report), encoding="utf-8")
+        print(format_frontend_text(report))
+        print(f"JSON report: {json_path}\nText report: {text_path}")
+        sev = report["summary"]
+        if args.fail_on == "high" and (sev["high"] or sev["critical"]):
+            return 1
+        if args.fail_on == "medium" and (sev["medium"] or sev["high"] or sev["critical"]):
+            return 1
+        if args.fail_on == "low" and any(sev[k] for k in ("low", "medium", "high", "critical")):
+            return 1
+        return 0
     if not args.root:
-        parser.error("--root is required to scan")
+        parser.error("--root is required to scan (or use --url for a frontend scan)")
     root = Path(args.root)
     wordpress = None
     try:

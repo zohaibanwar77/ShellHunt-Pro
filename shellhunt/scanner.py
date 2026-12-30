@@ -55,6 +55,12 @@ DEFAULT_WEIGHTS = {
     "yara_match": 30,
     "wordpress_tampering": 25,
     "signature_match": 40,
+    "crypto_miner": 45,
+    "card_skimmer": 45,
+    "data_exfiltration": 35,
+    "js_obfuscation": 20,
+    "suspicious_redirect": 25,
+    "js_injection": 15,
 }
 DEFAULT_PATTERNS = {
     "command_execution": [
@@ -309,6 +315,18 @@ CATEGORY_GUIDANCE = {
         "audit how it changed, rotate all passwords/salts, and rescan.",
     ),
     "signature_match": ("This file matches a known web-shell signature/hash in the ShellHunt signature database.","Remove the file, rotate credentials, audit upload path, rescan."),
+    "crypto_miner": ("Browser crypto-miner code steals visitor CPU and is usually injected.",
+                     "Remove the script, audit plugins/themes, rotate credentials, rescan."),
+    "card_skimmer": ("Magecart-style skimmer: payment data harvested and sent off-site.",
+                     "Take checkout offline, preserve evidence, notify payment provider, remove and audit."),
+    "data_exfiltration": ("User input/cookies are read and sent to an external host.",
+                     "Remove the script, audit injection path, force password resets if needed."),
+    "js_obfuscation": ("Heavily obfuscated JavaScript hides its real behaviour from review.",
+                     "Decode offline and review; replace with readable code you control."),
+    "suspicious_redirect": ("Script redirects visitors to an external site.",
+                     "Remove if you did not add it; check .htaccess and theme files."),
+    "js_injection": ("Script dynamically injects more scripts, bypassing source review.",
+                     "Load scripts with normal tags from hosts you control, with SRI."),
     "hidden_name": (
         "Dot-files are easy to overlook during manual cleanup.",
         "Confirm the file is expected; hidden scripts in web roots should "
@@ -775,6 +793,15 @@ def analyze_content(text: str, rules: dict | None = None, filename: str = "", ya
                 evidence,
             )
         )
+    # v5.7 frontend deep scan for JavaScript files.
+    if filename.lower().endswith((".js", ".mjs", ".cjs")):
+        from shellhunt.frontend import analyze_js
+        for ff in analyze_js(text, origin=filename):
+            if ff.severity in ("Info", "Low"):
+                continue
+            findings.append(Finding(ff.category, ff.title, ff.line,
+                                    ff.evidence, ff.why, ff.fix))
+
     return findings
 
 
