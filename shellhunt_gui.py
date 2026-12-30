@@ -15,7 +15,7 @@ try:
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
         QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget, QButtonGroup,
         QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit, QGraphicsOpacityEffect,
-        QGridLayout, QScrollArea, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox, QToolTip, QGraphicsDropShadowEffect, QListWidget, QInputDialog, QMenu, QPlainTextEdit, QTextEdit, QCheckBox, QStackedLayout
+        QGridLayout, QScrollArea, QProgressDialog, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox, QToolTip, QGraphicsDropShadowEffect, QListWidget, QInputDialog, QMenu, QPlainTextEdit, QTextEdit, QCheckBox, QStackedLayout
     )
 except ModuleNotFoundError as exc:
     if exc.name and exc.name.startswith("PySide6"):
@@ -36,6 +36,7 @@ from shellhunt.remediation import build_remediation_guide, guide_to_text
 from shellhunt.reporting import build_report, write_html_report, write_json_report, write_pdf_report, write_text_report
 from shellhunt.i18n import tr
 from shellhunt import preferences as prefs
+from shellhunt import updater
 
 
 APP_NAME = "ShellHunt Desktop"
@@ -822,6 +823,30 @@ class UpdateWorker(QObject):
         self.finished.emit(prefs.check_for_update(APP_VERSION))
 
 
+class UpdateDownloadWorker(QObject):
+    """Downloads the update asset off the UI thread (progress + cancel)."""
+    progress = Signal(int, int)
+    finished = Signal(object)   # {"ok": True, "path": ...} / error dict
+
+    def __init__(self, asset, dest_dir):
+        super().__init__()
+        self.asset = asset
+        self.dest_dir = dest_dir
+        self.cancel_event = Event()
+
+    def run(self):
+        try:
+            path = updater.download_asset(
+                self.asset, self.dest_dir,
+                progress=lambda done, total: self.progress.emit(done, total),
+                cancel_event=self.cancel_event)
+            self.finished.emit({"ok": True, "path": str(path)})
+        except updater.DownloadCancelled:
+            self.finished.emit({"ok": False, "cancelled": True})
+        except Exception as exc:  # UpdateError or unexpected: never crash
+            self.finished.emit({"ok": False, "error": str(exc)})
+
+
 
 class ShellHuntWindow(QMainWindow):
     def __init__(self):
@@ -1570,14 +1595,7 @@ class ShellHuntWindow(QMainWindow):
             self.show_toast("Update available",
                             f"ShellHunt-Pro v{latest} is out — "
                             f"you have v{APP_VERSION}.", "#19e39a")
-            answer = QMessageBox.question(
-                self, "Update available",
-                f"ShellHunt-Pro v{latest} is available "
-                f"(you have v{APP_VERSION}).\n\n"
-                "Open the download page now? Your settings and "
-                "recent folders are kept.")
-            if answer == QMessageBox.StandardButton.Yes and result.get("url"):
-                QDesktopServices.openUrl(QUrl(result["url"]))
+            self._offer_in_app_update(result)
         elif getattr(self, "_update_manual", False):
             if result.get("status") == "ok":
                 QMessageBox.information(
@@ -1588,6 +1606,150 @@ class ShellHuntWindow(QMainWindow):
                     self, "Check for updates",
                     "Could not reach GitHub (offline-safe). "
                     "Please try again when you are online.")
+
+    def _offer_in_app_update(self, result):
+        """Professional update dialog: Update Now / Later (v5.7.6)."""
+        latest = result["latest"]
+        kind = updater.install_kind()
+        asset = (result.get("portable") if kind == "portable"
+                 else result.get("installer"))
+        highlights = result.get("highlights") or []
+        lines = [f"ShellHunt-Pro v{latest} is available "
+                 f"(you have v{APP_VERSION})."]
+        if highlights:
+            lines.append("")
+            lines += [f"• {h}" for h in highlights]
+        lines.append("")
+        if kind == "installed" and asset:
+            lines.append("Update Now downloads the new version inside "
+                         "the app and upgrades this install in place — "
+                         "no uninstall, no manual download. Your "
+                         "settings and recent folders are kept.")
+        elif kind == "portable" and asset:
+            lines.append("This is the portable copy: Update Now "
+                         "downloads the new portable zip and opens its "
+                         "folder — unzip it over this folder to update. "
+                         "Settings are kept.")
+        else:
+            lines.append("Open the download page to get the new version. "
+                         "Your settings and recent folders are kept.")
+        box = QMessageBox(self)
+        box.setWindowTitle("Update available")
+        box.setIcon(QMessageBox.Icon.Information)
+        box.setText("\n".join(lines))
+        update_btn = box.addButton(
+            "⬆️ Update Now" if asset else "Open download page",
+            QMessageBox.ButtonRole.AcceptRole)
+        box.addButton("Later", QMessageBox.ButtonRole.RejectRole)
+        box.setDefaultButton(update_btn)
+        box.exec()
+        if box.clickedButton() is not update_btn:
+            return
+        if asset and kind in ("installed", "portable"):
+            self._start_update_download(asset, kind, latest)
+        elif result.get("url"):
+            QDesktopServices.openUrl(QUrl(result["url"]))
+
+    def _start_update_download(self, asset, kind, latest):
+        if getattr(self, "_dl_thread", None) is not None and \
+                self._dl_thread.isRunning():
+            return
+        dest = (Path.home() / "Downloads" if kind == "portable"
+                else updater.update_download_dir())
+        self._dl_kind = kind
+        self._dl_latest = latest
+        dialog = QProgressDialog(
+            f"Downloading ShellHunt-Pro v{latest}…", "Cancel", 0, 100, self)
+        dialog.setWindowTitle("Updating ShellHunt-Pro")
+        dialog.setAutoClose(False)
+        dialog.setAutoReset(False)
+        dialog.setMinimumDuration(0)
+        self._dl_dialog = dialog
+        worker = UpdateDownloadWorker(asset, dest)
+        thread = QThread()
+        worker.moveToThread(thread)
+        thread.started.connect(worker.run)
+        worker.progress.connect(self._update_download_progress)
+        worker.finished.connect(self._update_download_done)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        thread.finished.connect(
+            lambda t=thread: self._dl_thread_finished(t))
+        dialog.canceled.connect(worker.cancel_event.set)
+        self._dl_worker = worker
+        self._dl_thread = thread
+        dialog.show()
+        thread.start()
+
+    def _dl_thread_finished(self, thread):
+        # Clear references only after the QThread fully finished (the
+        # v5.7.3 lesson: dropping a running QThread aborts the app).
+        if getattr(self, "_dl_thread", None) is thread:
+            self._dl_thread = None
+            self._dl_worker = None
+
+    def _update_download_progress(self, done, total):
+        dialog = getattr(self, "_dl_dialog", None)
+        if dialog is None:
+            return
+        if total > 0:
+            dialog.setValue(min(100, int(done * 100 / total)))
+            dialog.setLabelText(
+                f"Downloading ShellHunt-Pro v{self._dl_latest}… "
+                f"{done / 1048576:.1f} / {total / 1048576:.1f} MB")
+        else:
+            dialog.setRange(0, 0)  # busy indicator, size unknown
+
+    def _update_download_done(self, result):
+        dialog = getattr(self, "_dl_dialog", None)
+        if dialog is not None:
+            dialog.close()
+            self._dl_dialog = None
+        if result.get("cancelled"):
+            self.show_toast("Update cancelled",
+                            "Nothing was changed.", "#ffb020")
+            return
+        if not result.get("ok"):
+            QMessageBox.warning(
+                self, "Update failed",
+                f"{result.get('error', 'Download failed.')}\n\n"
+                "Your current version is untouched. Please try again, "
+                "or download from the GitHub Releases page.")
+            return
+        path = Path(result["path"])
+        if self._dl_kind == "portable":
+            QMessageBox.information(
+                self, "Update downloaded",
+                f"ShellHunt-Pro v{self._dl_latest} portable zip is in "
+                f"your Downloads folder:\n{path.name}\n\nClose "
+                "ShellHunt, unzip it over this portable folder, and "
+                "open ShellHunt.exe again. Settings are kept.")
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+            return
+        answer = QMessageBox.question(
+            self, "Ready to update",
+            f"ShellHunt-Pro v{self._dl_latest} is downloaded and "
+            "verified.\n\nThe installer will now upgrade this install "
+            "in place (no uninstall needed) and ShellHunt will close. "
+            "Your settings and shortcuts are kept.\n\nUpdate now?")
+        if answer != QMessageBox.StandardButton.Yes:
+            self.show_toast("Update ready",
+                            "Installer kept — run Check for updates "
+                            "when you are ready.", "#19e39a")
+            return
+        import subprocess
+        try:
+            subprocess.Popen([str(path)], close_fds=True)
+        except Exception as exc:
+            QMessageBox.warning(
+                self, "Update failed",
+                f"Could not start the installer: {exc}\n\n"
+                f"It is saved at:\n{path}")
+            return
+        # Close cleanly so the installer can replace files in place
+        # (it also has CloseApplications=yes as a safety net).
+        QApplication.quit()
 
     # --- first-run wizard --------------------------------------------
     def show_first_run_wizard(self, force=False):

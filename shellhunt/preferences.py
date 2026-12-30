@@ -159,6 +159,8 @@ def check_for_update(current_version: str, opener=None,
         with open_fn(request, timeout=timeout) as response:
             data = json.loads(response.read().decode("utf-8"))
         latest = str(data.get("tag_name", "")).lstrip("vV")
+        from shellhunt.updater import release_highlights, select_assets
+        assets = select_assets(data)
         return {
             "status": "ok",
             "latest": latest,
@@ -166,10 +168,14 @@ def check_for_update(current_version: str, opener=None,
                 is_newer_version(latest, current_version),
             "url": data.get("html_url", ""),
             "name": data.get("name", ""),
+            "installer": assets["installer"],
+            "portable": assets["portable"],
+            "highlights": release_highlights(data.get("body", "")),
         }
     except Exception as exc:  # offline, rate-limited, bad payload...
         return {"status": "unavailable", "latest": "",
-                "update_available": False, "url": "", "reason": str(exc)}
+                "update_available": False, "url": "", "reason": str(exc),
+                "installer": None, "portable": None, "highlights": []}
 
 
 def progress_stats(done: int, total: int, elapsed_s: float) -> dict:
