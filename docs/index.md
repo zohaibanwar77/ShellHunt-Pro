@@ -323,6 +323,31 @@ pre.cli{overflow-x:auto}
   .v4-stats{grid-template-columns:1fr 1fr;gap:11px}
   .v4-stats div{padding:16px 6px}
 }
+
+/* Free frontend security scan (live demo, 2026-12-30) */
+.scan-card{border:1px solid var(--line);border-radius:18px;padding:26px;background:linear-gradient(135deg,rgba(255,54,94,.10),rgba(32,200,255,.08));box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.scan-form{display:flex;gap:12px;flex-wrap:wrap}
+.scan-form input{flex:1 1 280px;min-width:0;padding:14px 18px;border-radius:11px;border:1px solid var(--line);background:rgba(4,8,20,.65);color:var(--text);font-size:1rem}
+.scan-form input:focus{outline:2px solid var(--cyan);outline-offset:1px}
+.scan-form button{cursor:pointer;font:inherit}
+.scan-form button:disabled{opacity:.6;cursor:wait;transform:none}
+.scan-note{color:var(--muted);margin-top:14px}
+.scan-summary{border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-top:18px;background:linear-gradient(135deg,rgba(37,99,235,.14),rgba(225,29,72,.10));overflow-wrap:anywhere}
+.scan-summary .counts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.scan-summary .counts span{border:1px solid var(--line);border-radius:99px;padding:3px 12px;font-size:.85rem;font-weight:700}
+.finding{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:12px;background:rgba(255,255,255,.03)}
+.finding h4{margin:0 0 6px;font-size:1.02rem;line-height:1.4}
+.sev{font-weight:800;padding:2px 10px;border-radius:99px;font-size:.8rem}
+.sev-critical,.sev-high{background:#e11d48;color:#fff}.sev-medium{background:#f59e0b;color:#111}.sev-low{background:#38bdf8;color:#04222a}.sev-info{background:rgba(148,163,184,.25);color:var(--text)}
+.finding .evidence{font-family:Consolas,Menlo,monospace;font-size:.82rem;color:#7dd3fc;background:rgba(4,8,20,.55);border:1px solid rgba(56,189,248,.25);border-radius:10px;padding:8px 12px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap}
+.finding .guide{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:10px}
+.finding .guide>div{min-width:0;border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:rgba(255,255,255,.02)}
+.finding .guide h5{margin:0 0 6px;font-size:.86rem;letter-spacing:.04em;text-transform:uppercase}
+.finding .guide p{margin:0;color:var(--muted);font-size:.93rem}
+.finding .guide ul{margin:0;padding-left:18px;color:var(--muted);font-size:.93rem}
+.finding .guide li{margin:3px 0}
+.g-damage h5{color:#fb7185}.g-attacks h5{color:#fbbf24}.g-defense h5{color:#38bdf8}.g-benefit h5{color:#34d399}
+@media(max-width:760px){.finding .guide{grid-template-columns:1fr}.finding{padding:14px}.scan-card{padding:18px}.scan-form button{width:100%;justify-content:center}}
 </style>
 </head>
 <body>
@@ -340,6 +365,7 @@ pre.cli{overflow-x:auto}
     </a>
     <div class="nav-links">
       <a href="#features">Features</a>
+      <a href="#free-scan">Free Scan</a>
       <a href="#how">How it works</a>
       <a href="#cli">CLI</a>
       <a href="#faq">FAQ</a>
@@ -506,6 +532,20 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
       <summary>Why does Windows SmartScreen warn about the installer?</summary>
       <div class="ans">The installer is not code-signed yet, so Windows SmartScreen may show an unrecognized-publisher warning. Only download ShellHunt-Pro from the official GitHub repository linked on this page.</div>
     </details>
+  </section>
+
+
+  <section id="free-scan" class="reveal">
+    <p class="eyebrow">ShellHunt-Pro Live Demo</p>
+    <h2>Free frontend security scan</h2>
+    <p class="lead">Enter any website URL and get an instant frontend security report — security headers, TLS, redirects, cookies and suspicious scripts. Powered by ShellHunt-Pro.</p>
+    <div class="scan-card">
+      <form id="scan-form" class="scan-form">
+        <input type="text" id="scan-url" placeholder="https://yourwebsite.com" required aria-label="Website URL to scan">
+        <button class="btn btn-primary" type="submit" id="scan-btn">🛡️ Scan Website</button>
+      </form>
+      <div id="scan-result"><p class="scan-note">Your report will appear here — every finding with its damage, possible attacks, how to defend, and the benefit of fixing it.</p></div>
+    </div>
   </section>
 
   <div class="dl reveal" id="download">
@@ -701,6 +741,55 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     }, {threshold: 0.35});
     tio.observe(out);
   } else play();
+})();
+</script>
+
+<script>
+/* Free frontend security scan — same backend as the portfolio demo */
+(function(){
+  var API_BASE = "https://zohaib-anwar-backend.onrender.com";
+  function escHtml(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+  var form = document.getElementById("scan-form");
+  if(!form) return;
+  form.addEventListener("submit", async function(e){
+    e.preventDefault();
+    var box = document.getElementById("scan-result");
+    var btn = document.getElementById("scan-btn");
+    btn.disabled = true;
+    box.innerHTML = "<p class='scan-note'>🛡️ Scanning... checking headers, TLS, redirects and scripts. First scan can take up to a minute while the free server wakes up.</p>";
+    try{
+      var r = await fetch(API_BASE + "/api/scan", {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({url: document.getElementById("scan-url").value})});
+      var d = await r.json().catch(function(){return {};});
+      if(!r.ok) throw new Error(d.detail || "Request failed");
+      var sum = d.summary || {}; var findings = d.findings || [];
+      var counts = ["critical","high","medium","low","info"].map(function(k){
+        return "<span>" + k[0].toUpperCase() + k.slice(1) + " " + (sum[k]||0) + "</span>";}).join("");
+      var verdict = (sum.critical||sum.high) ? "⚠️ Serious issues found — fix Critical/High first." :
+        (sum.medium ? "🟠 Some weaknesses found — see how to defend below." :
+                      "✅ No serious issues found in this frontend scan.");
+      box.innerHTML = "<div class='scan-summary'><b>Report for " + escHtml(d.final_url||d.url) + "</b>" +
+        "<p style='color:var(--muted);margin:6px 0 0'>" + verdict + " Every finding below explains the damage, possible attacks, how to defend, and the benefit of fixing it.</p>" +
+        "<div class='counts'>" + counts + "</div></div>" +
+        (findings.length ? findings.map(function(f){
+          var sev = String(f.severity||"Info");
+          var attacks = Array.isArray(f.attacks) ? f.attacks : (f.attacks ? [f.attacks] : []);
+          return "<div class='finding'><span class='sev sev-" + escHtml(sev.toLowerCase()) + "'>" + escHtml(sev) + "</span>" +
+          "<h4 style='display:inline'> " + escHtml(f.title) + "</h4>" +
+          (f.evidence ? "<div class='evidence'>" + escHtml(f.evidence) + "</div>" : "") +
+          "<div class='guide'>" +
+          "<div class='g-damage'><h5>🔥 Damage / risk</h5><p>" + escHtml(f.impact||f.why||"") + "</p></div>" +
+          "<div class='g-attacks'><h5>🎯 Possible attacks</h5>" + (attacks.length ? "<ul>" + attacks.map(function(a){return "<li>"+escHtml(a)+"</li>";}).join("") + "</ul>" : "<p>—</p>") + "</div>" +
+          "<div class='g-defense'><h5>🛡️ How to defend</h5><p>" + escHtml(f.defense||f.fix||"") + "</p></div>" +
+          "<div class='g-benefit'><h5>✅ Benefit of fixing</h5><p>" + escHtml(f.benefit||"") + "</p></div>" +
+          "</div></div>";}).join("")
+        : "<div class='finding'><b>No findings.</b> Headers, TLS, redirects and scripts looked clean in this scan.</div>");
+    }catch(err){
+      box.innerHTML = "<p class='scan-note'>" + escHtml(err.message==="Failed to fetch" ?
+        "The free scan server is waking up or unreachable right now — please try again in a minute, or download ShellHunt-Pro free from GitHub to scan right now." :
+        err.message) + "</p>";
+    }finally{ btn.disabled = false; }
+  });
 })();
 </script>
 </body>
