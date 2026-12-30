@@ -5,7 +5,7 @@
 ; Artwork in assets/generated is produced by scripts/make_icon.py from the
 ; GUI brand mark before this script runs (see windows-build.yml).
 #define AppName "ShellHunt Desktop"
-#define AppVersion "5.7.2"
+#define AppVersion "5.7.3"
 #define AppPublisher "Zohaib Anwar"
 #define AppExeName "ShellHunt.exe"
 
@@ -96,7 +96,7 @@ Filename: "{app}\{#AppExeName}"; Parameters: "--check-updates"; Description: "Ch
   backup is restored when no settings exist yet. }
 function SettingsFile: String;
 begin
-  Result := ExpandConstant('{userprofile}\.shellhunt\settings.json');
+  Result := ExpandConstant('{%USERPROFILE}\.shellhunt\settings.json');
 end;
 
 function SettingsBackup: String;
@@ -108,10 +108,14 @@ procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
   begin
-    if (not FileExists(SettingsFile)) and FileExists(SettingsBackup) then
-    begin
-      ForceDirectories(ExpandConstant('{userprofile}\.shellhunt'));
-      FileCopy(SettingsBackup, SettingsFile, False);
+    { Settings restore is best-effort: it must never abort the install. }
+    try
+      if (not FileExists(SettingsFile)) and FileExists(SettingsBackup) then
+      begin
+        ForceDirectories(ExpandConstant('{%USERPROFILE}\.shellhunt'));
+        FileCopy(SettingsBackup, SettingsFile, False);
+      end;
+    except
     end;
   end;
 end;
@@ -120,8 +124,12 @@ procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep = usUninstall then
   begin
-    if FileExists(SettingsFile) then
-      FileCopy(SettingsFile, SettingsBackup, False);
+    { Settings backup is best-effort: it must never abort the uninstall. }
+    try
+      if FileExists(SettingsFile) then
+        FileCopy(SettingsFile, SettingsBackup, False);
+    except
+    end;
   end;
 end;
 
