@@ -91,16 +91,16 @@ jobs:
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
-          name: ShellHunt-Windows-v5.7.4
+          name: ShellHunt-Windows-v5.7.5
           path: |
-            source/dist/installer/ShellHunt-Setup-5.7.4-Windows-x64.exe
-            source/dist/ShellHunt-Portable-5.7.4-Windows-x64.zip
+            source/dist/installer/ShellHunt-Setup-5.7.5-Windows-x64.exe
+            source/dist/ShellHunt-Portable-5.7.5-Windows-x64.zip
             source/dependency-license-audit.txt
           if-no-files-found: error
           retention-days: 30
 
       - name: Publish GitHub Release (tag builds and new versions on main)
-        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main'
+        if: startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main' 
         env:
           GH_TOKEN: ${{ github.token }}
         shell: pwsh
@@ -112,23 +112,20 @@ jobs:
           if ($LASTEXITCODE -eq 0) { Write-Host "Release $tag already exists; skipping publish."; exit 0 }
           $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"; $portable = "source/dist/ShellHunt-Portable-$version-Windows-x64.zip"
           $notes = @"
-          ## ShellHunt-Pro v5.7.4 — Windows Desktop
+          ## ShellHunt-Pro v5.7.5 — Windows Desktop
 
           Defensive multi-language web-shell detection and static security analysis.
 
-          ### What's new in v5.7.4
-          - Error-free install: ALL installer tasks pre-ticked by default (desktop shortcut, Start Menu shortcuts, right-click "Scan with ShellHunt", and "Open with" for script files)
-          - Full error audit: frontend URL scan thread lifecycle hardened (same crash class as the v5.7.3 auto-update fix); installer constants, settings backup/restore and space-containing profile paths re-verified
-          - Install/uninstall and startup fixes from v5.7.3 included; errors log to ~/.shellhunt/shellhunt.log with a visible dialog instead of the app vanishing
-          - Every scan finding explains its damage/risk, possible attacks, how to defend/fix it, and the benefit of fixing (CLI/GUI report + online demo)
-          - Responsive GUI + installer layout for any screen size / DPI (from v5.7.1)
-          - Frontend security (v5.6 + v5.7): remote URL scan in CLI (--url) and GUI Frontend Scan page — security headers, TLS, cookies, redirects, mixed content, hidden spam/SEO injection, defacement, external script inventory
-          - Deep JavaScript analysis: crypto miners, card skimmers/Magecart, obfuscation, keyloggers, data exfiltration, suspicious redirects (local .js + inline/external scripts)
-          - Backend stays ultra strong: multi-language web-shell scanning (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby, Go), AST/taint, YARA-style rules, deobfuscation, WordPress checks, quarantine, signature database
-          - 213 tests passing, with GUI/installer version parity verified in CI
+          ### What's new in v5.7.5
+          - Professional card scan report: summary severity pills, each finding its own severity-colored card with 🔥 Damage/Risk, 🎯 Possible Attacks, 🛡️ How to Defend/Fix, ✅ Benefit of Fixing sections (Frontend Scan + backend finding details)
+          - Fixed sidebar still saying "No scan yet" after a completed frontend scan
+          - Error-free install with ALL installer tasks pre-ticked (from v5.7.4); install/uninstall + startup fixes from v5.7.3 included
+          - Frontend security: remote URL scan (headers, TLS, cookies, redirects, mixed content, hidden spam, defacement, script inventory) + deep JavaScript analysis (miners, skimmers, obfuscation, exfiltration)
+          - Backend ultra strong: multi-language web-shell scanning, AST/taint, YARA-style rules, deobfuscation, WordPress checks, quarantine, signature database
+          - 219 tests passing, with GUI/installer version parity verified in CI
 
           ### Download
-          Run ShellHunt-Setup-5.7.4-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-5.7.4-Windows-x64.zip and run ShellHunt.exe.
+          Run ShellHunt-Setup-5.7.5-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-5.7.5-Windows-x64.zip and run ShellHunt.exe.
 
           > SmartScreen note: this installer is unsigned (not yet code-signed), so Windows may warn — click More info > Run anyway. Only download from this official repository. Code signing is planned as the project grows.
           "@
@@ -137,9 +134,9 @@ jobs:
           if ($LASTEXITCODE -ne 0) {
             gh release upload $tag --repo "${{ github.repository }}" --clobber $installer $portable source/dependency-license-audit.txt
           }
-          if ($tag -eq "v5.7.4") {
+          if ($tag -eq "v5.7.5") {
             # Keep only latest + previous two releases visible
-            # (v5.7.4, v5.7.3, v5.7.1): remove v5.7.0.
-            gh release delete v5.7.0 --repo "${{ github.repository }}" --yes --cleanup-tag
-            Write-Host "Removed old v5.7.0 release (exit $LASTEXITCODE)."
+            # (v5.7.5, v5.7.4, v5.7.3): remove v5.7.1.
+            gh release delete v5.7.1 --repo "${{ github.repository }}" --yes --cleanup-tag
+            Write-Host "Removed old v5.7.1 release (exit $LASTEXITCODE)."
           }
