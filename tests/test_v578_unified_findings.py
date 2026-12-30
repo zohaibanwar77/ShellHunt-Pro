@@ -80,8 +80,8 @@ class DetailAndExportTests(unittest.TestCase):
             html_file = pathlib.Path(tmp) / "r.html"
             write_text_report(report, txt)
             write_html_report(report, html_file)
-            self.assertIn("93 hidden links", txt.read_text())
-            self.assertIn("93 hidden links", html_file.read_text())
+            self.assertIn("93 hidden links", txt.read_text(encoding="utf-8"))
+            self.assertIn("93 hidden links", html_file.read_text(encoding="utf-8"))
 
 
 class GuiWiringTests(unittest.TestCase):
@@ -120,7 +120,7 @@ class KaliLinuxTests(unittest.TestCase):
         self.assertIn('else None)', gui)
 
     def test_launcher_prefers_venv_and_kali_apt_line(self):
-        script = (ROOT / "launch_shellhunt_gui.sh").read_text()
+        script = (ROOT / "launch_shellhunt_gui.sh").read_text(encoding="utf-8")
         self.assertIn(".venv/bin/python", script)
         self.assertIn("python3-venv", script)
         self.assertIn("libxcb-cursor0", script)
