@@ -91,10 +91,10 @@ jobs:
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
-          name: ShellHunt-Windows-v5.7.6
+          name: ShellHunt-Windows-v5.7.7
           path: |
-            source/dist/installer/ShellHunt-Setup-5.7.6-Windows-x64.exe
-            source/dist/ShellHunt-Portable-5.7.6-Windows-x64.zip
+            source/dist/installer/ShellHunt-Setup-5.7.7-Windows-x64.exe
+            source/dist/ShellHunt-Portable-5.7.7-Windows-x64.zip
             source/dependency-license-audit.txt
           if-no-files-found: error
           retention-days: 30
@@ -109,35 +109,39 @@ jobs:
           if ("${{ github.ref }}".StartsWith("refs/tags/")) { $tag = "${{ github.ref_name }}" } else { $version0 = python -c "import sys; sys.path.insert(0,'source'); from shellhunt import __version__; print(__version__)"; $tag = "v$version0" }
           $version = $tag.TrimStart('v')
           gh release view $tag --repo "${{ github.repository }}" *> $null
-          if ($LASTEXITCODE -eq 0) { Write-Host "Release $tag already exists; skipping publish."; exit 0 }
+          $releaseExists = ($LASTEXITCODE -eq 0)
           $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"; $portable = "source/dist/ShellHunt-Portable-$version-Windows-x64.zip"
           $notes = @"
-          ## ShellHunt-Pro v5.7.6 — Windows Desktop
+          ## ShellHunt-Pro v5.7.7 — Windows Desktop
 
           Defensive multi-language web-shell detection and static security analysis.
 
-          ### What's new in v5.7.6
-          - In-app update: new versions download inside the app (progress + cancel, SHA-256 verified) and upgrade your existing install in place — no uninstall, no manual re-download; settings kept. Install v5.7.6 once, every update after that is in-app
-          - New ultra-professional logo: dark tile, red-blue neon rim, bold shield + hooded analyst + white magnifier, crisp at every size
-          - Professional card scan report with 🔥 Damage/Risk, 🎯 Possible Attacks, 🛡️ How to Defend/Fix, ✅ Benefit of Fixing (from v5.7.5)
-          - Error-free install with ALL installer tasks pre-ticked (from v5.7.4); install/uninstall + startup fixes from v5.7.3 included
-          - Frontend security: remote URL scan (headers, TLS, cookies, redirects, mixed content, hidden spam, defacement, script inventory) + deep JavaScript analysis (miners, skimmers, obfuscation, exfiltration)
-          - Backend ultra strong: multi-language web-shell scanning, AST/taint, YARA-style rules, deobfuscation, WordPress checks, quarantine, signature database
-          - 229 tests passing, with GUI/installer version parity verified in CI
+          ### What's new in v5.7.7
+          - Domain + SSL expiry fact cards in the frontend report (RDAP registration expiry, days left, registrar), spaced severity pills, Overview reflects frontend scans with real data
+          - Scrollable Quick User Guide (Help/About) that fits any screen/DPI with always-visible Close; update + integrity dialogs scroll too
+          - Fixed "Toast already deleted" error when changing Settings (theme/accent) — root-cause lifecycle guard
+          - New ultra-professional red-blue neon logo now truly in the app sidebar, installer, shortcuts and taskbar (v5.7.6 assets predated the logo merge)
+          - Brand title readable on light theme; in-app update from v5.7.6 upgrades you here with one click — no uninstall, no manual download
+          - Professional card scan report with 🔥 Damage/Risk, 🎯 Possible Attacks, 🛡️ How to Defend/Fix, ✅ Benefit of Fixing
+          - Frontend security: remote URL scan + deep JavaScript analysis; backend ultra strong web-shell scanning, AST/taint, YARA-style rules, WordPress checks, quarantine
+          - 244 tests passing, GUI/installer version parity verified in CI
 
           ### Download
-          Run ShellHunt-Setup-5.7.6-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-5.7.6-Windows-x64.zip and run ShellHunt.exe.
+          Run ShellHunt-Setup-5.7.7-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-5.7.7-Windows-x64.zip and run ShellHunt.exe.
 
           > SmartScreen note: this installer is unsigned (not yet code-signed), so Windows may warn — click More info > Run anyway. Only download from this official repository. Code signing is planned as the project grows.
           "@
           $notes | Out-File -FilePath release-notes.md -Encoding utf8
-          gh release create $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md --latest $installer $portable source/dependency-license-audit.txt
-          if ($LASTEXITCODE -ne 0) {
+          if ($releaseExists) {
+            # Never leave stale assets: refresh files + notes from this build.
             gh release upload $tag --repo "${{ github.repository }}" --clobber $installer $portable source/dependency-license-audit.txt
+            gh release edit $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md --latest
+          } else {
+            gh release create $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md --latest $installer $portable source/dependency-license-audit.txt
           }
-          if ($tag -eq "v5.7.6") {
+          if ($tag -eq "v5.7.7") {
             # Keep only latest + previous two releases visible
-            # (v5.7.6, v5.7.5, v5.7.4): remove v5.7.3.
-            gh release delete v5.7.3 --repo "${{ github.repository }}" --yes --cleanup-tag
-            Write-Host "Removed old v5.7.3 release (exit $LASTEXITCODE)."
+            # (v5.7.7, v5.7.6, v5.7.5): remove v5.7.4.
+            gh release delete v5.7.4 --repo "${{ github.repository }}" --yes --cleanup-tag
+            Write-Host "Removed old v5.7.4 release (exit $LASTEXITCODE)."
           }
