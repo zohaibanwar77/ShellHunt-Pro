@@ -24,6 +24,30 @@ jobs:
           cp -a archive/*/. source/
         working-directory: .
 
+      - name: Restore export-ignored tests (zipball strips them via .gitattributes)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request
+          repo = "${{ github.repository }}"; sha = "${{ github.sha }}"; tok = os.environ["GH_TOKEN"]
+          def get(url, raw=False):
+              req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github.raw" if raw else "application/vnd.github+json"})
+              return urllib.request.urlopen(req).read()
+          tree = json.loads(get(f"https://api.github.com/repos/{repo}/git/trees/{sha}?recursive=1"))
+          count = 0
+          for item in tree.get("tree", []):
+              path = item["path"]
+              if item["type"] == "blob" and (path.startswith("tests/") or path.startswith("lab_webroot/")):
+                  data = get(f"https://api.github.com/repos/{repo}/contents/{path}?ref={sha}", raw=True)
+                  dest = os.path.join("source", path)
+                  os.makedirs(os.path.dirname(dest), exist_ok=True)
+                  open(dest, "wb").write(data); count += 1
+          print(f"Restored {count} export-ignored files")
+          assert count > 0, "No test files restored"
+          PYEOF
+        working-directory: .
+
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python-version }}
@@ -44,6 +68,30 @@ jobs:
           mkdir archive source
           unzip -q source.zip -d archive
           cp -a archive/*/. source/
+        working-directory: .
+
+      - name: Restore export-ignored tests (zipball strips them via .gitattributes)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 - <<'PYEOF'
+          import json, os, urllib.request
+          repo = "${{ github.repository }}"; sha = "${{ github.sha }}"; tok = os.environ["GH_TOKEN"]
+          def get(url, raw=False):
+              req = urllib.request.Request(url, headers={"Authorization": f"Bearer {tok}", "Accept": "application/vnd.github.raw" if raw else "application/vnd.github+json"})
+              return urllib.request.urlopen(req).read()
+          tree = json.loads(get(f"https://api.github.com/repos/{repo}/git/trees/{sha}?recursive=1"))
+          count = 0
+          for item in tree.get("tree", []):
+              path = item["path"]
+              if item["type"] == "blob" and (path.startswith("tests/") or path.startswith("lab_webroot/")):
+                  data = get(f"https://api.github.com/repos/{repo}/contents/{path}?ref={sha}", raw=True)
+                  dest = os.path.join("source", path)
+                  os.makedirs(os.path.dirname(dest), exist_ok=True)
+                  open(dest, "wb").write(data); count += 1
+          print(f"Restored {count} export-ignored files")
+          assert count > 0, "No test files restored"
+          PYEOF
         working-directory: .
       - uses: actions/setup-python@v7
         with:
