@@ -11,7 +11,11 @@
   no uninstall, no manual re-download; settings/shortcuts kept.
   Portable copies download the new portable zip to Downloads instead.
   Offline/cancel/failure paths are graceful and change nothing.
-- 228 tests passing (9 new regression tests).
+- New ultra-professional logo: dark rounded tile, red-blue neon rim,
+  bold gradient shield with red accent, hooded analyst, thick white
+  magnifier — crisp 16px taskbar to large installer artwork, applied
+  to app/installer/wizard/shortcuts/website/README/portfolio.
+- 229 tests passing (10 new regression tests).
 
 ## v5.7.5 — Professional card scan report
 

@@ -1,5 +1,7 @@
 # ShellHunt-Pro
 
+<p align="center"><img src="assets/shellhunt-pro-mark.svg" width="120" alt="ShellHunt-Pro logo"></p>
+
 **Defensive multi-language web shell scanner (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby, Go) — static security analysis for Windows, Linux and macOS.**
 
 ShellHunt-Pro is a free, open-source defensive security tool that recursively inspects supported files for suspicious indicators, with a Windows desktop GUI (English/Urdu), a CLI with CI `--fail-on` exit codes, PDF/HTML/JSON/TXT/SARIF reports, signature database with verified auto-update, and optional quarantine with restore. Scanning is read-only: scanned content is read as data and never executed; files are only moved if you explicitly run quarantine.
@@ -16,7 +18,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 
 > **Current version: v5.7.6** — the latest published release, with the Windows installer on the
 > [v5.7.6 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.6)
-> (**228 tests passing**). Only the latest release and the previous two versions are kept on the
+> (**229 tests passing**). Only the latest release and the previous two versions are kept on the
 > [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases).
 > Full version history: [CHANGELOG.md](CHANGELOG.md).
 
@@ -33,7 +35,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
   Fixing — in both the Frontend Scan page and backend finding details,
   replacing the old plain-text wall. Sidebar scan status now also
   updates after a frontend scan. Installer tasks stay pre-ticked.
-  228 tests passing.
+  229 tests passing.
 
 **Frontend security (v5.6 + v5.7) — backend AND frontend, ultra level:**
 
@@ -59,7 +61,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - Plus the responsive GUI/installer layout for any screen/DPI, and
   everything from v5.5.0: command palette, themes, quarantine,
   signature database, AST + taint, YARA-style rules, deobfuscation,
-  WordPress checks, PDF/SARIF reports. 228 tests passing.
+  WordPress checks, PDF/SARIF reports. 229 tests passing.
 
 ## Features
 

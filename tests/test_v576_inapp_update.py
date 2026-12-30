@@ -143,3 +143,19 @@ class InAppUpdateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class LogoRedesignTests(unittest.TestCase):
+    def test_new_logo_everywhere(self):
+        gui = (ROOT / "shellhunt_gui.py").read_text(encoding="utf-8")
+        self.assertIn("v5.7.6 redesign", gui)
+        self.assertIn("#ff2d55", gui)  # red accent, red-blue neon
+        svg = (ROOT / "assets" / "shellhunt-pro-mark.svg").read_text()
+        self.assertIn("#ff2d55", svg)
+        self.assertIn("viewBox=\"0 0 150 150\"", svg)
+        site = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
+        self.assertIn("#ff2d55", site)  # inline logo + favicon
+        self.assertTrue((ROOT / "docs" / "images" /
+                         "shellhunt-logo.svg").exists())
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertIn("assets/shellhunt-pro-mark.svg", readme)
