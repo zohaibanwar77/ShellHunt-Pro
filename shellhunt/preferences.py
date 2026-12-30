@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 SETTINGS_DIR = Path.home() / ".shellhunt"
+LOG_FILE = SETTINGS_DIR / "shellhunt.log"
 SETTINGS_FILE = SETTINGS_DIR / "settings.json"
 BACKUP_FILE = Path.home() / "Documents" / "ShellHunt-Settings-Backup.json"
 RELEASES_API = ("https://api.github.com/repos/zohaibanwar77/ShellHunt-Pro"
@@ -32,8 +33,39 @@ DEFAULTS = {
 }
 
 
+def ensure_settings_dir(path: Path | None = None) -> Path:
+    """Create ~/.shellhunt safely on first run (paths may contain spaces).
+
+    Never raises: if the folder cannot be created the app must still open
+    with in-memory defaults instead of dying silently.
+    """
+    target = Path(path or SETTINGS_DIR)
+    try:
+        target.mkdir(parents=True, exist_ok=True)
+    except Exception:
+        pass
+    return target
+
+
+def write_crash_log(message: str, path: Path | None = None) -> Path | None:
+    """Append a timestamped line to ~/.shellhunt/shellhunt.log.
+
+    Best-effort only; logging must never crash the app it is diagnosing.
+    """
+    target = Path(path or LOG_FILE)
+    try:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        stamp = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        with target.open("a", encoding="utf-8") as handle:
+            handle.write(f"{stamp} {message}\n")
+        return target
+    except Exception:
+        return None
+
+
 def load_settings(path: Path | None = None) -> dict:
     """Load settings merged over defaults; never raises on bad files."""
+    ensure_settings_dir(Path(path).parent if path else None)
     settings = dict(DEFAULTS)
     settings["recent_folders"] = []
     settings["recent_scans"] = []
