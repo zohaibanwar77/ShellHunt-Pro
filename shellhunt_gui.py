@@ -1511,11 +1511,23 @@ class ShellHuntWindow(QMainWindow):
         worker.finished.connect(self._update_thread.quit)
         worker.finished.connect(worker.deleteLater)
         self._update_thread.finished.connect(self._update_thread.deleteLater)
+        self._update_thread.finished.connect(
+            lambda thread=self._update_thread:
+            self._update_thread_finished(thread))
         self._update_worker = worker
         self._update_thread.start()
 
+    def _update_thread_finished(self, thread):
+        # Clear references only after the QThread has fully finished.
+        # Dropping the last reference while it is still running makes Qt
+        # abort the whole process (app vanished ~4-5s after opening).
+        if getattr(self, "_update_thread", None) is thread:
+            self._update_thread = None
+            self._update_worker = None
+
     def _update_checked(self, result):
-        self._update_thread = None
+        # Do NOT clear self._update_thread here: the worker has emitted
+        # finished but its QThread may still be running (see above).
         if result.get("update_available"):
             latest = result["latest"]
             self.show_toast("Update available",
@@ -2912,8 +2924,19 @@ ShellHunt reads supported files only. It does not execute, edit, delete, or quar
 
 
 def _friendly_excepthook(exc_type, exc, tb):
+    # Log first (so a silent vanish leaves evidence), then tell the user.
     try:
-        QMessageBox.critical(None, "ShellHunt — Something went wrong", f"{exc}\nPlease check the folder/permissions and try again. The app will stay open.")
+        import traceback
+        prefs.write_crash_log(
+            "Unhandled error:\n" + "".join(
+                traceback.format_exception(exc_type, exc, tb)))
+    except Exception:
+        pass
+    try:
+        QMessageBox.critical(
+            None, "ShellHunt — Something went wrong",
+            f"{exc}\n\nDetails were saved to "
+            f"{prefs.LOG_FILE}. The app will stay open.")
     except Exception:
         pass
 def main(argv=None):
