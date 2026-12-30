@@ -5,7 +5,7 @@
 ; Artwork in assets/generated is produced by scripts/make_icon.py from the
 ; GUI brand mark before this script runs (see windows-build.yml).
 #define AppName "ShellHunt Desktop"
-#define AppVersion "5.7.3"
+#define AppVersion "5.7.4"
 #define AppPublisher "Zohaib Anwar"
 #define AppExeName "ShellHunt.exe"
 
@@ -60,7 +60,7 @@ Name: "{autodesktop}\ShellHunt Desktop"; Filename: "{app}\{#AppExeName}"; Tasks:
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Additional shortcuts:"
 Name: "startmenuicon"; Description: "Create Start Menu shortcuts (app, update check, user guide)"; GroupDescription: "Additional shortcuts:"
 Name: "contextmenu"; Description: "Add 'Scan with ShellHunt' to the folder right-click menu"; GroupDescription: "Windows Explorer integration:"
-Name: "fileassoc"; Description: "Offer ShellHunt in 'Open with' for script files (.php, .asp, .jsp, .js, .py, .rb, .go, .ps1)"; GroupDescription: "Windows Explorer integration:"; Flags: unchecked
+Name: "fileassoc"; Description: "Offer ShellHunt in 'Open with' for script files (.php, .asp, .jsp, .js, .py, .rb, .go, .ps1)"; GroupDescription: "Windows Explorer integration:"
 
 [Registry]
 ; Folder right-click: scan this folder (GUI receives the path argument).

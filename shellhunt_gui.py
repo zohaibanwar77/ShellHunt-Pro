@@ -1198,6 +1198,9 @@ class ShellHuntWindow(QMainWindow):
         if not url:
             self.frontend_status.setText("Enter a website URL first.")
             return
+        if (getattr(self, "_frontend_thread", None) is not None
+                and self._frontend_thread.isRunning()):
+            return
         self.frontend_scan_button.setEnabled(False)
         self.frontend_status.setText(f"Scanning {url} … (fetching page + scripts, no JS execution)")
         self._frontend_thread = QThread()
@@ -1208,7 +1211,22 @@ class ShellHuntWindow(QMainWindow):
         self._frontend_worker.failed.connect(self._frontend_failed)
         self._frontend_worker.finished.connect(self._frontend_thread.quit)
         self._frontend_worker.failed.connect(self._frontend_thread.quit)
+        self._frontend_worker.finished.connect(self._frontend_worker.deleteLater)
+        self._frontend_worker.failed.connect(self._frontend_worker.deleteLater)
+        self._frontend_thread.finished.connect(self._frontend_thread.deleteLater)
+        self._frontend_thread.finished.connect(
+            lambda thread=self._frontend_thread:
+            self._frontend_thread_finished(thread))
         self._frontend_thread.start()
+
+    def _frontend_thread_finished(self, thread):
+        # Clear references only after the QThread has fully finished;
+        # dropping the last reference while it is still running makes
+        # Qt abort the whole process (same class as the v5.7.3
+        # update-thread crash).
+        if getattr(self, "_frontend_thread", None) is thread:
+            self._frontend_thread = None
+            self._frontend_worker = None
 
     def _frontend_done(self, report):
         from shellhunt.frontend import format_frontend_text

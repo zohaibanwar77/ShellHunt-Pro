@@ -1,5 +1,20 @@
 # Changelog
 
+## v5.7.4 — Error-free install: every task pre-ticked + full audit
+
+- Installer: ALL additional tasks are now ticked by default — desktop
+  shortcut, Start Menu shortcuts, folder right-click "Scan with
+  ShellHunt", and "Offer ShellHunt in 'Open with' for script files"
+  (previously the last one shipped unticked and had to be ticked by
+  hand during setup).
+- Full error audit: hardened the frontend URL scan thread lifecycle
+  (references now clear only when the QThread has fully finished, and
+  a second scan cannot start while one is running — same crash class
+  as the v5.7.3 auto-update thread fix).
+- Installer script re-audited: every constant valid, settings
+  backup/restore defensive, profile paths with spaces handled.
+- 213 tests passing (6 new regression tests).
+
 ## v5.7.3 — Bug-fix release: installer + startup crash
 
 - Fixed install AND uninstall aborting with Inno Setup
