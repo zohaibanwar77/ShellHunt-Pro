@@ -1,5 +1,18 @@
 # Changelog
 
+## v5.7.6 — In-app update
+
+- Update from inside the tool: on startup and via Settings/Help
+  "Check for updates", a new release shows a professional dialog
+  (current → new version, release highlights, Update Now / Later).
+- Update Now downloads the installer in-app with progress + cancel,
+  verifies size and GitHub SHA-256 digest, then launches it and closes
+  the app so the existing install upgrades in place (same AppId) —
+  no uninstall, no manual re-download; settings/shortcuts kept.
+  Portable copies download the new portable zip to Downloads instead.
+  Offline/cancel/failure paths are graceful and change nothing.
+- 228 tests passing (9 new regression tests).
+
 ## v5.7.5 — Professional card scan report
 
 - Scan reports redesigned: summary header with severity pills, each
