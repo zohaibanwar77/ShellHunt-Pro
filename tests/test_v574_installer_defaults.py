@@ -1,11 +1,11 @@
-"""v5.7.4 regression tests: installer defaults + frontend thread audit.
+"""v5.7.5 regression tests: installer defaults + frontend thread audit.
 
 Zohaib's instruction (2026-12-30): during install, everything necessary
 must already be ticked by default — he had to tick the last
 "Offer ShellHunt in 'Open with' for script files" checkbox himself
 because the fileassoc task carried Flags: unchecked.
 
-Full error audit for v5.7.4 also found the frontend URL scan thread
+Full error audit for v5.7.5 also found the frontend URL scan thread
 had the same lifecycle risk class as the v5.7.3 update-thread crash:
 starting a second frontend scan overwrote self._frontend_thread while
 the previous QThread could still be quitting, dropping its last
@@ -59,17 +59,17 @@ class VersionParityV574Tests(unittest.TestCase):
     def test_version_574_everywhere_in_repo(self):
         version = (ROOT / "shellhunt" / "_version.py").read_text(
             encoding="utf-8")
-        self.assertIn('__version__ = "5.7.4"', version)
+        self.assertIn('__version__ = "5.7.5"', version)
         iss = (ROOT / "installer" / "ShellHunt.iss").read_text(
             encoding="utf-8")
-        self.assertIn('#define AppVersion "5.7.4"', iss)
+        self.assertIn('#define AppVersion "5.7.5"', iss)
 
     def test_hero_dashboard_v574_exists(self):
-        hero = ROOT / "docs" / "images" / "shellhunt-dashboard-v5.7.4.svg"
+        hero = ROOT / "docs" / "images" / "shellhunt-dashboard-v5.7.5.svg"
         self.assertTrue(hero.exists())
         text = hero.read_text(encoding="utf-8")
-        self.assertIn("v5.7.4", text)
-        self.assertIn("213 tests", text)
+        self.assertIn("v5.7.5", text)
+        self.assertIn("219 tests", text)
 
 
 if __name__ == "__main__":

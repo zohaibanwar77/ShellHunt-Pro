@@ -1,5 +1,16 @@
 # Changelog
 
+## v5.7.5 — Professional card scan report
+
+- Scan reports redesigned: summary header with severity pills, each
+  finding its own severity-colored card (title, evidence, why) with
+  clear icon sections — 🔥 Damage / Risk, 🎯 Possible Attacks,
+  🛡️ How to Defend / Fix, ✅ Benefit of Fixing — in the Frontend Scan
+  page and backend finding-details dialog. No more plain-text wall.
+- Fixed sidebar still saying "No scan yet" after a completed frontend
+  scan (only backend scans updated the shared status before).
+- 219 tests passing (6 new regression tests).
+
 ## v5.7.4 — Error-free install: every task pre-ticked + full audit
 
 - Installer: ALL additional tasks are now ticked by default — desktop

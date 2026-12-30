@@ -1229,14 +1229,33 @@ class ShellHuntWindow(QMainWindow):
             self._frontend_worker = None
 
     def _frontend_done(self, report):
-        from shellhunt.frontend import format_frontend_text
+        from datetime import datetime
+        from shellhunt.report_html import format_frontend_html
         self.frontend_scan_button.setEnabled(True)
         s = report["summary"]
         self.frontend_status.setText(
             f"Done: HTTP {report['status']} — Critical {s['critical']} · High {s['high']} · "
             f"Medium {s['medium']} · Low {s['low']} · Info {s['info']}")
-        self.frontend_report.setPlainText(format_frontend_text(report))
+        # Professional card report: every finding shows damage, possible
+        # attacks, how to defend and benefit as clear sections.
+        self.frontend_report.setHtml(format_frontend_html(report))
         self._last_frontend_report = report
+        # Sidebar/status fix (v5.7.5): a completed frontend scan must
+        # update the shared scan status. Before, only backend file
+        # scans set last_scan_at, so the sidebar kept saying
+        # "No scan yet" after a frontend scan.
+        self.last_scan_at = datetime.now()
+        stamp = f"Today, {self.last_scan_at:%I:%M %p}"
+        total_findings = sum(s.values())
+        self.dashboard_status.setText(
+            f"●  LOCAL  |  READ-ONLY  |  Last scan: {stamp}")
+        self.system_title.setText(
+            "⚠  Review frontend findings" if (s["critical"] or s["high"])
+            else "◈  Last scan complete")
+        self.system_detail.setText(
+            f"Last scan: {stamp}\nFrontend: {report['final_url']}\n"
+            f"{total_findings} finding(s) — Medium {s['medium']} · "
+            f"Low {s['low']} · Info {s['info']}")
 
     def _frontend_failed(self, message):
         self.frontend_scan_button.setEnabled(True)
@@ -2856,7 +2875,8 @@ class ShellHuntWindow(QMainWindow):
         _fit_to_screen(dialog, 760, 620)
         layout = QVBoxLayout(dialog)
         body = QTextBrowser()
-        body.setPlainText("\n".join(details) or "No additional details.")
+        from shellhunt.report_html import format_backend_finding_html
+        body.setHtml(format_backend_finding_html(result))
         layout.addWidget(body, 3)
         first_line = next((f.line for f in result.findings if f.line), None)
         if self.scan_root is not None:
