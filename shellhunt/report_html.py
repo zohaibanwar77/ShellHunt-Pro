@@ -53,17 +53,31 @@ def _e(value) -> str:
     return html.escape(str(value or ""))
 
 
+def _section_row(icon_title, color, body_html):
+    # Qt rich text paints div backgrounds only behind text lines,
+    # leaving dark bands across the card (v5.7.9). Table cells paint
+    # their full area, so every section is a table row instead.
+    return (
+        '<table width="100%" cellspacing="0" cellpadding="8" '
+        'style="margin-top:8px"><tr>'
+        f'<td width="4" bgcolor="{color}"></td>'
+        f'<td bgcolor="#0b1730"><b><font color="{color}">{icon_title}'
+        f'</font></b><br>{body_html}</td></tr></table>')
+
+
 def _sections(impact="", attacks=None, defense="", benefit="") -> str:
     parts = []
     if impact:
-        parts.append(f'<div class="section damage"><h3>🔥 Damage / Risk</h3>{_e(impact)}</div>')
+        parts.append(_section_row("🔥 Damage / Risk", "#ff7a93", _e(impact)))
     if attacks:
-        items = "".join(f"<li>{_e(a)}</li>" for a in attacks)
-        parts.append(f'<div class="section attacks"><h3>🎯 Possible Attacks</h3><ul>{items}</ul></div>')
+        items = "<br>".join(f"•&nbsp;{_e(a)}" for a in attacks)
+        parts.append(_section_row("🎯 Possible Attacks", "#ffb35c", items))
     if defense:
-        parts.append(f'<div class="section defend"><h3>🛡️ How to Defend / Fix</h3>{_e(defense)}</div>')
+        parts.append(_section_row("🛡️ How to Defend / Fix", "#4fe3b1",
+                                  _e(defense)))
     if benefit:
-        parts.append(f'<div class="section benefit"><h3>✅ Benefit of Fixing</h3>{_e(benefit)}</div>')
+        parts.append(_section_row("✅ Benefit of Fixing", "#7dd7ff",
+                                  _e(benefit)))
     return "".join(parts)
 
 
@@ -71,16 +85,24 @@ def finding_card(severity, title, evidence="", why="", impact="",
                  attacks=None, defense="", benefit="") -> str:
     sev = str(severity or "info").lower()
     color = SEVERITY_COLORS.get(sev, "#20c8ff")
-    body = [f'<div class="card" style="border-left-color:{color}">',
-            f'<span class="badge" style="background:{color}">{_e(sev.upper())}</span>',
-            f'<div class="title">{_e(title)}</div>']
+    inner = [f'<b><font color="{color}">■ {_e(sev.upper())}</font></b>',
+             f'<br><b><font size="4">{_e(title)}</font></b>']
     if evidence:
-        body.append(f'<div class="evidence"><span class="label">Evidence:</span> {_e(evidence)}</div>')
+        inner.append(
+            '<table width="100%" cellspacing="0" cellpadding="8" '
+            'style="margin-top:8px"><tr><td bgcolor="#08101f">'
+            f'<b><font color="#2de2ff">Evidence:</font></b> '
+            f'<font face="Consolas,monospace">{_e(evidence)}</font>'
+            '</td></tr></table>')
     if why:
-        body.append(f'<p><span class="label">Why it matters:</span> {_e(why)}</p>')
-    body.append(_sections(impact, attacks, defense, benefit))
-    body.append("</div>")
-    return "".join(body)
+        inner.append(f'<p><b><font color="#2de2ff">Why it matters:</font>'
+                     f'</b> {_e(why)}</p>')
+    inner.append(_sections(impact, attacks, defense, benefit))
+    return ('<table width="100%" cellspacing="0" cellpadding="12" '
+            'style="margin-bottom:14px"><tr>'
+            f'<td width="6" bgcolor="{color}"></td>'
+            f'<td bgcolor="#0e1830">{"".join(inner)}</td>'
+            '</tr></table>')
 
 
 def _expiry_fact(label, info, missing):
@@ -130,12 +152,12 @@ def format_frontend_html(report: dict) -> str:
         defense=f.get("defense") or f.get("fix", ""),
         benefit=f.get("benefit", "")) for f in report["findings"])
     if not report["findings"]:
-        cards = ('<div class="card"><div class="title">✅ No findings</div>'
-                 'Nothing suspicious was detected in this frontend scan.</div>')
+        cards = finding_card("info", "✅ No findings",
+                             why="Nothing suspicious was detected in this frontend scan.")
     return (f"<html><head><style>{_STYLE}</style></head><body>"
             f"<h1>🌐 Frontend Security Report</h1>"
             f'<p class="sub">{_e(report["final_url"])}</p>'
-            f'<div class="summary">{facts}{pills}</div>{cards}'
+            f'<table width="100%" cellspacing="0" cellpadding="12" style="margin-bottom:14px"><tr><td bgcolor="#101c38">{facts}{pills}</td></tr></table>{cards}'
             f'<p class="muted">Limitations: {_e(" ".join(report.get("limitations", [])))}</p>'
             f"</body></html>")
 
@@ -157,16 +179,16 @@ def format_backend_finding_html(result) -> str:
             benefit="Removes the entry point, protects visitors and data, "
                     "and keeps search engines from blacklisting the site.")
     if not result.findings:
-        cards = ('<div class="card"><div class="title">✅ No indicators</div>'
-                 'No suspicious patterns were found in this file.</div>')
+        cards = finding_card("info", "✅ No indicators",
+                             why="No suspicious patterns were found in this file.")
     error = f'<p class="muted">Note: {_e(result.error)}</p>' if result.error else ""
     return (f"<html><head><style>{_STYLE}</style></head><body>"
             f"<h1>🛡️ Finding Report</h1>"
             f'<p class="sub">{_e(result.path)}</p>'
-            f'<div class="summary"><span class="label">Risk:</span> {_e(result.risk)}'
+            f'<table width="100%" cellspacing="0" cellpadding="12" style="margin-bottom:14px"><tr><td bgcolor="#101c38"><span class="label">Risk:</span> {_e(result.risk)}'
             f' &nbsp; <span class="label">Score:</span> {_e(result.score)}/100'
             f' &nbsp; <span class="label">Verdict:</span> {_e(getattr(result, "verdict", ""))}'
-            f'<br><span class="label">SHA-256:</span> {_e(result.sha256 or "Unavailable")}</div>'
+            f'<br><span class="label">SHA-256:</span> {_e(result.sha256 or "Unavailable")}</td></tr></table>'
             f"{cards}{error}</body></html>")
 
 
@@ -193,4 +215,4 @@ def format_frontend_finding_html(report: dict, finding: dict) -> str:
     return (f"<html><head><style>{_STYLE}</style></head><body>"
             f"<h1>🌐 Frontend Finding</h1>"
             f'<p class="sub">{_e(report.get("final_url", ""))}</p>'
-            f'<div class="summary">{facts}</div>{card}</body></html>')
+            f'<table width="100%" cellspacing="0" cellpadding="12" style="margin-bottom:14px"><tr><td bgcolor="#101c38">{facts}</td></tr></table>{card}</body></html>')

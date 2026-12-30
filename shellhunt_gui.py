@@ -598,13 +598,15 @@ class RiskTrendChart(QWidget):
         super().__init__(parent)
         self.values = []
         self.labels = []
+        self.axis = "Finding"
         self._hover = None
         self.setMinimumHeight(92)
         self.setMouseTracking(True)
 
-    def set_values(self, values, labels=None):
+    def set_values(self, values, labels=None, axis="Finding"):
         self.values = [max(0, min(100, int(v))) for v in values[:20]]
         self.labels = list(labels or [])[:20]
+        self.axis = axis or "Finding"
         self._hover = None
         self.update()
 
@@ -627,7 +629,7 @@ class RiskTrendChart(QWidget):
         nearest = min(range(len(points)), key=lambda i: abs(points[i].x() - pos.x()))
         if abs(points[nearest].x() - pos.x()) <= 24:
             self._hover = nearest
-            name = self.labels[nearest] if nearest < len(self.labels) else f"File {nearest + 1}"
+            name = self.labels[nearest] if nearest < len(self.labels) else f"{self.axis} {nearest + 1}"
             QToolTip.showText(event.globalPosition().toPoint(),
                               f"{name}\nRisk score: {self.values[nearest]}/100", self)
         else:
@@ -653,7 +655,7 @@ class RiskTrendChart(QWidget):
             painter.setPen(QPen(QColor("#1a3559"), 1, Qt.PenStyle.DashLine))
         if len(self.values) < 2:
             painter.setPen(QColor("#91a5c2"))
-            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "Run a scan to view file risk scores")
+            painter.drawText(rect, Qt.AlignmentFlag.AlignCenter, "Run a scan to view risk scores")
             painter.end()
             return
         points = []
@@ -705,8 +707,8 @@ class RiskTrendChart(QWidget):
         painter.drawText(box, Qt.AlignmentFlag.AlignCenter, label)
         painter.setFont(QFont("Segoe UI", 9))
         painter.setPen(QColor("#8298b8"))
-        painter.drawText(int(rect.left()), int(rect.bottom() + 21), "File 1")
-        tail = f"File {len(self.values)}  →"
+        painter.drawText(int(rect.left()), int(rect.bottom() + 21), f"{self.axis} 1")
+        tail = f"{self.axis} {len(self.values)}  →"
         painter.drawText(int(rect.right() - painter.fontMetrics().horizontalAdvance(tail)), int(rect.bottom() + 21), tail)
         painter.end()
 
@@ -834,13 +836,17 @@ class Toast(QFrame):
         self._timer.setSingleShot(True)
         self._timer.timeout.connect(self.dismiss)
 
-    def show_toast(self, duration_ms: int = 5200):
+    def show_toast(self, duration_ms: int = 5200, stack_offset: int = 0):
         parent = self.parentWidget()
         if parent is not None:
             self.setFixedWidth(max(220, min(340, parent.width() - 36)))
             self.adjustSize()
+            # Stack upward from above the status bar so toasts never
+            # sit on top of each other or clip card text beneath a
+            # translucent edge (v5.7.9); fully opaque background.
             self.move(max(8, parent.width() - self.width() - 18),
-                      max(8, parent.height() - self.height() - 54))
+                      max(8, parent.height() - self.height() - 54
+                          - stack_offset))
         self.show()
         self.raise_()
         self._timer.start(duration_ms)
@@ -972,7 +978,7 @@ class ShellHuntWindow(QMainWindow):
 
         sidebar = QFrame()
         sidebar.setObjectName("Sidebar")
-        sidebar.setFixedWidth(220)
+        sidebar.setFixedWidth(248)  # badge+dots must not clip Findings label (v5.7.9)
         self.sidebar = sidebar
         side = QVBoxLayout(sidebar)
         side.setContentsMargins(14, 16, 14, 14)
@@ -1104,8 +1110,9 @@ class ShellHuntWindow(QMainWindow):
         self.pages.addWidget(self._build_findings())
         self.pages.addWidget(_scrollable(self._build_settings()))
         self.pages.addWidget(_scrollable(self._build_frontend()))
-        self.page_opacity = QGraphicsOpacityEffect(self.pages)
-        self.pages.setGraphicsEffect(self.page_opacity)
+        # No graphics effect on the page stack: an opacity effect over
+        # scrollable pages makes Qt repaint stale pixels, so the old
+        # page ghosts over the new one during switches (v5.7.9 fix).
         self.ready_label = QLabel("●  Ready for Scan")
         self.ready_label.setStyleSheet("color:#19e39a; font-weight:700; padding-left:8px;")
         self.statusBar().addWidget(self.ready_label)
@@ -1248,15 +1255,13 @@ class ShellHuntWindow(QMainWindow):
         for nav_index, button in enumerate(
                 (self.dashboard_nav, self.scan_nav, self.results_nav, self.settings_nav, self.frontend_nav)):
             button.setChecked(nav_index == index)
-        if self.motion_enabled:
-            self.page_opacity.setOpacity(0.72)
-            animation = QPropertyAnimation(self.page_opacity, b"opacity", self)
-            animation.setDuration(230)
-            animation.setStartValue(0.72)
-            animation.setEndValue(1.0)
-            animation.setEasingCurve(QEasingCurve.Type.OutCubic)
-            animation.start()
-            self._page_animation = animation
+        # Clean instant switch (animations OFF and ON alike): fading a
+        # stacked scroll page caused ghost text overlap. Force a full
+        # repaint so no pixel of the previous page survives.
+        current = self.pages.currentWidget()
+        if current is not None:
+            current.update()
+        self.pages.update()
 
 
     def _build_frontend(self) -> QWidget:
@@ -1552,7 +1557,9 @@ class ShellHuntWindow(QMainWindow):
         self._toasts.append(toast)
         toast.destroyed.connect(
             lambda _obj=None, t=toast: self._forget_toast(t))
-        toast.show_toast()
+        offset = sum(t.height() + 10 for t in self._toasts[:-1]
+                     if _qt_alive(t) and t.isVisible())
+        toast.show_toast(stack_offset=offset)
         return toast
 
     def _forget_toast(self, toast):
@@ -2443,6 +2450,45 @@ class ShellHuntWindow(QMainWindow):
         panel_layout.addWidget(QLabel("ShellHunt reads supported script files only. It does not run, edit, or delete them."))
         panel_layout.addWidget(QLabel("💡 Tip: drag & drop a folder anywhere in this window, press Ctrl+K for the command palette, or use Recent (top bar) to rescan a previous folder."))
         layout.addWidget(panel)
+        info_row = QHBoxLayout()
+        info_row.setSpacing(14)
+        what = QFrame(); what.setObjectName("Panel")
+        what_box = QVBoxLayout(what)
+        what_box.addWidget(QLabel("🔎  What gets scanned"))
+        what_label = QLabel(
+            "PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby and Go "
+            "script files — static analysis only. Files are never executed, "
+            "edited or deleted, and nothing is uploaded.")
+        what_label.setObjectName("Muted"); what_label.setWordWrap(True)
+        what_box.addWidget(what_label)
+        for line in ("🟥  High (60–100): review first — likely shell/backdoor",
+                     "🟧  Medium (30–59): investigate the file and context",
+                     "🟩  Low (1–29): lower-priority indicator",
+                     "🛡️  Quarantine with backup from Findings right-click"):
+            lbl = QLabel(line); lbl.setObjectName("Muted"); lbl.setWordWrap(True)
+            what_box.addWidget(lbl)
+        what_box.addStretch()
+        info_row.addWidget(what, 1)
+        recent = QFrame(); recent.setObjectName("Panel")
+        recent_box = QVBoxLayout(recent)
+        recent_box.addWidget(QLabel("🕘  Recent folders"))
+        folders = [f for f in self.settings.get("recent_folders", []) if f][:4]
+        if folders:
+            for folder in folders:
+                btn = QPushButton(f"📁  {folder}")
+                btn.setToolTip("Select this folder for scanning")
+                btn.clicked.connect(
+                    lambda _c=False, f=folder: self.set_scan_folder(Path(f)))
+                recent_box.addWidget(btn)
+        else:
+            none_label = QLabel(
+                "No recent folders yet — browse once and your folders "
+                "will appear here for one-click rescans.")
+            none_label.setObjectName("Muted"); none_label.setWordWrap(True)
+            recent_box.addWidget(none_label)
+        recent_box.addStretch()
+        info_row.addWidget(recent, 1)
+        layout.addLayout(info_row)
         layout.addStretch()
         return page
 
@@ -3016,7 +3062,8 @@ class ShellHuntWindow(QMainWindow):
                                  f["severity"] == "Critical")])
             self.risk_trend.set_values(
                 fscores[:20],
-                [f["title"] for f in frontend["findings"][:20]])
+                [f["title"] for f in frontend["findings"][:20]],
+                axis="Finding")
             self.risk_donut.set_counts(risk_counts)
             risk_total = max(1, sum(risk_counts.values()))
             for name, count_label in self.risk_legend.items():
@@ -3083,7 +3130,7 @@ class ShellHuntWindow(QMainWindow):
         for card, name in ((self.card_high, "High"), (self.card_medium, "Medium"), (self.card_low, "Low")):
             card.set_value(risk_counts[name], share_text(risk_counts[name], len(flagged), "of flagged files"),
                            [r.score for r in flagged if r.risk == name])
-        self.risk_trend.set_values([r.score for r in flagged[:20]], [r.path for r in flagged[:20]])
+        self.risk_trend.set_values([r.score for r in flagged[:20]], [r.path for r in flagged[:20]], axis="File")
         self.risk_donut.set_counts(risk_counts)
         risk_total = max(1, sum(risk_counts.values()))
         for name, count_label in self.risk_legend.items():
