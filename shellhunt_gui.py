@@ -213,9 +213,9 @@ def donut_center_text(counts):
     values = [counts.get(k, 0) for k in ("High", "Medium", "Low")]
     total = sum(values)
     if not total:
-        return "0", "No scan yet"
+        return "0", "No scan"
     largest = ("High", "Medium", "Low")[values.index(max(values))]
-    return f"{100 * max(values) / total:.1f}%", f"{largest} Risk"
+    return f"{100 * max(values) / total:.0f}%", largest
 
 
 def severity_dot_text(name, count):
@@ -371,6 +371,7 @@ class MetricCard(QFrame):
         tile.setStyleSheet(f"background:rgba({c.red()},{c.green()},{c.blue()},38); color:{accent}; border:1px solid {accent}; border-radius:10px; font-size:18px; font-weight:800;")
         top.addWidget(tile)
         caption = QLabel(label)
+        self.caption = caption
         caption.setWordWrap(True)
         caption.setStyleSheet("color:#c7d5ea; font-size:12px; font-weight:650;")
         caption.setMinimumWidth(0)
@@ -402,6 +403,9 @@ class MetricCard(QFrame):
         self._pulse_timer.timeout.connect(self._pulse_tick)
         self._pulse_phase = 0.0
         self._base_style = ""
+
+    def set_caption(self, text):
+        self.caption.setText(text)
 
     def _count_tick(self):
         step = max(1, abs(self._target - self._displayed) // 6)
@@ -744,7 +748,11 @@ class RiskDonutChart(QWidget):
             painter.setFont(QFont("Segoe UI", font_size, QFont.Weight.ExtraBold))
         painter.drawText(inner.adjusted(0, -9, 0, -9),
                          Qt.AlignmentFlag.AlignCenter, percent)
-        painter.setFont(QFont("Segoe UI", max(7, int(size * 0.085)), QFont.Weight.Bold))
+        label_size = max(7, int(size * 0.085))
+        painter.setFont(QFont("Segoe UI", label_size, QFont.Weight.Bold))
+        while label_size > 6 and painter.fontMetrics().horizontalAdvance(label) > inner.width():
+            label_size -= 1
+            painter.setFont(QFont("Segoe UI", label_size, QFont.Weight.Bold))
         painter.setPen(QColor("#9aacc6"))
         painter.drawText(inner.adjusted(0, 11, 0, 11),
                          Qt.AlignmentFlag.AlignCenter, label)
@@ -1346,9 +1354,29 @@ class ShellHuntWindow(QMainWindow):
             "⚠  Review frontend findings" if (s["critical"] or s["high"])
             else "◈  Last scan complete")
         self.system_detail.setText(
-            f"Last scan: {stamp}\nFrontend: {report['final_url']}\n"
-            f"{total_findings} finding(s) — Medium {s['medium']} · "
-            f"Low {s['low']} · Info {s['info']}")
+            f"Last scan: {stamp}\n{total_findings} frontend finding(s)")
+        # Overview must reflect the frontend scan too (v5.7.7): real
+        # cards/donut/activity instead of "No scan yet" placeholders.
+        self._log_activity(
+            "🌐", f"Frontend scan — {report['final_url']} "
+                  f"({total_findings} findings)")
+        if report.get("domain"):
+            d = report["domain"]
+            self._log_activity(
+                "📅", f"Domain expires {d.get('expires')} "
+                      f"({d.get('days_left')} days)")
+        if report.get("tls"):
+            t = report["tls"]
+            self._log_activity(
+                "🔒", f"SSL expires {t.get('expires')} "
+                      f"({t.get('days_left')} days)")
+        self.refresh_summary()
+        # refresh_summary writes backend wording; restore frontend detail.
+        self.system_title.setText(
+            "⚠  Review frontend findings" if (s["critical"] or s["high"])
+            else "◈  Last scan complete")
+        self.system_detail.setText(
+            f"Last scan: {stamp}\n{total_findings} frontend finding(s)")
 
     def _frontend_failed(self, message):
         self.frontend_scan_button.setEnabled(True)
@@ -2944,6 +2972,79 @@ class ShellHuntWindow(QMainWindow):
         total = len(self.results)
         risk_counts = {name: sum(r.risk == name for r in flagged) for name in ("High", "Medium", "Low")}
         scores = [r.score for r in self.results]
+        frontend = getattr(self, "_last_frontend_report", None)
+        if not total and frontend:
+            # Frontend-only scan: Overview shows its real numbers.
+            fs = frontend["summary"]
+            risk_counts = {"High": fs["critical"] + fs["high"],
+                           "Medium": fs["medium"], "Low": fs["low"]}
+            weights = {"Critical": 100, "High": 80, "Medium": 50,
+                       "Low": 25, "Info": 10}
+            fscores = [weights.get(f["severity"], 10)
+                       for f in frontend["findings"]]
+            self.card_scanned.set_caption("Frontend Findings")
+            self.card_flagged.set_caption("URLs Scanned")
+            self.card_scanned.set_value(
+                sum(fs.values()), frontend["final_url"], fscores)
+            self.card_flagged.set_value(
+                1, f"HTTP {frontend['status']}", fscores)
+            for card, name in ((self.card_high, "High"),
+                               (self.card_medium, "Medium"),
+                               (self.card_low, "Low")):
+                card.set_value(risk_counts[name],
+                               share_text(risk_counts[name],
+                                          sum(fs.values()), "of findings"),
+                               [weights.get(f["severity"], 10)
+                                for f in frontend["findings"]
+                                if f["severity"] == name or
+                                (name == "High" and
+                                 f["severity"] == "Critical")])
+            self.risk_trend.set_values(
+                fscores[:20],
+                [f["title"] for f in frontend["findings"][:20]])
+            self.risk_donut.set_counts(risk_counts)
+            risk_total = max(1, sum(risk_counts.values()))
+            for name, count_label in self.risk_legend.items():
+                count = risk_counts[name]
+                count_label.setText(
+                    f"{count:,}  •  {100 * count / risk_total:.1f}%")
+            self.findings_badge.hide()
+            for name, dot in self.severity_dots.items():
+                dot.setText(severity_dot_text(name, risk_counts[name]))
+                dot.setVisible(True)
+            self.card_high.set_alert(risk_counts["High"] > 0)
+            if hasattr(self, "empty_state"):
+                self.empty_state.hide()
+            # Scan Report panel shows the frontend result, not a placeholder.
+            domain = frontend.get("domain") or {}
+            tls = frontend.get("tls") or {}
+            self.report_verdict.setText(
+                f"🌐 Frontend scan — {frontend['final_url']} · "
+                f"HTTP {frontend['status']} · {sum(fs.values())} finding(s)")
+            self.report_verdict.setStyleSheet(
+                "color:#a9e6ff; background:#0a2438; border:1px solid #1d5a7a;")
+            values = {
+                "scanned": "1 URL", "clean": "—",
+                "flagged": str(sum(fs.values())),
+                "indicators": str(sum(fs.values())),
+                "highest": ("Critical" if fs["critical"] else
+                            "High" if fs["high"] else
+                            "Medium" if fs["medium"] else "Low/Info"),
+                "average": "—", "duration": "—", "rules": "Frontend",
+            }
+            for key, text in values.items():
+                self.report_stats[key].setText(text)
+            self.report_meta.setText(
+                f"Domain expiry: {domain.get('expires', 'not available')} "
+                f"({domain.get('days_left', '?')} days)   •   "
+                f"SSL expiry: {tls.get('expires', 'not available')} "
+                f"({tls.get('days_left', '?')} days)   •   "
+                f"Critical {fs['critical']} / High {fs['high']} / "
+                f"Medium {fs['medium']} / Low {fs['low']} / Info {fs['info']}")
+            self.report_table.setRowCount(0)
+            return
+        self.card_scanned.set_caption("Files Scanned")
+        self.card_flagged.set_caption("Files with Indicators")
         self.card_scanned.set_value(total, "Supported files inspected" if total else "No scan yet", scores)
         self.card_flagged.set_value(len(flagged), share_text(len(flagged), total), [r.score for r in flagged])
         for card, name in ((self.card_high, "High"), (self.card_medium, "Medium"), (self.card_low, "Low")):
