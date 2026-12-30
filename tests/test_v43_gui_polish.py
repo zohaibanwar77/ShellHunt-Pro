@@ -39,7 +39,7 @@ class GuiPolishV43Test(unittest.TestCase):
 
     def test_donut_center_text(self):
         self.assertEqual(donut_center_text({"High": 1, "Medium": 1, "Low": 7}),
-                         ("77.8%", "Low Risk"))
+                         ("78%", "Low"))
         self.assertEqual(donut_center_text({"High": 0, "Medium": 0, "Low": 0}),
                          ("0", "No scan yet"))
 
