@@ -91,10 +91,10 @@ jobs:
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
-          name: ShellHunt-Windows-v5.7.0
+          name: ShellHunt-Windows-v5.7.1
           path: |
-            source/dist/installer/ShellHunt-Setup-5.7.0-Windows-x64.exe
-            source/dist/ShellHunt-Portable-5.7.0-Windows-x64.zip
+            source/dist/installer/ShellHunt-Setup-5.7.1-Windows-x64.exe
+            source/dist/ShellHunt-Portable-5.7.1-Windows-x64.zip
             source/dependency-license-audit.txt
           if-no-files-found: error
           retention-days: 30
@@ -110,18 +110,18 @@ jobs:
           $version = $tag.TrimStart('v')
           $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"; $portable = "source/dist/ShellHunt-Portable-$version-Windows-x64.zip"
           $notes = @"
-          ## ShellHunt-Pro v5.7.0 — Windows Desktop
+          ## ShellHunt-Pro v5.7.1 — Windows Desktop
 
           Defensive multi-language web-shell detection and static security analysis.
 
-          ### What's new in v5.7.0
+          ### What's new in v5.7.1
           - Frontend security (v5.6 + v5.7): remote URL scan in CLI (--url) and GUI Frontend Scan page — security headers, TLS, cookies, redirects, mixed content, hidden spam/SEO injection, defacement, external script inventory
           - Deep JavaScript analysis: crypto miners, card skimmers/Magecart, obfuscation, keyloggers, data exfiltration, suspicious redirects (local .js + inline/external scripts)
           - Backend stays ultra strong: multi-language web-shell scanning (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby, Go), AST/taint, YARA-style rules, deobfuscation, WordPress checks, quarantine, signature database
-          - 190 tests passing, with GUI/installer version parity verified in CI
+          - 197 tests passing, with GUI/installer version parity verified in CI
 
           ### Download
-          Run ShellHunt-Setup-5.7.0-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-5.7.0-Windows-x64.zip and run ShellHunt.exe.
+          Run ShellHunt-Setup-5.7.1-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-5.7.1-Windows-x64.zip and run ShellHunt.exe.
 
           > SmartScreen note: this installer is unsigned (not yet code-signed), so Windows may warn — click More info > Run anyway. Only download from this official repository. Code signing is planned as the project grows.
           "@
