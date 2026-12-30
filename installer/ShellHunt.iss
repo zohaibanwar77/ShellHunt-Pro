@@ -5,7 +5,7 @@
 ; Artwork in assets/generated is produced by scripts/make_icon.py from the
 ; GUI brand mark before this script runs (see windows-build.yml).
 #define AppName "ShellHunt Desktop"
-#define AppVersion "5.7.0"
+#define AppVersion "5.7.1"
 #define AppPublisher "Zohaib Anwar"
 #define AppExeName "ShellHunt.exe"
 
@@ -21,7 +21,8 @@ OutputDir=..\dist\installer
 OutputBaseFilename=ShellHunt-Setup-{#AppVersion}-Windows-x64
 Compression=lzma2
 SolidCompression=yes
-WizardStyle=modern
+WizardStyle=modern dynamic
+WizardSizePercent=110
 SetupIconFile=..\assets\generated\shellhunt.ico
 WizardImageFile=..\assets\generated\wizard.bmp
 WizardSmallImageFile=..\assets\generated\wizard-small.bmp
