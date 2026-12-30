@@ -91,10 +91,10 @@ jobs:
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
-          name: ShellHunt-Windows-v5.7.7
+          name: ShellHunt-Windows-v5.7.8
           path: |
-            source/dist/installer/ShellHunt-Setup-5.7.7-Windows-x64.exe
-            source/dist/ShellHunt-Portable-5.7.7-Windows-x64.zip
+            source/dist/installer/ShellHunt-Setup-5.7.8-Windows-x64.exe
+            source/dist/ShellHunt-Portable-5.7.8-Windows-x64.zip
             source/dependency-license-audit.txt
           if-no-files-found: error
           retention-days: 30
@@ -112,22 +112,21 @@ jobs:
           $releaseExists = ($LASTEXITCODE -eq 0)
           $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"; $portable = "source/dist/ShellHunt-Portable-$version-Windows-x64.zip"
           $notes = @"
-          ## ShellHunt-Pro v5.7.7 — Windows Desktop
+          ## ShellHunt-Pro v5.7.8 — Windows Desktop
 
           Defensive multi-language web-shell detection and static security analysis.
 
-          ### What's new in v5.7.7
-          - Domain + SSL expiry fact cards in the frontend report (RDAP registration expiry, days left, registrar), spaced severity pills, Overview reflects frontend scans with real data
-          - Scrollable Quick User Guide (Help/About) that fits any screen/DPI with always-visible Close; update + integrity dialogs scroll too
-          - Fixed "Toast already deleted" error when changing Settings (theme/accent) — root-cause lifecycle guard
-          - New ultra-professional red-blue neon logo now truly in the app sidebar, installer, shortcuts and taskbar (v5.7.6 assets predated the logo merge)
-          - Brand title readable on light theme; in-app update from v5.7.6 upgrades you here with one click — no uninstall, no manual download
-          - Professional card scan report with 🔥 Damage/Risk, 🎯 Possible Attacks, 🛡️ How to Defend/Fix, ✅ Benefit of Fixing
+          ### What's new in v5.7.8
+          - Unified Findings: frontend/URL findings now appear in the Findings table together with backend file findings — origin-labelled (File/URL), search + risk filter across both, double-click card detail with 🔥 damage, 🎯 attacks, 🛡️ defense, ✅ benefit + domain/SSL expiry, export includes frontend findings, professional empty state, sidebar badge matches the table
+          - Kali/Linux audit: exact apt setup (python3-venv + Qt/XCB libraries), launcher prefers .venv, source-run update via git pull — never the Windows installer on Linux
+          - Honest test count: 76 older plain-function tests were silently skipped by CI and now all run — 255 tests discovered and passing in CI
+          - In-app update from v5.7.6+ upgrades you here with one click — no uninstall, no manual download; settings kept
+          - Professional card scan report, domain + SSL expiry fact cards, scrollable Quick User Guide, new red-blue neon logo everywhere
           - Frontend security: remote URL scan + deep JavaScript analysis; backend ultra strong web-shell scanning, AST/taint, YARA-style rules, WordPress checks, quarantine
-          - 244 tests passing, GUI/installer version parity verified in CI
+          - 255 tests passing, GUI/installer version parity verified in CI
 
           ### Download
-          Run ShellHunt-Setup-5.7.7-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-5.7.7-Windows-x64.zip and run ShellHunt.exe.
+          Run ShellHunt-Setup-5.7.8-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-5.7.8-Windows-x64.zip and run ShellHunt.exe.
 
           > SmartScreen note: this installer is unsigned (not yet code-signed), so Windows may warn — click More info > Run anyway. Only download from this official repository. Code signing is planned as the project grows.
           "@
@@ -139,9 +138,9 @@ jobs:
           } else {
             gh release create $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md --latest $installer $portable source/dependency-license-audit.txt
           }
-          if ($tag -eq "v5.7.7") {
+          if ($tag -eq "v5.7.8") {
             # Keep only latest + previous two releases visible
-            # (v5.7.7, v5.7.6, v5.7.5): remove v5.7.4.
-            gh release delete v5.7.4 --repo "${{ github.repository }}" --yes --cleanup-tag
-            Write-Host "Removed old v5.7.4 release (exit $LASTEXITCODE)."
+            # (v5.7.8, v5.7.7, v5.7.6): remove v5.7.5.
+            gh release delete v5.7.5 --repo "${{ github.repository }}" --yes --cleanup-tag
+            Write-Host "Removed old v5.7.5 release (exit $LASTEXITCODE)."
           }
