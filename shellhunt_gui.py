@@ -42,6 +42,27 @@ APP_NAME = "ShellHunt Desktop"
 APP_VERSION = __version__
 
 
+def _scrollable(page):
+    """Wrap a page so small windows / high DPI scroll instead of clipping."""
+    scroll = QScrollArea()
+    scroll.setWidgetResizable(True)
+    scroll.setWidget(page)
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    scroll.setFrameShape(QFrame.Shape.NoFrame)
+    return scroll
+
+
+def _fit_to_screen(widget, width, height):
+    """Size a dialog/window to fit the available screen (any DPI)."""
+    screen = QGuiApplication.primaryScreen()
+    if screen is not None:
+        avail = screen.availableGeometry()
+        width = min(width, max(320, int(avail.width() * 0.94)))
+        height = min(height, max(240, int(avail.height() * 0.92)))
+    widget.setMinimumSize(min(320, width), min(240, height))
+    widget.resize(width, height)
+
+
 DARK_STYLE = """
 QWidget { background:#0a1020; color:#e7edf7; font-family:'Segoe UI','Arial',sans-serif; font-size:13px; }
 QMainWindow { background:#0a1020; }
@@ -87,7 +108,7 @@ QLabel#StatLabel { color:#8294ad; font-size:10px; font-weight:700; }
 QTableWidget#ReportTable { background:#081426; border:1px solid #1c3559; border-radius:9px; }
 QTableWidget#ReportTable::item { padding:4px 8px; }
 QScrollArea { border:0; background:transparent; }
-QPushButton#NavButton { background:transparent; color:#9aabc2; border:1px solid transparent; border-radius:9px; text-align:left; padding:12px 14px; font-weight:600; }
+QPushButton#NavButton { background:transparent; color:#9aabc2; border:1px solid transparent; border-radius:9px; text-align:left; padding:7px 12px; font-weight:600; }
 QPushButton#NavButton:hover { background:#14243a; color:#eaf2ff; }
 QPushButton#NavButton:checked { color:#fff; background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:1 #5228b8); border:1px solid #28baff; }
 QPushButton:disabled { color:#64748b; background:#131f31; border-color:#202e43; }
@@ -245,16 +266,24 @@ class GradientLabel(QLabel):
         self.setMinimumWidth(0)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
 
+    def sizeHint(self):
+        from PySide6.QtGui import QFontMetrics
+        font = QFont("Segoe UI", self._font_size, QFont.Weight.ExtraBold)
+        return QFontMetrics(font).size(0, self.text()) + type(self.minimumSize())(4, 12)
+
     def paintEvent(self, event):
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         size = self._font_size
         font = QFont("Segoe UI", size, QFont.Weight.ExtraBold)
-        while size > 10 and painter.fontMetrics().horizontalAdvance(self.text()) > self.width():
+        painter.setFont(font)
+        while size > 9 and painter.fontMetrics().horizontalAdvance(self.text()) > max(0, self.width() - 4):
             size -= 1
             font = QFont("Segoe UI", size, QFont.Weight.ExtraBold)
             painter.setFont(font)
-        _gradient_text(painter, self.rect(), self.text(), font, alignment=self._alignment)
+        text = painter.fontMetrics().elidedText(
+            self.text(), Qt.TextElideMode.ElideRight, max(0, self.width() - 4))
+        _gradient_text(painter, self.rect(), text, font, alignment=self._alignment)
         painter.end()
 
 
@@ -482,6 +511,10 @@ class BrandMark(QWidget):
         super().__init__(parent)
         self.setFixedSize(size, size)
 
+    def set_size(self, size):
+        if self.width() != size:
+            self.setFixedSize(size, size)
+
     def paintEvent(self, event):
         painter = QPainter(self)
         draw_brand_mark(painter, QRectF(self.rect()))
@@ -689,7 +722,7 @@ QLabel#StatLabel { color:#5a6f8c; font-size:10px; font-weight:700; }
 QTableWidget, QTableWidget#ReportTable { background:#ffffff; alternate-background-color:#f2f6fc; color:#1d3350; border:1px solid #c3d2e6; border-radius:11px; gridline-color:#dbe5f2; selection-background-color:#cfe4fb; }
 QHeaderView::section { background:#e3ebf7; color:#33465f; padding:12px 10px; border:0; border-bottom:1px solid #c3d2e6; font-weight:700; }
 QTableWidget::item { padding:9px; border-bottom:1px solid #e2eaf5; }
-QPushButton#NavButton { background:transparent; color:#42597a; border:1px solid transparent; border-radius:9px; text-align:left; padding:12px 14px; font-weight:600; }
+QPushButton#NavButton { background:transparent; color:#42597a; border:1px solid transparent; border-radius:9px; text-align:left; padding:7px 12px; font-weight:600; }
 QPushButton#NavButton:hover { background:#d3e2f5; color:#0b1c33; }
 QPushButton#NavButton:checked { color:#fff; background:qlineargradient(x1:0,y1:0,x2:1,y2:0,stop:0 #087fca,stop:1 #5228b8); border:1px solid #28baff; }
 QPushButton:disabled { color:#93a7c0; background:#e6edf6; border-color:#cfdaea; }
@@ -720,7 +753,7 @@ class Toast(QFrame):
         body.setWordWrap(True)
         box.addWidget(head)
         box.addWidget(body)
-        self.setFixedWidth(340)
+        self.setFixedWidth(340)  # clamped to parent in show_at
         self.adjustSize()
         self._timer = QTimer(self)
         self._timer.setSingleShot(True)
@@ -729,8 +762,10 @@ class Toast(QFrame):
     def show_toast(self, duration_ms: int = 5200):
         parent = self.parentWidget()
         if parent is not None:
-            self.move(parent.width() - self.width() - 18,
-                      parent.height() - self.height() - 54)
+            self.setFixedWidth(max(220, min(340, parent.width() - 36)))
+            self.adjustSize()
+            self.move(max(8, parent.width() - self.width() - 18),
+                      max(8, parent.height() - self.height() - 54))
         self.show()
         self.raise_()
         self._timer.start(duration_ms)
@@ -747,7 +782,7 @@ class CommandPalette(QDialog):
         super().__init__(parent)
         self.setWindowTitle("Command Palette")
         self.setModal(True)
-        self.resize(560, 420)
+        _fit_to_screen(self, 560, 420)
         self._commands = commands
         self._visible = list(commands)
         self.chosen = None
@@ -792,8 +827,9 @@ class ShellHuntWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         self.setWindowTitle(f"{APP_NAME}  •  v{APP_VERSION}")
-        self.resize(1280, 800)
-        self.setMinimumSize(900, 600)
+        self.setMinimumSize(760, 480)
+        _fit_to_screen(self, 1280, 800)
+        self.setMinimumSize(760, 480)
         self.setToolTip("ShellHunt performs read-only static analysis of supported script files.")
         self.results: list[FileResult] = []
         self.visible_results: list[FileResult] = []
@@ -846,8 +882,10 @@ class ShellHuntWindow(QMainWindow):
         logo_row.addStretch()
         side.addLayout(logo_row)
         brand = GradientLabel("ShellHunt-Pro", 23, Qt.AlignmentFlag.AlignCenter)
+        self.brand_label = brand
         side.addWidget(brand)
         sub = QLabel("Advanced Security Scanner")
+        self.brand_sub = sub
         sub.setObjectName("Muted")
         sub.setAlignment(Qt.AlignmentFlag.AlignCenter)
         side.addWidget(sub)
@@ -919,9 +957,12 @@ class ShellHuntWindow(QMainWindow):
         self.system_detail.setWordWrap(True)
         system_box.addWidget(self.system_title)
         system_box.addWidget(self.system_detail)
+        self.system_card = system_card
         side.addWidget(system_card)
-        side.addWidget(WaveFooter())
+        self.wave_footer = WaveFooter()
+        side.addWidget(self.wave_footer)
         version = QLabel(f"ShellHunt Desktop\nv{APP_VERSION}")
+        self.version_label = version
         version.setObjectName("Muted")
         version.setAlignment(Qt.AlignmentFlag.AlignCenter)
         side.addWidget(version)
@@ -952,15 +993,15 @@ class ShellHuntWindow(QMainWindow):
         self.palette_button.clicked.connect(self.open_command_palette)
         history_bar.addWidget(self.palette_button)
         hint = QLabel("Ctrl+K commands  •  Alt+←/→ navigate  •  Ctrl+Enter scan  •  F1 help")
-        hint.setObjectName("Muted"); history_bar.addWidget(hint)
+        hint.setObjectName("Muted"); hint.setWordWrap(False); self.history_hint = hint; history_bar.addWidget(hint)
         self.content_layout.addLayout(history_bar)
         self.pages = QStackedWidget()
         self.content_layout.addWidget(self.pages)
         self.pages.addWidget(self._build_dashboard())
-        self.pages.addWidget(self._build_scanner())
+        self.pages.addWidget(_scrollable(self._build_scanner()))
         self.pages.addWidget(self._build_findings())
-        self.pages.addWidget(self._build_settings())
-        self.pages.addWidget(self._build_frontend())
+        self.pages.addWidget(_scrollable(self._build_settings()))
+        self.pages.addWidget(_scrollable(self._build_frontend()))
         self.page_opacity = QGraphicsOpacityEffect(self.pages)
         self.pages.setGraphicsEffect(self.page_opacity)
         self.ready_label = QLabel("●  Ready for Scan")
@@ -973,16 +1014,21 @@ class ShellHuntWindow(QMainWindow):
         # Long explanatory labels must wrap/shrink, never force the whole
         # window (and Overview cards) wider than a laptop screen.
         for label in self.findChildren(QLabel):
-            if label.objectName() not in ("Badge", "VersionPill"):
+            if label.objectName() not in ("Badge", "VersionPill") and not isinstance(label, GradientLabel):
                 label.setWordWrap(True)
                 label.setMinimumWidth(0)
-                label.setSizePolicy(QSizePolicy.Policy.Ignored,
+                label.setSizePolicy(QSizePolicy.Policy.Preferred,
                                     QSizePolicy.Policy.Preferred)
+        # Status-bar labels must stay one line, never inflate the bar.
+        for label in (self.ready_label, center_version):
+            label.setWordWrap(False)
+            label.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
+        self.statusBar().setSizeGripEnabled(True)
         for w in self.findChildren(QTableWidget):
-            w.setMinimumWidth(0); w.horizontalHeader().setSectionResizeMode(QHeaderView.ResizeMode.Stretch)
+            w.setMinimumWidth(0)
         for w in self.findChildren(QPushButton):
             w.setMinimumWidth(0)
-        self.setMinimumSize(900, 600)
+        self.setMinimumSize(760, 480)
         self.setWindowIcon(self._make_window_icon())
         self._apply_theme(self.theme, persist=False)
         self._apply_accent(self.accent_color, persist=False)
@@ -1041,12 +1087,30 @@ class ShellHuntWindow(QMainWindow):
 
     def resizeEvent(self, event):  # noqa: N802 - Qt API name
         super().resizeEvent(event)
-        # Compact chrome on laptop-width windows so every Overview card,
-        # including High Risk, stays on-screen without horizontal scroll.
-        compact = event.size().width() < 1500
-        self.sidebar.setFixedWidth(196 if compact else 220)
-        margin = 10 if compact else 12
-        self.content_layout.setContentsMargins(margin, 10, margin, 8)
+        # Responsive chrome for any screen/DPI: sidebar, logo, nav density
+        # and decorative blocks adapt so nothing overlaps or clips, from
+        # 1024x600 (and 125%/150% DPI logical sizes) to large monitors.
+        width, height = event.size().width(), event.size().height()
+        self.sidebar.setFixedWidth(176 if width < 1100 else 196 if width < 1500 else 220)
+        margin = 8 if width < 1100 else 10 if width < 1500 else 12
+        self.content_layout.setContentsMargins(margin, 8, margin, 6)
+        if hasattr(self, "history_hint"):
+            self.history_hint.setVisible(width >= 1250)
+        if hasattr(self, "dashboard_status"):
+            self.dashboard_status.setVisible(width >= 1150)
+        short = height < 720
+        very_short = height < 580
+        self.brand_mark.set_size(48 if very_short else 64 if short else 96)
+        self.brand_sub.setVisible(not very_short)
+        self.wave_footer.setVisible(not short)
+        self.version_label.setVisible(not short)
+        self.system_card.setVisible(not very_short)
+        self.system_detail.setVisible(height >= 850)
+        nav_height = 32 if very_short else 36 if short else 40
+        for button in (self.dashboard_nav, self.scan_nav, self.results_nav,
+                       self.frontend_nav, self.reports_nav, self.custom_rules_nav,
+                       self.settings_nav, self.help_nav):
+            button.setMinimumHeight(nav_height)
 
     def _make_window_icon(self):
         icon = QIcon()
@@ -1125,6 +1189,7 @@ class ShellHuntWindow(QMainWindow):
         layout.addWidget(panel)
         self.frontend_report = QTextBrowser()
         self.frontend_report.setPlaceholderText("Frontend scan report will appear here — every finding with severity, evidence, why it matters and how to fix it.")
+        self.frontend_report.setMinimumHeight(160)
         layout.addWidget(self.frontend_report, 1)
         return page
 
@@ -1481,7 +1546,7 @@ class ShellHuntWindow(QMainWindow):
             return
         dialog = QDialog(self)
         dialog.setWindowTitle("Welcome to ShellHunt-Pro")
-        dialog.resize(560, 430)
+        _fit_to_screen(dialog, 560, 430)
         layout = QVBoxLayout(dialog)
         pages = [
             ("👋 Welcome to ShellHunt-Pro",
@@ -1575,6 +1640,9 @@ class ShellHuntWindow(QMainWindow):
         self.quick_rules_label = QLabel("Rules: Default")
         self.quick_rules_label.setObjectName("Eyebrow")
         row.addWidget(self.quick_rules_label)
+        box.addLayout(row)
+        row = QHBoxLayout()
+        row.setSpacing(8)
         self.quick_rules_button = QPushButton("Custom rules")
         self.quick_rules_button.setToolTip("Optional: load a JSON file containing your own detection rules.")
         self.quick_rules_button.clicked.connect(self.choose_rules)
@@ -1597,7 +1665,9 @@ class ShellHuntWindow(QMainWindow):
         row.addWidget(self.quick_frontend_button)
         for button in (self.quick_rules_button, self.quick_choose_button,
                        self.quick_scan_button, self.quick_stop_button, self.quick_frontend_button):
-            button.setFixedHeight(34)
+            button.setMinimumHeight(34)
+            button.setMinimumWidth(0)
+            button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         box.addLayout(row)
         progress_row = QHBoxLayout()
         progress_row.setSpacing(10)
@@ -1610,6 +1680,7 @@ class ShellHuntWindow(QMainWindow):
         self.quick_status = QLabel("Ready to scan")
         self.quick_status.setObjectName("Muted")
         self.quick_status.setMaximumWidth(300)
+        self.quick_status.setWordWrap(False)
         progress_row.addWidget(self.quick_status)
         box.addLayout(progress_row)
         return panel
@@ -1625,58 +1696,56 @@ class ShellHuntWindow(QMainWindow):
         title = GradientLabel("▤   Scan Report", 13)
         header.addWidget(title)
         header.addStretch()
-        actions = QHBoxLayout()
+        actions = QGridLayout()
         actions.setSpacing(6)
         self.report_guide_button = QPushButton("🛡️ Remediation Guide")
         self.report_guide_button.setToolTip(
             "How to clean up and prevent website malware, matched to this scan")
         self.report_guide_button.clicked.connect(self.show_remediation_guide)
         self.report_guide_button.setObjectName("CompactButton")
-        actions.addWidget(self.report_guide_button, 1)
         self.report_guide_button.setMinimumWidth(0)
-        self.report_guide_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.report_guide_button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.baseline_save_button = QPushButton("💾 Baseline")
         self.baseline_save_button.setToolTip(
             "Save a SHA-256 integrity baseline of this scan to detect "
             "new/modified/deleted files later")
         self.baseline_save_button.clicked.connect(self.save_baseline)
         self.baseline_save_button.setObjectName("CompactButton")
-        actions.addWidget(self.baseline_save_button, 1)
         self.baseline_save_button.setMinimumWidth(0)
-        self.baseline_save_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.baseline_save_button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.baseline_compare_button = QPushButton("🔍 Integrity")
         self.baseline_compare_button.setToolTip(
             "Compare this scan with a saved baseline: new, modified and "
             "deleted file alerts")
         self.baseline_compare_button.clicked.connect(self.compare_with_baseline)
         self.baseline_compare_button.setObjectName("CompactButton")
-        actions.addWidget(self.baseline_compare_button, 1)
         self.baseline_compare_button.setMinimumWidth(0)
-        self.baseline_compare_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.baseline_compare_button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.allowlist_button = QPushButton("✅ Allowlist")
         self.allowlist_button.setToolTip(
             "View, add and remove allowlist entries (known-good paths / "
             "SHA-256 hashes excluded from indicator counts)")
         self.allowlist_button.clicked.connect(self.manage_allowlist)
         self.allowlist_button.setObjectName("CompactButton")
-        actions.addWidget(self.allowlist_button, 1)
         self.allowlist_button.setMinimumWidth(0)
-        self.allowlist_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.allowlist_button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.wordpress_button = QPushButton("🌐 WordPress")
         self.wordpress_button.setToolTip(
             "Compare WordPress core files with official wordpress.org "
             "checksums (offline-safe)")
         self.wordpress_button.clicked.connect(self.run_wordpress_check)
         self.wordpress_button.setObjectName("CompactButton")
-        actions.addWidget(self.wordpress_button, 1)
         self.wordpress_button.setMinimumWidth(0)
-        self.wordpress_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.wordpress_button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         self.report_export_button = QPushButton("Export Reports")
         self.report_export_button.clicked.connect(self.export_reports)
         self.report_export_button.setObjectName("CompactButton")
-        actions.addWidget(self.report_export_button, 1)
         self.report_export_button.setMinimumWidth(0)
-        self.report_export_button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
+        self.report_export_button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+        for _i, _btn in enumerate((self.report_guide_button, self.baseline_save_button,
+                self.baseline_compare_button, self.allowlist_button,
+                self.wordpress_button, self.report_export_button)):
+            actions.addWidget(_btn, _i // 3, _i % 3)
         self.report_findings_button = QPushButton("View Findings  →")
         self.report_findings_button.setObjectName("LinkButton")
         self.report_findings_button.clicked.connect(lambda: self._navigate(2))
@@ -1775,7 +1844,7 @@ class ShellHuntWindow(QMainWindow):
         )
         dialog = QDialog(self)
         dialog.setWindowTitle("Remediation & Prevention Guide")
-        dialog.resize(680, 560)
+        _fit_to_screen(dialog, 680, 560)
         layout = QVBoxLayout(dialog)
         title = QLabel(guide["title"])
         title.setStyleSheet("font-size:17px;font-weight:800;color:#eaf5ff;")
@@ -2075,9 +2144,15 @@ class ShellHuntWindow(QMainWindow):
         self.findings_table.setToolTip("Double-click any result to view its detection details.")
         self.findings_table.setSelectionBehavior(QTableWidget.SelectionBehavior.SelectRows)
         self.findings_table.setEditTriggers(QTableWidget.EditTrigger.NoEditTriggers)
-        self.findings_table.horizontalHeader().setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        self.findings_table.horizontalHeader().setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
-        self.findings_table.horizontalHeader().setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        header = self.findings_table.horizontalHeader()
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(4, QHeaderView.ResizeMode.Interactive)
+        self.findings_table.setColumnWidth(4, 150)
+        self.findings_table.setMinimumHeight(180)
+        self.findings_table.setHorizontalScrollMode(QTableWidget.ScrollMode.ScrollPerPixel)
         layout.addWidget(self.findings_table)
         self.findings_table.cellDoubleClicked.connect(self.show_finding_details)
         self.findings_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
@@ -2227,7 +2302,7 @@ class ShellHuntWindow(QMainWindow):
         """Visible allowlist manager: view/add/remove/load/save entries."""
         dialog = QDialog(self)
         dialog.setWindowTitle("Allowlist Manager")
-        dialog.resize(560, 460)
+        _fit_to_screen(dialog, 560, 460)
         layout = QVBoxLayout(dialog)
         layout.addWidget(QLabel(
             "Known-good files excluded from indicator counts. Entries are "
@@ -2748,7 +2823,7 @@ class ShellHuntWindow(QMainWindow):
     def _show_finding_dialog(self, result, details):
         dialog = QDialog(self)
         dialog.setWindowTitle(f"Finding — {result.path}")
-        dialog.resize(760, 620)
+        _fit_to_screen(dialog, 760, 620)
         layout = QVBoxLayout(dialog)
         body = QTextBrowser()
         body.setPlainText("\n".join(details) or "No additional details.")
@@ -2844,6 +2919,9 @@ def _friendly_excepthook(exc_type, exc, tb):
 def main(argv=None):
     sys.excepthook = _friendly_excepthook
     args = list(sys.argv[1:] if argv is None else argv)
+    # Crisp, predictable layout at 100%/125%/150% Windows scaling.
+    QGuiApplication.setHighDpiScaleFactorRoundingPolicy(
+        Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication([sys.argv[0]])
     app.setApplicationName(APP_NAME)
     app.setStyle("Fusion")

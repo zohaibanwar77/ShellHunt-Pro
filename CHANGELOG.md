@@ -1,5 +1,19 @@
 # Changelog
 
+## v5.7.1 — Responsive GUI + installer (any screen / DPI)
+
+- Fixed layout bugs found by rendering the GUI at multiple sizes: a label
+  size policy inflated the status/history bars and squeezed every page;
+  the sidebar logo, brand text and system card overlapped on shorter
+  windows; Quick Scan and Scan Report buttons clipped at laptop widths.
+- Window now fits 1024x600 and 125%/150% DPI logical sizes (minimum
+  760x480, initial size clamped to the screen); sidebar, logo and nav
+  density adapt to width and height; Scanner/Settings/Frontend pages
+  scroll instead of clipping; dialogs and toasts fit the screen;
+  findings table columns resize sensibly; high-DPI rounding policy set.
+- Installer wizard is resizable and DPI-aware (WizardStyle=modern dynamic).
+- 197 tests passing (7 new responsive regression tests).
+
 ## v5.7.0 — Frontend security (v5.6 + v5.7 combined)
 
 ### v5.6 Frontend basic — Remote URL scan
