@@ -1,5 +1,24 @@
 # Changelog
 
+## v5.7.3 — Bug-fix release: installer + startup crash
+
+- Fixed install AND uninstall aborting with Inno Setup
+  `Runtime error: Unknown constant "userprofile"`: the settings
+  backup/restore code now uses the valid `{%USERPROFILE}` constant and
+  is wrapped so a settings-copy failure can never abort setup or
+  uninstall again.
+- Fixed the app closing 4-5 seconds after opening: the auto-update
+  check dropped its QThread reference while the thread was still
+  running, which Qt treats as fatal. References are now cleared only
+  when the thread has fully finished.
+- `~/.shellhunt` is created safely on first run (profile paths with
+  spaces handled), and unhandled errors are written to
+  `~/.shellhunt/shellhunt.log` with a user-visible dialog instead of
+  the app vanishing silently.
+- The broken v5.7.2 release was removed; install v5.7.3 over it and
+  both the app and the uninstaller are replaced in place.
+- 207 tests passing (6 new regression tests).
+
 ## v5.7.2 — Scan report guidance: damage, attacks, defense, benefit
 
 - Every frontend-scan finding now explains, in plain language: the
