@@ -64,6 +64,26 @@ def _fit_to_screen(widget, width, height):
     widget.resize(width, height)
 
 
+def _qt_alive(obj) -> bool:
+    """True while the underlying C++ Qt object still exists.
+
+    Widgets scheduled with deleteLater() (e.g. expired toasts) leave a
+    Python wrapper behind; touching it raises "Internal C++ object
+    already deleted". Always guard stored widget references with this.
+    """
+    if obj is None:
+        return False
+    try:
+        from shiboken6 import isValid
+        return bool(isValid(obj))
+    except Exception:
+        try:
+            obj.objectName()
+            return True
+        except RuntimeError:
+            return False
+
+
 DARK_STYLE = """
 QWidget { background:#0a1020; color:#e7edf7; font-family:'Segoe UI','Arial',sans-serif; font-size:13px; }
 QMainWindow { background:#0a1020; }
@@ -255,7 +275,14 @@ def _gradient_text(painter, rect, text, font, colors=("#ffffff", "#25c7ff"), ali
 
 
 class GradientLabel(QLabel):
-    """Label painted with a white-to-cyan gradient, matching the reference brand/title."""
+    """Gradient brand/title label; colors follow the active theme so the
+    title stays readable on the light theme too (v5.7.7)."""
+
+    _colors = ("#ffffff", "#25c7ff")
+
+    @classmethod
+    def set_theme_colors(cls, light: bool) -> None:
+        cls._colors = ("#0b1c33", "#087fca") if light else ("#ffffff", "#25c7ff")
 
     def __init__(self, text, font_size=22, alignment=Qt.AlignmentFlag.AlignLeft):
         super().__init__(text)
@@ -284,7 +311,7 @@ class GradientLabel(QLabel):
             painter.setFont(font)
         text = painter.fontMetrics().elidedText(
             self.text(), Qt.TextElideMode.ElideRight, max(0, self.width() - 4))
-        _gradient_text(painter, self.rect(), text, font, alignment=self._alignment)
+        _gradient_text(painter, self.rect(), text, font, colors=self._colors, alignment=self._alignment)
         painter.end()
 
 
@@ -810,6 +837,9 @@ class Toast(QFrame):
         self._timer.start(duration_ms)
 
     def dismiss(self):
+        if not _qt_alive(self):
+            return
+        self._timer.stop()
         self.hide()
         self.deleteLater()
 
@@ -1464,6 +1494,9 @@ class ShellHuntWindow(QMainWindow):
         app = QApplication.instance()
         if app is not None:
             app.setStyleSheet(LIGHT_STYLE if self.theme == "light" else DARK_STYLE)
+        GradientLabel.set_theme_colors(self.theme == "light")
+        for label in self.findChildren(GradientLabel):
+            label.update()
         if persist:
             self.settings["theme"] = self.theme
             self._save_settings()
@@ -1481,11 +1514,19 @@ class ShellHuntWindow(QMainWindow):
         self._save_settings()
 
     def show_toast(self, title, message, accent=None):
+        # Expired toasts deleteLater() themselves; never touch a stored
+        # wrapper whose C++ object is gone (v5.7.7 Toast-deleted fix).
+        self._toasts = [t for t in self._toasts
+                        if _qt_alive(t) and t.isVisible()]
         toast = Toast(self, title, message, accent or self.accent_color)
-        self._toasts = [t for t in self._toasts if t.isVisible()]
         self._toasts.append(toast)
+        toast.destroyed.connect(
+            lambda _obj=None, t=toast: self._forget_toast(t))
         toast.show_toast()
         return toast
+
+    def _forget_toast(self, toast):
+        self._toasts = [t for t in self._toasts if t is not toast]
 
     # --- drag & drop -------------------------------------------------
     def dragEnterEvent(self, event):  # noqa: N802 - Qt API name
@@ -1671,17 +1712,26 @@ class ShellHuntWindow(QMainWindow):
         else:
             lines.append("Open the download page to get the new version. "
                          "Your settings and recent folders are kept.")
-        box = QMessageBox(self)
-        box.setWindowTitle("Update available")
-        box.setIcon(QMessageBox.Icon.Information)
-        box.setText("\n".join(lines))
-        update_btn = box.addButton(
-            "⬆️ Update Now" if asset else "Open download page",
-            QMessageBox.ButtonRole.AcceptRole)
-        box.addButton("Later", QMessageBox.ButtonRole.RejectRole)
-        box.setDefaultButton(update_btn)
-        box.exec()
-        if box.clickedButton() is not update_btn:
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Update available")
+        _fit_to_screen(dialog, 620, 520)
+        layout = QVBoxLayout(dialog)
+        body = QTextBrowser()
+        body.setPlainText("\n".join(lines))
+        layout.addWidget(body, 1)
+        row = QHBoxLayout()
+        row.addStretch()
+        later_btn = QPushButton("Later")
+        later_btn.clicked.connect(dialog.reject)
+        row.addWidget(later_btn)
+        update_btn = QPushButton(
+            "⬆️ Update Now" if asset else "Open download page")
+        update_btn.setObjectName("Primary")
+        update_btn.setDefault(True)
+        update_btn.clicked.connect(dialog.accept)
+        row.addWidget(update_btn)
+        layout.addLayout(row)
+        if dialog.exec() != QDialog.DialogCode.Accepted:
             return
         if asset and kind in ("installed", "portable"):
             self._start_update_download(asset, kind, latest)
@@ -2536,7 +2586,7 @@ class ShellHuntWindow(QMainWindow):
         else:
             lines.append("⚠ Investigate changes you did not deploy yourself; "
                          "new/modified scripts can indicate compromise.")
-        QMessageBox.information(self, "Integrity Monitoring", "\n".join(lines))
+        self._show_scrollable_text("Integrity Monitoring", "\n".join(lines))
 
     def _reapply_allowlist(self):
         for result in self.results:
@@ -2553,10 +2603,12 @@ class ShellHuntWindow(QMainWindow):
         dialog.setWindowTitle("Allowlist Manager")
         _fit_to_screen(dialog, 560, 460)
         layout = QVBoxLayout(dialog)
-        layout.addWidget(QLabel(
+        intro = QLabel(
             "Known-good files excluded from indicator counts. Entries are "
             "scan-root-relative paths or sha256:<hex>. Evidence is kept "
-            "in reports and marked ALLOWLISTED."))
+            "in reports and marked ALLOWLISTED.")
+        intro.setWordWrap(True)
+        layout.addWidget(intro)
         listing = QListWidget()
         listing.addItems(self.allowlist.entries or ["(no entries yet)"])
         layout.addWidget(listing)
@@ -3128,6 +3180,30 @@ class ShellHuntWindow(QMainWindow):
         except Exception as exc:
             QMessageBox.critical(self, tr(self.language,"export_failed"), f"{exc}\n{tr(self.language,'try_again')}")
 
+    def _show_scrollable_text(self, title, text, width=660, height=640):
+        """Long text in a screen-fitted dialog with its own scrollbar and
+        an always-visible Close button (v5.7.7; QMessageBox overflowed)."""
+        dialog = QDialog(self)
+        dialog.setWindowTitle(title)
+        _fit_to_screen(dialog, width, height)
+        layout = QVBoxLayout(dialog)
+        head = QHBoxLayout()
+        mark = BrandMark(size=44)
+        head.addWidget(mark)
+        heading = GradientLabel(title.replace("ShellHunt — ", ""), 17)
+        head.addWidget(heading, 1)
+        layout.addLayout(head)
+        body = QTextBrowser()
+        body.setPlainText(text)
+        body.setOpenExternalLinks(True)
+        layout.addWidget(body, 1)
+        buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+        buttons.rejected.connect(dialog.reject)
+        buttons.accepted.connect(dialog.accept)
+        layout.addWidget(buttons)
+        dialog.exec()
+        return dialog
+
     def show_help(self):
         guide = """BEFORE YOU START
 Use ShellHunt only on folders you own or are authorized to inspect. Start with the included lab_webroot folder to learn the interface.
@@ -3155,7 +3231,7 @@ High (60–100): review first. Medium (30–59): investigate. Low (1–29): lowe
 
 SAFETY
 ShellHunt reads supported files only. It does not execute, edit, delete, or quarantine scanned files. See USER_GUIDE.md in the repository for the full guide."""
-        QMessageBox.information(self, "ShellHunt — Quick User Guide", guide)
+        self._show_scrollable_text("ShellHunt — Quick User Guide", guide)
 
     def show_about(self):
         QMessageBox.about(self, "About ShellHunt", f"{APP_NAME} v{APP_VERSION}\n\nDefensive static-analysis desktop interface.\nScanned files are not executed or modified.")
