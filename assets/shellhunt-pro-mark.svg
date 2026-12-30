@@ -1,1 +1,15 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#20c8ff"/><stop offset="1" stop-color="#765cff"/></linearGradient></defs><path d="M64 7 112 34 103 86 64 119 25 86 16 34Z" fill="#0b2340" stroke="url(#g)" stroke-width="6"/><path d="M64 20 98 40 91 80 64 103 37 80 30 40Z" fill="#102d50" stroke="#765cff" stroke-width="2"/><path d="m43 63 14 14 29-32" fill="none" stroke="#a8f1ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 150 150" role="img" aria-label="ShellHunt-Pro logo">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0b1e3f"/><stop offset="1" stop-color="#050a18"/></linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#22d3ff"/><stop offset=".55" stop-color="#3b82f6"/><stop offset="1" stop-color="#ff2d55"/></linearGradient>
+    <linearGradient id="body" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0e3a75"/><stop offset="1" stop-color="#071a38"/></linearGradient>
+  </defs>
+  <rect x="4" y="4" width="142" height="142" rx="30" fill="url(#bg)" stroke="url(#rim)" stroke-width="5"/>
+  <path d="M75 18 118 36 112 88Q108 112 75 130Q42 112 38 88L32 36Z" fill="url(#body)" stroke="#38e1ff" stroke-width="6" stroke-linejoin="round"/>
+  <path d="M118 36 112 88" stroke="#ff2d55" stroke-width="6" stroke-linecap="round"/>
+  <path d="M52 96Q50 58 62 44Q75 34 88 44Q100 58 98 96Q86 106 75 106Q64 106 52 96Z" fill="#020817"/>
+  <path d="M60 72 69 69M81 69 90 72" stroke="#4be1ff" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="107" cy="103" r="19" fill="rgba(10,42,84,.92)" stroke="#ffffff" stroke-width="9"/>
+  <circle cx="107" cy="103" r="10" fill="none" stroke="#22d3ff" stroke-width="4"/>
+  <path d="M118 114 134 132" stroke="#ffffff" stroke-width="11" stroke-linecap="round"/>
+</svg>

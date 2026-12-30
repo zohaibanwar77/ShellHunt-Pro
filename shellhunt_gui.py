@@ -456,44 +456,82 @@ class WaveFooter(QWidget):
 
 
 def draw_brand_mark(painter: QPainter, rect: QRectF) -> None:
-    """Draw the hooded shield + magnifier mark inside *rect*.
+    """Draw the ShellHunt-Pro logo inside *rect* (v5.7.6 redesign).
 
-    Single shared drawing used by the sidebar BrandMark, the window icon and
-    scripts/make_icon.py (EXE/installer icon), so GUI and installer branding
-    can never drift apart. Coordinates are designed on a 150x150 canvas.
+    Ultra-professional red-blue neon mark: dark rounded tile, bold
+    gradient shield (cyan-blue left, red right edge), hooded analyst
+    silhouette with glowing eyes, and a thick white magnifier. Designed
+    on a 150x150 canvas with heavy strokes and no fine detail, so it
+    stays crisp and recognizable from 16px taskbar to large installer
+    artwork, on light and dark desktops alike. Single shared drawing:
+    sidebar, window/taskbar icon and scripts/make_icon.py (EXE +
+    installer + wizard) can never drift apart.
     """
     painter.save()
     painter.translate(rect.left(), rect.top())
     painter.scale(rect.width() / 150, rect.height() / 150)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    # Dark rounded tile with red-blue neon rim (contrast on any desktop).
+    tile = QPainterPath()
+    tile.addRoundedRect(QRectF(4, 4, 142, 142), 30, 30)
+    bg = QLinearGradient(0, 0, 150, 150)
+    bg.setColorAt(0, QColor("#0b1e3f"))
+    bg.setColorAt(1, QColor("#050a18"))
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(QColor(20, 150, 255, 28))
-    painter.drawEllipse(13, 8, 124, 124)
-    shield = QPolygonF([QPointF(75, 5), QPointF(132, 34), QPointF(124, 96), QPointF(75, 139), QPointF(26, 96), QPointF(18, 34)])
-    painter.setPen(QPen(QColor("#18bfff"), 4))
-    painter.setBrush(QColor("#071a38"))
-    painter.drawPolygon(shield)
-    inner = QPolygonF([QPointF(75, 17), QPointF(119, 40), QPointF(112, 91), QPointF(75, 126), QPointF(38, 91), QPointF(31, 40)])
-    painter.setPen(QPen(QColor("#5c9dff"), 2))
-    painter.setBrush(QColor("#09244c"))
-    painter.drawPolygon(inner)
-    hood = QPolygonF([QPointF(47, 91), QPointF(48, 57), QPointF(57, 36), QPointF(75, 27), QPointF(93, 36), QPointF(102, 57), QPointF(103, 91), QPointF(91, 107), QPointF(59, 107)])
+    painter.setBrush(bg)
+    painter.drawPath(tile)
+    rim = QLinearGradient(0, 0, 150, 150)
+    rim.setColorAt(0, QColor("#22d3ff"))
+    rim.setColorAt(0.55, QColor("#3b82f6"))
+    rim.setColorAt(1, QColor("#ff2d55"))
+    painter.setPen(QPen(rim, 5))
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.drawPath(tile)
+    # Bold shield: blue gradient body, red accent on the right edge.
+    shield = QPainterPath()
+    shield.moveTo(75, 18)
+    shield.lineTo(118, 36)
+    shield.lineTo(112, 88)
+    shield.quadTo(108, 112, 75, 130)
+    shield.quadTo(42, 112, 38, 88)
+    shield.lineTo(32, 36)
+    shield.closeSubpath()
+    body = QLinearGradient(32, 18, 118, 130)
+    body.setColorAt(0, QColor("#0e3a75"))
+    body.setColorAt(1, QColor("#071a38"))
+    painter.setPen(QPen(QColor("#38e1ff"), 6, Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    painter.setBrush(body)
+    painter.drawPath(shield)
+    painter.setPen(QPen(QColor("#ff2d55"), 6, Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap))
+    painter.drawLine(118, 36, 112, 88)
+    # Hooded analyst silhouette + glowing eyes (kept bold, no fine detail).
+    hood = QPainterPath()
+    hood.moveTo(52, 96)
+    hood.quadTo(50, 58, 62, 44)
+    hood.quadTo(75, 34, 88, 44)
+    hood.quadTo(100, 58, 98, 96)
+    hood.quadTo(86, 106, 75, 106)
+    hood.quadTo(64, 106, 52, 96)
+    hood.closeSubpath()
     painter.setPen(Qt.PenStyle.NoPen)
     painter.setBrush(QColor("#020817"))
-    painter.drawPolygon(hood)
-    face = QPolygonF([QPointF(59, 58), QPointF(75, 48), QPointF(91, 58), QPointF(87, 79), QPointF(75, 88), QPointF(63, 79)])
-    painter.setBrush(QColor("#071329"))
-    painter.drawPolygon(face)
-    painter.setPen(QPen(QColor("#42d7ff"), 2))
-    painter.drawLine(61, 72, 69, 69)
-    painter.drawLine(81, 69, 89, 72)
-    painter.setPen(QPen(QColor("#d8f4ff"), 6))
-    painter.setBrush(QColor(15, 49, 88, 245))
-    painter.drawEllipse(94, 88, 31, 31)
-    painter.setPen(QPen(QColor("#32caff"), 3))
-    painter.drawEllipse(99, 93, 21, 21)
-    painter.setPen(QPen(QColor("#e8f8ff"), 7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
-    painter.drawLine(119, 116, 136, 134)
+    painter.drawPath(hood)
+    painter.setPen(QPen(QColor("#4be1ff"), 5, Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap))
+    painter.drawLine(60, 72, 69, 69)
+    painter.drawLine(81, 69, 90, 72)
+    # Thick white magnifier overlapping the shield corner.
+    painter.setPen(QPen(QColor("#ffffff"), 9))
+    painter.setBrush(QColor(10, 42, 84, 235))
+    painter.drawEllipse(QRectF(88, 84, 38, 38))
+    painter.setPen(QPen(QColor("#22d3ff"), 4))
+    painter.setBrush(Qt.BrushStyle.NoBrush)
+    painter.drawEllipse(QRectF(97, 93, 20, 20))
+    painter.setPen(QPen(QColor("#ffffff"), 11, Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap))
+    painter.drawLine(118, 114, 134, 132)
     painter.restore()
 
 
