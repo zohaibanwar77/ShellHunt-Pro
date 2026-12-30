@@ -8,8 +8,8 @@
 - Internet access for first-time GUI dependency installation.
 
 ## Windows — recommended installer
-1. Download [`ShellHunt-Setup-5.7.1-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.7.1/ShellHunt-Setup-5.7.1-Windows-x64.exe) from the [v5.7.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.1).
-2. Optionally verify the SHA-256 checksum published with the v5.7.1 release assets.
+1. Download [`ShellHunt-Setup-5.7.2-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.7.2/ShellHunt-Setup-5.7.2-Windows-x64.exe) from the [v5.7.2 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.2).
+2. Optionally verify the SHA-256 checksum published with the v5.7.2 release assets.
 3. Run the installer and follow the setup wizard. It installs for the current user, creates a Start Menu entry, and offers an optional Desktop shortcut.
 4. Launch **ShellHunt Desktop** from the Start Menu or Desktop. The bundled application does not require a separate Python installation.
 5. To uninstall, open **Windows Settings → Apps → Installed apps**.

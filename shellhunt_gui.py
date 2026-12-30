@@ -1188,7 +1188,7 @@ class ShellHuntWindow(QMainWindow):
         box.addWidget(self.frontend_status)
         layout.addWidget(panel)
         self.frontend_report = QTextBrowser()
-        self.frontend_report.setPlaceholderText("Frontend scan report will appear here — every finding with severity, evidence, why it matters and how to fix it.")
+        self.frontend_report.setPlaceholderText("Frontend scan report will appear here — every finding with severity, evidence, damage, possible attacks, how to defend and the benefit of fixing it.")
         self.frontend_report.setMinimumHeight(160)
         layout.addWidget(self.frontend_report, 1)
         return page

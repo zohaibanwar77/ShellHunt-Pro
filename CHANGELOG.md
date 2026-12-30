@@ -1,5 +1,19 @@
 # Changelog
 
+## v5.7.2 — Scan report guidance: damage, attacks, defense, benefit
+
+- Every frontend-scan finding now explains, in plain language: the
+  damage/risk of the vulnerability, the possible attacks on it, how to
+  defend/fix it, and the benefit of fixing — across all finding types
+  (security headers incl. CSP unsafe-inline, TLS, cookies, redirects,
+  mixed content, hidden spam/iframes, defacement, external scripts,
+  JS obfuscation, crypto miners, card skimmers, keyloggers, data
+  exfiltration, suspicious redirects), with a generic fallback so no
+  finding ships without the four sections.
+- Guidance appears in the CLI/GUI text report (`format_frontend_text`)
+  and matches the online Free Scan demo report cards.
+- 201 tests passing (4 new guidance tests).
+
 ## v5.7.1 — Responsive GUI + installer (any screen / DPI)
 
 - Fixed layout bugs found by rendering the GUI at multiple sizes: a label
