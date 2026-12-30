@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720" viewBox="0 0 1280 720">
+<rect width="1280" height="720" fill="#070d1d"/>
+<rect x="30" y="30" width="1220" height="660" rx="24" fill="#0b1630" stroke="#2563eb" stroke-width="3"/>
+<rect x="30" y="30" width="1220" height="8" rx="4" fill="#e11d48"/>
+<text x="70" y="90" font-family="monospace" font-size="34" font-weight="bold" fill="#7dd3fc">Frontend / URL Security Scan</text>
+<text x="70" y="148" font-family="monospace" font-size="20" font-weight="normal" fill="#e2e8f0">https://example.com   HTTP 200   Critical 0 · High 0 · Medium 4 · Low 3</text>
+<text x="70" y="206" font-family="monospace" font-size="20" font-weight="normal" fill="#fbbf24">[MEDIUM] Missing security header: HSTS</text>
+<text x="70" y="264" font-family="monospace" font-size="17" font-weight="normal" fill="#94a3b8">  Fix: Strict-Transport-Security: max-age=31536000; includeSubDomains</text>
+<text x="70" y="322" font-family="monospace" font-size="20" font-weight="normal" fill="#fbbf24">[MEDIUM] Missing Content-Security-Policy</text>
+<text x="70" y="380" font-family="monospace" font-size="20" font-weight="normal" fill="#fbbf24">[MEDIUM] Missing clickjacking protection</text>
+<text x="70" y="438" font-family="monospace" font-size="20" font-weight="normal" fill="#38bdf8">[LOW] X-Content-Type-Options / Referrer-Policy / Permissions-Policy</text>
+<text x="70" y="496" font-family="monospace" font-size="20" font-weight="normal" fill="#34d399">Deep JS: miners · skimmers · obfuscation · exfiltration checked</text>
+<text x="70" y="554" font-family="monospace" font-size="20" font-weight="bold" fill="#f472b6">ShellHunt-Pro v5.7.1 — backend + frontend security</text>
+</svg>
