@@ -2161,6 +2161,7 @@ class ShellHuntWindow(QMainWindow):
         colors = {"Critical": "#ff365e", "High": "#ff5c39", "Medium": "#ffa51f", "Low": "#08d69b", "Info": "#20c8ff"}
         color = colors.get(risk, "#8ea2bd")
         pill = QLabel(risk)
+        pill.setMinimumWidth(64)
         pill.setAlignment(Qt.AlignmentFlag.AlignCenter)
         pill.setStyleSheet(
             f"color:{color};background:rgba(10,20,40,220);border:1px solid {color};"
