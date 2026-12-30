@@ -138,6 +138,22 @@ class ScanWorker(QObject):
         except Exception as exc:
             self.failed.emit(str(exc))
 
+class FrontendWorker(QObject):
+    """Runs the v5.6/v5.7 remote frontend scan off the UI thread."""
+    finished = Signal(object)
+    failed = Signal(str)
+
+    def __init__(self, url: str):
+        super().__init__()
+        self.url = url
+
+    def run(self):
+        try:
+            from shellhunt.frontend import scan_url
+            self.finished.emit(scan_url(self.url))
+        except Exception as exc:
+            self.failed.emit(str(exc))
+
 
 def format_count(value: int) -> str:
     """Comma-format a real count for dashboard display."""
@@ -840,6 +856,7 @@ class ShellHuntWindow(QMainWindow):
         self.dashboard_nav = QPushButton("▦   Overview")
         self.scan_nav = QPushButton("⌕   File Scanner")
         self.results_nav = QPushButton("▤   Findings")
+        self.frontend_nav = QPushButton("🌐   Frontend Scan")
         self.custom_rules_nav = QPushButton("⬡   Custom Rules")
         self.help_nav = QPushButton("ⓘ   Help && About")
         self.settings_nav = QPushButton("⚙   Settings")
@@ -859,7 +876,7 @@ class ShellHuntWindow(QMainWindow):
             dot.setToolTip(f"{_name} risk files in the last scan")
             dot.hide()
             self.severity_dots[_name] = dot
-        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.reports_nav, self.custom_rules_nav, self.settings_nav):
+        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.frontend_nav, self.reports_nav, self.custom_rules_nav, self.settings_nav):
             button.setObjectName("NavButton")
             button.setCheckable(True)
             button.setMinimumHeight(40)
@@ -883,6 +900,7 @@ class ShellHuntWindow(QMainWindow):
         self.dashboard_nav.clicked.connect(lambda: self._navigate(0))
         self.scan_nav.clicked.connect(lambda: self._navigate(1))
         self.results_nav.clicked.connect(lambda: self._navigate(2))
+        self.frontend_nav.clicked.connect(lambda: self._navigate(4))
         self.custom_rules_nav.clicked.connect(self._open_custom_rules)
         self.settings_nav.clicked.connect(lambda: self._navigate(3))
         self.reports_nav.clicked.connect(self.export_reports)
@@ -942,6 +960,7 @@ class ShellHuntWindow(QMainWindow):
         self.pages.addWidget(self._build_scanner())
         self.pages.addWidget(self._build_findings())
         self.pages.addWidget(self._build_settings())
+        self.pages.addWidget(self._build_frontend())
         self.page_opacity = QGraphicsOpacityEffect(self.pages)
         self.pages.setGraphicsEffect(self.page_opacity)
         self.ready_label = QLabel("●  Ready for Scan")
@@ -1039,7 +1058,7 @@ class ShellHuntWindow(QMainWindow):
         self._navigate(1)
         self.choose_rules()
 
-    _PAGE_NAMES = ("Overview", "File Scanner", "Findings", "Settings")
+    _PAGE_NAMES = ("Overview", "File Scanner", "Findings", "Settings", "Frontend Scan")
     def _sync_history_buttons(self):
         can_back = self._nav_pos > 0
         can_fwd = self._nav_pos < len(self._nav_history) - 1
@@ -1061,7 +1080,7 @@ class ShellHuntWindow(QMainWindow):
         self.pages.setCurrentIndex(index)
         self._sync_history_buttons()
         for nav_index, button in enumerate(
-                (self.dashboard_nav, self.scan_nav, self.results_nav, self.settings_nav)):
+                (self.dashboard_nav, self.scan_nav, self.results_nav, self.settings_nav, self.frontend_nav)):
             button.setChecked(nav_index == index)
         if self.motion_enabled:
             self.page_opacity.setOpacity(0.72)
@@ -1072,6 +1091,73 @@ class ShellHuntWindow(QMainWindow):
             animation.setEasingCurve(QEasingCurve.Type.OutCubic)
             animation.start()
             self._page_animation = animation
+
+
+    def _build_frontend(self) -> QWidget:
+        """v5.6/v5.7 Frontend / URL scan page (neon dashboard style)."""
+        page = QWidget()
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(2, 2, 2, 2)
+        layout.setSpacing(8)
+        layout.addWidget(GradientLabel("Frontend / URL Security Scan", 24))
+        sub = QLabel("Enter a website URL. ShellHunt-Pro fetches the page without "
+                     "executing JavaScript and checks security headers, TLS, cookies, "
+                     "redirects, mixed content, hidden spam/SEO injection, defacement, "
+                     "external scripts/iframes — then deep-scans inline and external "
+                     "JavaScript for miners, card skimmers, obfuscation and exfiltration.")
+        sub.setObjectName("Muted"); sub.setWordWrap(True)
+        layout.addWidget(sub)
+        panel = QFrame(); panel.setObjectName("Panel")
+        box = QVBoxLayout(panel); box.setContentsMargins(14, 10, 14, 10)
+        row = QHBoxLayout(); row.setSpacing(9)
+        self.frontend_url = QLineEdit()
+        self.frontend_url.setPlaceholderText("https://your-website.example")
+        self.frontend_url.returnPressed.connect(self.start_frontend_scan)
+        row.addWidget(self.frontend_url, 1)
+        self.frontend_scan_button = QPushButton("▶   Scan URL")
+        self.frontend_scan_button.setObjectName("Primary")
+        self.frontend_scan_button.clicked.connect(self.start_frontend_scan)
+        row.addWidget(self.frontend_scan_button)
+        box.addLayout(row)
+        self.frontend_status = QLabel("Ready — backend file scan + frontend URL scan = full coverage.")
+        self.frontend_status.setObjectName("Muted")
+        box.addWidget(self.frontend_status)
+        layout.addWidget(panel)
+        self.frontend_report = QTextBrowser()
+        self.frontend_report.setPlaceholderText("Frontend scan report will appear here — every finding with severity, evidence, why it matters and how to fix it.")
+        layout.addWidget(self.frontend_report, 1)
+        return page
+
+    def start_frontend_scan(self):
+        url = self.frontend_url.text().strip()
+        if not url:
+            self.frontend_status.setText("Enter a website URL first.")
+            return
+        self.frontend_scan_button.setEnabled(False)
+        self.frontend_status.setText(f"Scanning {url} … (fetching page + scripts, no JS execution)")
+        self._frontend_thread = QThread()
+        self._frontend_worker = FrontendWorker(url)
+        self._frontend_worker.moveToThread(self._frontend_thread)
+        self._frontend_thread.started.connect(self._frontend_worker.run)
+        self._frontend_worker.finished.connect(self._frontend_done)
+        self._frontend_worker.failed.connect(self._frontend_failed)
+        self._frontend_worker.finished.connect(self._frontend_thread.quit)
+        self._frontend_worker.failed.connect(self._frontend_thread.quit)
+        self._frontend_thread.start()
+
+    def _frontend_done(self, report):
+        from shellhunt.frontend import format_frontend_text
+        self.frontend_scan_button.setEnabled(True)
+        s = report["summary"]
+        self.frontend_status.setText(
+            f"Done: HTTP {report['status']} — Critical {s['critical']} · High {s['high']} · "
+            f"Medium {s['medium']} · Low {s['low']} · Info {s['info']}")
+        self.frontend_report.setPlainText(format_frontend_text(report))
+        self._last_frontend_report = report
+
+    def _frontend_failed(self, message):
+        self.frontend_scan_button.setEnabled(True)
+        self.frontend_status.setText(f"Frontend scan failed: {message}")
 
     def _build_settings(self):
         page = QWidget()
@@ -1505,8 +1591,12 @@ class ShellHuntWindow(QMainWindow):
         self.quick_stop_button.setEnabled(False)
         self.quick_stop_button.clicked.connect(self.stop_scan)
         row.addWidget(self.quick_stop_button)
+        self.quick_frontend_button = QPushButton("🌐  Frontend / URL Scan")
+        self.quick_frontend_button.setToolTip("Scan a live website URL: headers, TLS, cookies, redirects, hidden spam and deep JavaScript analysis")
+        self.quick_frontend_button.clicked.connect(lambda: self._navigate(4))
+        row.addWidget(self.quick_frontend_button)
         for button in (self.quick_rules_button, self.quick_choose_button,
-                       self.quick_scan_button, self.quick_stop_button):
+                       self.quick_scan_button, self.quick_stop_button, self.quick_frontend_button):
             button.setFixedHeight(34)
         box.addLayout(row)
         progress_row = QHBoxLayout()

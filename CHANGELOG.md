@@ -1,5 +1,27 @@
 # Changelog
 
+## v5.7.0 — Frontend security (v5.6 + v5.7 combined)
+
+### v5.6 Frontend basic — Remote URL scan
+- New `--url` CLI mode and 🌐 Frontend Scan GUI page (from Overview):
+  safe fetch (timeout, 2 MB cap, no JS execution, redirect chain),
+  HTTP status, suspicious redirect patterns, security headers with
+  severity + fix guidance, TLS expiry/issuer/protocol, cookie flags,
+  mixed content, hidden spam/SEO injection, defacement indicators,
+  external script/iframe inventory.
+- Blocklist checks are not included (they require API keys); reports
+  state this limitation explicitly.
+
+### v5.7 Frontend deep — JavaScript analysis
+- Deep static JS scan for local `.js/.mjs/.cjs` files and inline/external
+  scripts from the URL scan: obfuscation (eval, atob+eval, packed code,
+  escape density, entropy), crypto miners (CoinHive-style, WASM, pools),
+  card skimmers/Magecart, keyloggers, cookie/data exfiltration,
+  suspicious redirects, document.write script injection.
+- Combination signals required for high severity; benign-JS fixtures in
+  tests. 35 new tests, 190 passing total.
+
+
 All notable changes to ShellHunt-Pro are documented here. The latest
 published release is **5.5.0**, with a Windows installer
 published on the GitHub Release. Only the latest release and the
