@@ -1,5 +1,21 @@
 # Changelog
 
+## v5.7.9 — Video-review polish
+
+- Page switching no longer ghosts: the opacity effect over scrollable
+  pages made Qt repaint stale pixels, overlapping old page text on the
+  new page. Switching is now clean and instant with a forced repaint.
+- File Scanner page filled professionally: "What gets scanned" and
+  "Recent folders" panels replace the huge empty space.
+- Overview Scan Activity labels by origin: "Finding 1/2" for URL
+  findings, "File 1/2" for backend files (was always File).
+- Toasts stack upward above the status bar instead of covering the
+  Latest Updates card / each other.
+- Report cards rebuilt as table cells: Qt painted div backgrounds only
+  behind text lines, leaving dark bands; cards now paint cleanly.
+- In-app changelog updated to current versions. 8 new regression
+  tests; 263 tests discovered/passing.
+
 ## v5.7.8 — Unified Findings
 
 - Frontend/URL scan findings now appear in the Findings table unified

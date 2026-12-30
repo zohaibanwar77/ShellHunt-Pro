@@ -1,4 +1,4 @@
-"""v5.7.8: frontend findings in the Findings table + honest test count."""
+"""v5.7.9: frontend findings in the Findings table + honest test count."""
 import pathlib
 import tempfile
 import unittest
@@ -99,11 +99,11 @@ class GuiWiringTests(unittest.TestCase):
                       self.gui)
 
     def test_version_parity(self):
-        self.assertEqual(__version__, "5.7.8")
+        self.assertEqual(__version__, "5.7.9")
         iss = (ROOT / "installer/ShellHunt.iss").read_text(encoding="utf-8")
-        self.assertIn('#define AppVersion "5.7.8"', iss)
-        hero = ROOT / "docs/images/shellhunt-dashboard-v5.7.8.svg"
-        self.assertIn("v5.7.8", hero.read_text(encoding="utf-8"))
+        self.assertIn('#define AppVersion "5.7.9"', iss)
+        hero = ROOT / "docs/images/shellhunt-dashboard-v5.7.9.svg"
+        self.assertIn("v5.7.9", hero.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
