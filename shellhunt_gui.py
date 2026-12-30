@@ -37,6 +37,7 @@ from shellhunt.reporting import build_report, write_html_report, write_json_repo
 from shellhunt.i18n import tr
 from shellhunt import preferences as prefs
 from shellhunt import updater
+from shellhunt.findings import unified_rows, filter_rows, badge_counts
 
 
 APP_NAME = "ShellHunt Desktop"
@@ -1370,6 +1371,7 @@ class ShellHuntWindow(QMainWindow):
             self._log_activity(
                 "🔒", f"SSL expires {t.get('expires')} "
                       f"({t.get('days_left')} days)")
+        self.populate_table()
         self.refresh_summary()
         # refresh_summary writes backend wording; restore frontend detail.
         self.system_title.setText(
@@ -1719,7 +1721,8 @@ class ShellHuntWindow(QMainWindow):
         latest = result["latest"]
         kind = updater.install_kind()
         asset = (result.get("portable") if kind == "portable"
-                 else result.get("installer"))
+                 else result.get("installer") if kind == "installed"
+                 else None)
         highlights = result.get("highlights") or []
         lines = [f"ShellHunt-Pro v{latest} is available "
                  f"(you have v{APP_VERSION})."]
@@ -1738,8 +1741,11 @@ class ShellHuntWindow(QMainWindow):
                          "folder — unzip it over this folder to update. "
                          "Settings are kept.")
         else:
-            lines.append("Open the download page to get the new version. "
-                         "Your settings and recent folders are kept.")
+            lines.append("This is a source install (Linux/Kali/macOS): "
+                         "update with `git pull` in the ShellHunt-Pro "
+                         "folder, then restart the app — the Windows "
+                         "installer is not used here. Your settings in "
+                         "~/.shellhunt are kept.")
         dialog = QDialog(self)
         dialog.setWindowTitle("Update available")
         _fit_to_screen(dialog, 620, 520)
@@ -2152,7 +2158,7 @@ class ShellHuntWindow(QMainWindow):
 
     @staticmethod
     def _risk_pill(risk: str) -> QLabel:
-        colors = {"High": "#ff365e", "Medium": "#ffa51f", "Low": "#08d69b"}
+        colors = {"Critical": "#ff365e", "High": "#ff5c39", "Medium": "#ffa51f", "Low": "#08d69b", "Info": "#20c8ff"}
         color = colors.get(risk, "#8ea2bd")
         pill = QLabel(risk)
         pill.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -2197,8 +2203,8 @@ class ShellHuntWindow(QMainWindow):
         self.filter_box.setCurrentText("All risk levels")
         self.search_box.clear()
         self.populate_table()
-        for index, result in enumerate(self.visible_results):
-            if result.path == path:
+        for index, entry in enumerate(getattr(self, "visible_rows", [])):
+            if entry["source"] == path:
                 self.findings_table.selectRow(index)
                 self.findings_table.scrollToItem(self.findings_table.item(index, 0))
                 break
@@ -2444,10 +2450,10 @@ class ShellHuntWindow(QMainWindow):
         layout = QVBoxLayout(page)
         layout.setSpacing(14)
         header = QHBoxLayout()
-        header.addLayout(self._heading("Scan Findings", "Review flagged files, severity and detection evidence."))
+        header.addLayout(self._heading("Scan Findings", "Backend file + frontend URL findings together — severity and detection evidence."))
         header.addStretch()
         self.filter_box = QComboBox()
-        self.filter_box.addItems(["All risk levels", "High", "Medium", "Low", "No indicators"])
+        self.filter_box.addItems(["All risk levels", "Critical", "High", "Medium", "Low", "Info", "No indicators"])
         self.filter_box.currentTextChanged.connect(self.populate_table)
         self.filter_box.setToolTip("Show results by risk level.")
         header.addWidget(self.filter_box)
@@ -2456,15 +2462,15 @@ class ShellHuntWindow(QMainWindow):
         header.addWidget(export)
         layout.addLayout(header)
         self.search_box = QLineEdit()
-        self.search_box.setPlaceholderText("Search by file name, finding, or evidence…")
+        self.search_box.setPlaceholderText("Search by file, website, finding, or evidence…")
         self.search_box.setClearButtonEnabled(True)
         self.search_box.textChanged.connect(self.populate_table)
         layout.addWidget(self.search_box)
         self.results_hint = QLabel("Tip: double-click a row to inspect the detection evidence and line number.")
         self.results_hint.setObjectName("Muted")
         layout.addWidget(self.results_hint)
-        self.findings_table = QTableWidget(0, 5)
-        self.findings_table.setHorizontalHeaderLabels(["File", "Risk", "Score", "Findings", "SHA-256"])
+        self.findings_table = QTableWidget(0, 6)
+        self.findings_table.setHorizontalHeaderLabels(["Source", "Origin", "Risk", "Score", "Findings", "Identifier"])
         self.findings_table.setAlternatingRowColors(True)
         self.findings_table.setMouseTracking(True)
         self.findings_table.setWordWrap(True)
@@ -2475,12 +2481,20 @@ class ShellHuntWindow(QMainWindow):
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         header.setSectionResizeMode(2, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(3, QHeaderView.ResizeMode.Stretch)
-        header.setSectionResizeMode(4, QHeaderView.ResizeMode.Interactive)
-        self.findings_table.setColumnWidth(4, 150)
+        header.setSectionResizeMode(3, QHeaderView.ResizeMode.ResizeToContents)
+        header.setSectionResizeMode(4, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(5, QHeaderView.ResizeMode.Interactive)
+        self.findings_table.setColumnWidth(5, 150)
         self.findings_table.setMinimumHeight(180)
         self.findings_table.setHorizontalScrollMode(QTableWidget.ScrollMode.ScrollPerPixel)
         layout.addWidget(self.findings_table)
+        self.findings_empty = QLabel(
+            "🔍  No findings yet — run a File Scanner scan or a Frontend / URL scan, "
+            "and every finding will appear here with its evidence and guidance.")
+        self.findings_empty.setObjectName("Muted")
+        self.findings_empty.setWordWrap(True)
+        self.findings_empty.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        layout.addWidget(self.findings_empty)
         self.findings_table.cellDoubleClicked.connect(self.show_finding_details)
         self.findings_table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
         self.findings_table.customContextMenuRequested.connect(
@@ -3008,7 +3022,9 @@ class ShellHuntWindow(QMainWindow):
                 count = risk_counts[name]
                 count_label.setText(
                     f"{count:,}  •  {100 * count / risk_total:.1f}%")
-            self.findings_badge.hide()
+            total_rows = unified_rows([], frontend)
+            self.findings_badge.setText(format_count(len(total_rows)))
+            self.findings_badge.setVisible(bool(total_rows))
             for name, dot in self.severity_dots.items():
                 dot.setText(severity_dot_text(name, risk_counts[name]))
                 dot.setVisible(True)
@@ -3041,7 +3057,23 @@ class ShellHuntWindow(QMainWindow):
                 f"({tls.get('days_left', '?')} days)   •   "
                 f"Critical {fs['critical']} / High {fs['high']} / "
                 f"Medium {fs['medium']} / Low {fs['low']} / Info {fs['info']}")
-            self.report_table.setRowCount(0)
+            top = frontend["findings"][:4]
+            self.report_table.setRowCount(len(top))
+            for row, f in enumerate(top):
+                sev = str(f.get("severity", "Info")).title()
+                vals = [frontend["final_url"], sev,
+                        str({"Critical":100,"High":80,"Medium":50,
+                             "Low":25,"Info":10}.get(sev, 10)),
+                        f.get("title", "")]
+                for col, value in enumerate(vals):
+                    item = QTableWidgetItem(value)
+                    item.setToolTip(frontend["final_url"])
+                    if col == 0:
+                        item.setData(Qt.ItemDataRole.UserRole,
+                                     frontend["final_url"])
+                    self.report_table.setItem(row, col, item)
+                self.report_table.setCellWidget(row, 1, self._risk_pill(sev))
+                self.report_table.setRowHeight(row, 24)
             return
         self.card_scanned.set_caption("Files Scanned")
         self.card_flagged.set_caption("Files with Indicators")
@@ -3056,14 +3088,19 @@ class ShellHuntWindow(QMainWindow):
         for name, count_label in self.risk_legend.items():
             count = risk_counts[name]
             count_label.setText(f"{count:,}  •  {100 * count / risk_total:.1f}%")
-        # Findings badge: real flagged count, hidden before any scan.
-        if flagged:
-            self.findings_badge.setText(format_count(len(flagged)))
+        # Findings badge/dots: backend flagged + frontend findings,
+        # matching the unified Findings table (v5.7.8).
+        all_rows = unified_rows(self.results, frontend)
+        dots = badge_counts(all_rows)
+        badge_total = len(flagged) + len(
+            (frontend or {}).get("findings", []))
+        if badge_total:
+            self.findings_badge.setText(format_count(badge_total))
             self.findings_badge.show()
         else:
             self.findings_badge.hide()
         for name, dot in self.severity_dots.items():
-            dot.setText(severity_dot_text(name, risk_counts[name]))
+            dot.setText(severity_dot_text(name, dots[name]))
             dot.setVisible(self.last_scan_at is not None)
         self.card_high.set_alert(risk_counts["High"] > 0)
         if hasattr(self, "empty_state"):
@@ -3090,29 +3127,47 @@ class ShellHuntWindow(QMainWindow):
         if not hasattr(self, "findings_table"):
             return
         selected = self.filter_box.currentText() if hasattr(self, "filter_box") else "All risk levels"
-        if selected == "No indicators":
-            visible = [r for r in self.results if r.score == 0 and not r.error]
-        elif selected == "All risk levels":
-            visible = self.results
-        else:
-            visible = [r for r in self.results if r.risk == selected]
-        query = self.search_box.text().strip().casefold() if hasattr(self, "search_box") else ""
-        if query:
-            visible = [r for r in visible if query in r.path.casefold() or query in (r.error or "").casefold() or any(query in (f.category + " " + f.description + " " + f.evidence).casefold() for f in r.findings)]
-        self.visible_results = visible
-        self.results_hint.setText(f"Showing {len(visible)} of {len(self.results)} scanned files • Double-click a row for evidence and line numbers.")
+        query = self.search_box.text() if hasattr(self, "search_box") else ""
+        rows = unified_rows(self.results,
+                            getattr(self, "_last_frontend_report", None))
+        visible = filter_rows(rows, selected, query)
+        self.visible_rows = visible
+        self.visible_results = [r["result"] for r in visible
+                                if r["result"] is not None]
+        self.results_hint.setText(
+            f"Showing {len(visible)} of {len(rows)} findings "
+            f"(backend files + frontend URL) • Double-click a row for "
+            f"evidence, damage, attacks, defense and benefit.")
+        if hasattr(self, "findings_empty"):
+            self.findings_empty.setVisible(not visible)
+            if rows and not visible:
+                self.findings_empty.setText(
+                    "🔍  No findings match this filter/search — clear the "
+                    "search or choose All risk levels.")
+            elif not rows:
+                self.findings_empty.setText(
+                    "🔍  No findings yet — run a File Scanner scan or a "
+                    "Frontend / URL scan, and every finding will appear "
+                    "here with its evidence and guidance.")
         self.findings_table.setRowCount(len(visible))
-        for row, result in enumerate(visible):
-            findings = "; ".join(f"{f.category}: {f.description}" for f in result.findings) or (result.error or "No indicators")
-            values = [result.path, result.risk, str(result.score), findings, result.sha256[:16] if result.sha256 else "—"]
+        for row, entry in enumerate(visible):
+            values = [entry["source"], entry["origin"], entry["risk"],
+                      str(entry["score"]), entry["findings"],
+                      entry["identifier"]]
             for col, value in enumerate(values):
                 item = QTableWidgetItem(value)
-                item.setToolTip(result.path)
+                item.setToolTip(entry["source"])
+                if col == 0:
+                    item.setData(Qt.ItemDataRole.UserRole, row)
                 self.findings_table.setItem(row, col, item)
-            pill = self._risk_pill(result.risk)
-            pill.setToolTip(result.path)
-            self.findings_table.setCellWidget(row, 1, pill)
+            pill = self._risk_pill(entry["risk"])
+            pill.setToolTip(entry["source"])
+            self.findings_table.setCellWidget(row, 2, pill)
+            self.findings_table.setRowHeight(row, 38)
         self.findings_table.resizeRowsToContents()
+        for row in range(len(visible)):
+            if self.findings_table.rowHeight(row) < 38:
+                self.findings_table.setRowHeight(row, 38)
 
     def _result_for_table_row(self, table, row):
         item = table.item(row, 0)
@@ -3123,10 +3178,31 @@ class ShellHuntWindow(QMainWindow):
 
     def _finding_context_menu(self, table, pos):
         row = table.rowAt(pos.y())
-        result = self._result_for_table_row(table, row) if row >= 0 else None
-        if result is None:
+        if row < 0:
             return None
         table.selectRow(row)
+        entry = None
+        if table is getattr(self, "findings_table", None):
+            rows = getattr(self, "visible_rows", [])
+            entry = rows[row] if row < len(rows) else None
+        if entry is not None and entry["origin"] == "URL":
+            menu = QMenu()
+            details = menu.addAction("🔍  View details")
+            copy_url = menu.addAction("📋  Copy URL")
+            open_url = menu.addAction("🌐  Open website")
+            chosen = menu.exec(table.viewport().mapToGlobal(pos))
+            if chosen is details:
+                self.show_finding_details(row, 0)
+            elif chosen is copy_url:
+                QGuiApplication.clipboard().setText(entry["source"])
+                self.show_toast("URL copied", entry["source"])
+            elif chosen is open_url:
+                QDesktopServices.openUrl(QUrl(entry["source"]))
+            return menu
+        result = (entry["result"] if entry is not None
+                  else self._result_for_table_row(table, row))
+        if result is None:
+            return None
         menu, actions = self._build_finding_menu()
         chosen = menu.exec(table.viewport().mapToGlobal(pos))
         if chosen is actions["details"]:
@@ -3178,10 +3254,33 @@ class ShellHuntWindow(QMainWindow):
             QMessageBox.warning(self, "Quarantine failed", str(exc))
 
     def show_finding_details(self, row: int, _column: int):
+        rows = getattr(self, "visible_rows", [])
+        entry = rows[row] if 0 <= row < len(rows) else None
+        if entry is not None and entry["origin"] == "URL":
+            report = getattr(self, "_last_frontend_report", None)
+            if not report:
+                return
+            finding = report["findings"][entry["frontend_index"]]
+            dialog = QDialog(self)
+            dialog.setWindowTitle(f"Frontend finding — {entry['identifier']}")
+            _fit_to_screen(dialog, 760, 620)
+            layout = QVBoxLayout(dialog)
+            body = QTextBrowser()
+            from shellhunt.report_html import format_frontend_finding_html
+            body.setHtml(format_frontend_finding_html(report, finding))
+            layout.addWidget(body)
+            buttons = QDialogButtonBox(QDialogButtonBox.StandardButton.Close)
+            buttons.rejected.connect(dialog.reject)
+            buttons.accepted.connect(dialog.accept)
+            layout.addWidget(buttons)
+            dialog.exec()
+            return
         path_item = self.findings_table.item(row, 0)
         if not path_item:
             return
-        result = next((r for r in self.results if r.path == path_item.text()), None)
+        result = (entry["result"] if entry is not None else
+                  next((r for r in self.results
+                        if r.path == path_item.text()), None))
         if result is None:
             return
         details = [f"File: {result.path}", f"Risk: {result.risk}", f"Score: {result.score}/100", f"Verdict: {getattr(result, 'verdict', '')}", f"SHA-256: {result.sha256 or 'Unavailable'}", ""]
@@ -3213,8 +3312,9 @@ class ShellHuntWindow(QMainWindow):
         self._show_finding_dialog(result, details)
 
     def show_finding_details_for(self, result):
-        row = next((i for i, r in enumerate(self.visible_results)
-                    if r.path == result.path), -1)
+        row = next((i for i, e in enumerate(
+                        getattr(self, "visible_rows", []))
+                    if e["result"] is result), -1)
         if row >= 0:
             self.show_finding_details(row, 0)
         else:
@@ -3265,14 +3365,15 @@ class ShellHuntWindow(QMainWindow):
         dialog.exec()
 
     def export_reports(self):
-        if not self.results or self.scan_root is None:
-            QMessageBox.information(self, "No scan results", "Run a scan before exporting reports.")
+        frontend = getattr(self, "_last_frontend_report", None)
+        if not self.results and not frontend:
+            QMessageBox.information(self, "No scan results", "Run a file or frontend URL scan before exporting reports.")
             return
         prefix, _ = QFileDialog.getSaveFileName(self, "Export report (choose filename prefix)", "shellhunt-report", "Report prefix (*)")
         if not prefix:
             return
         try:
-            report = build_report(self.scan_root, self.results, self.integrity_changes, self.wordpress_check)
+            report = build_report(self.scan_root, self.results, self.integrity_changes, self.wordpress_check, frontend=frontend)
             target = Path(prefix)
             write_json_report(report, target.with_suffix(".json"))
             write_text_report(report, target.with_suffix(".txt"))

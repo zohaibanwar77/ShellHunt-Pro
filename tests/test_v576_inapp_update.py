@@ -115,10 +115,10 @@ class InAppUpdateTests(unittest.TestCase):
             exe = Path(tmp) / "ShellHunt.exe"
             exe.touch()
             self.assertEqual(
-                updater.install_kind(str(exe), frozen=True), "portable")
+                updater.install_kind(str(exe), frozen=True, platform='win32'), "portable")
             (Path(tmp) / "unins000.exe").touch()
             self.assertEqual(
-                updater.install_kind(str(exe), frozen=True), "installed")
+                updater.install_kind(str(exe), frozen=True, platform='win32'), "installed")
 
     def test_gui_wiring_and_installer_upgrade_path(self):
         gui = (ROOT / "shellhunt_gui.py").read_text(encoding="utf-8")
@@ -135,10 +135,10 @@ class InAppUpdateTests(unittest.TestCase):
         self.assertIn("UsePreviousTasks=yes", iss)
 
     def test_version_parity_576(self):
-        self.assertEqual(__version__, "5.7.7")
+        self.assertEqual(__version__, "5.7.8")
         iss = (ROOT / "installer" / "ShellHunt.iss").read_text(
             encoding="utf-8")
-        self.assertIn('#define AppVersion "5.7.7"', iss)
+        self.assertIn('#define AppVersion "5.7.8"', iss)
 
 
 if __name__ == "__main__":

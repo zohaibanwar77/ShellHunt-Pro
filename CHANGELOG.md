@@ -1,5 +1,26 @@
 # Changelog
 
+## v5.7.8 — Unified Findings
+
+- Frontend/URL scan findings now appear in the Findings table unified
+  with backend file findings (origin File/URL, host identifier for URL
+  rows, SHA-256 for files). Before, Findings only listed backend
+  results, so a frontend scan showed sidebar counts but an empty table.
+- Search and risk filter (now incl. Critical/Info) work across both
+  origins; sidebar badge/dots match the table; double-click a URL row
+  opens the card detail (damage, attacks, defense, benefit + domain/SSL
+  expiry); right-click actions are origin-appropriate (no quarantine
+  for URL rows); Overview top-findings lists frontend findings;
+  export (JSON/TXT/HTML/PDF) includes the frontend scan, and export
+  works after a frontend-only scan. Professional empty state.
+- Honest test count: 76 plain-function tests were written but silently
+  skipped by `unittest discover` in CI (168 ran vs 244 claimed). A
+  wrapper now runs every one: 255 tests discovered/passing in CI.
+- Kali/Linux audit: exact apt setup (python3-venv + Qt/XCB libraries),
+  launcher prefers `.venv` automatically, source-run update dialog now
+  says `git pull` and never offers the Windows installer on Linux.
+- 11 new regression tests.
+
 ## v5.7.7 — Flawless polish fixes
 
 - Help/About Quick User Guide is now a scrollable, screen-fitted dialog

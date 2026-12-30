@@ -1,6 +1,6 @@
 # ShellHunt-Pro — Desktop User Guide
 
-Version: 5.7.7
+Version: 5.7.8
 
 ## 1. Purpose
 
@@ -12,8 +12,8 @@ Only scan folders you own or are explicitly authorized to inspect.
 
 ### Install the ready-made desktop setup (recommended)
 
-The v5.7.7 Windows installer is published on GitHub Releases:
-1. Download [`ShellHunt-Setup-5.7.7-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.7.7/ShellHunt-Setup-5.7.7-Windows-x64.exe) from the [v5.7.7 Release page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.7), or use the portable zip (no installation).
+The v5.7.8 Windows installer is published on GitHub Releases:
+1. Download [`ShellHunt-Setup-5.7.8-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.7.8/ShellHunt-Setup-5.7.8-Windows-x64.exe) from the [v5.7.8 Release page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.8), or use the portable zip (no installation).
 2. Optionally verify the SHA-256 checksum published with the release assets.
 3. Run the `.exe`. If SmartScreen appears, confirm the download came from this official GitHub Release. The installer is not code-signed, so Windows may display an unrecognized-publisher warning.
 4. Follow the setup wizard. It installs for the current Windows user. Choose Desktop/Start Menu shortcuts, the Explorer 'Scan with ShellHunt' folder right-click menu, and optional script-file 'Open with' association. The finish page can launch ShellHunt and check for updates. Uninstalling backs up your settings to Documents; reinstalling restores them.
@@ -42,13 +42,23 @@ Copy the full error output when requesting support. Do not hide the error by rep
 ## 3. First launch on Linux / Kali
 
 ```bash
+sudo apt update
+sudo apt install -y git python3 python3-venv python3-pip libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libdbus-1-3 libfontconfig1
+git clone https://github.com/zohaibanwar77/ShellHunt-Pro.git
+cd ShellHunt-Pro
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements-gui.txt
 bash launch_shellhunt_gui.sh
 ```
 
-For CLI-only use, PySide6 is not required.
+The apt line installs Python, venv support and the Qt/XCB system
+libraries PySide6 needs on Kali/Debian (without them the GUI can fail
+with `libxcb`/`libEGL` load errors). Settings live in `~/.shellhunt`.
+To update a Linux/Kali source install later: `git pull` in the
+ShellHunt-Pro folder, then restart — in-app update never downloads the
+Windows installer on Linux. For CLI-only use, skip PySide6 entirely:
+`python3 shellhunt.py --help` (standard library only).
 
 ## 4. Dashboard
 

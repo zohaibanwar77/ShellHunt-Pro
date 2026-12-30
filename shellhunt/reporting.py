@@ -39,8 +39,8 @@ _CATEGORY_DESCRIPTIONS = {
 
 
 def build_report(
-    root: Path, results: list[FileResult], changes: dict | None = None,
-    wordpress: dict | None = None,
+    root: Path | None, results: list[FileResult], changes: dict | None = None,
+    wordpress: dict | None = None, frontend: dict | None = None,
 ) -> dict:
     # Allowlisted files keep their evidence in "results" but are excluded
     # from every indicator count.
@@ -52,7 +52,7 @@ def build_report(
         "generated_utc": datetime.now(timezone.utc).isoformat(
             timespec="seconds"
         ),
-        "scan_root": str(root.resolve()),
+        "scan_root": str(root.resolve()) if root else (frontend or {}).get("final_url", ""),
         "summary": {
             "files_scanned": len(results),
             "files_with_indicators": len(suspects),
@@ -66,12 +66,15 @@ def build_report(
             "read_or_skip_errors": sum(
                 x.error is not None for x in results
             ),
+            "frontend_findings": len((frontend or {}).get("findings", [])),
+            "frontend_url": (frontend or {}).get("final_url", ""),
         },
         "remediation_guide": build_remediation_guide(
             sum(x.risk == "High" for x in suspects),
             sum(x.risk == "Medium" for x in suspects),
             sum(x.risk == "Low" for x in suspects),
         ),
+        "frontend_scan": frontend,
         "baseline_changes": changes,
         "wordpress_check": wordpress,
         "results": [x.to_dict() for x in results],
@@ -154,6 +157,26 @@ def write_text_report(report: dict, destination: Path) -> None:
         if not item["findings"] and not item["error"]:
             lines.append("  No configured indicators found.")
         lines.append("")
+    fe = report.get("frontend_scan")
+    if fe:
+        lines += ["FRONTEND / URL SCAN", "-" * 72,
+                  f"URL: {fe.get('final_url')}  HTTP {fe.get('status')}"]
+        for label, info in (("Domain expiry", fe.get("domain")),
+                            ("SSL expiry", fe.get("tls"))):
+            if info:
+                lines.append(f"{label}: {info.get('expires')} "
+                             f"({info.get('days_left')} days left)")
+        for f in fe.get("findings", []):
+            lines.append(f"[{str(f.get('severity','')).upper()}] {f.get('title')}")
+            if f.get("evidence"):
+                lines.append(f"  Evidence: {f['evidence']}")
+            for key, label in (("impact", "Damage"), ("defense", "Defend"),
+                               ("benefit", "Benefit")):
+                if f.get(key) or (key == "defense" and f.get("fix")):
+                    lines.append(f"  {label}: {f.get(key) or f.get('fix')}")
+            for a in f.get("attacks") or []:
+                lines.append(f"  Possible attack: {a}")
+        lines.append("")
     wp = report.get("wordpress_check")
     if wp:
         lines += ["WORDPRESS CORE CHECKSUM CHECK", "-" * 72,
@@ -227,16 +250,6 @@ def write_html_report(report: dict, destination: Path) -> None:
                 html.escape(notes),
             )
         )
-    wp = report.get("wordpress_check")
-    if wp:
-        lines += ["WORDPRESS CORE CHECKSUM CHECK", "-" * 72,
-                  f"Status: {wp.get('status')} | Version: {wp.get('version')}"]
-        if wp.get("reason"):
-            lines.append(f"Reason: {wp['reason']}")
-        for key in ("modified", "missing", "extra_scripts"):
-            lines.append(f"{key.replace('_', ' ').title()}: "
-                         f"{', '.join(wp.get(key) or []) or 'None'}")
-        lines.append("")
     guide = report.get("remediation_guide") or {}
     guide_steps = "".join(
         f"<li><b>{html.escape(st['title'])}</b> — {html.escape(st['detail'])}</li>"
@@ -255,7 +268,21 @@ def write_html_report(report: dict, destination: Path) -> None:
         + "<h3>Prevention — stop it happening again</h3>"
         f"<ul>{guide_prev}</ul></section>"
     ) if guide else ""
-    doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShellHunt Report</title><style>body{{font:15px system-ui;background:#0b1220;color:#e8eef8;margin:0;padding:24px}}main{{max-width:1400px;margin:auto}}.cards{{display:flex;flex-wrap:wrap;gap:12px}}.card{{background:#121d30;padding:16px;border:1px solid #26364e;border-radius:10px}}table{{border-collapse:collapse;width:100%;margin-top:20px}}td,th{{padding:10px;border-bottom:1px solid #26364e;text-align:left;vertical-align:top}}pre{{white-space:pre-wrap;overflow-wrap:anywhere}}</style></head><body><main><h1>ShellHunt Security Scan</h1><p>Version {html.escape(report['version'])} · {html.escape(report['generated_utc'])}</p><div class="cards">{cards}</div><table><thead><tr><th>File</th><th>Risk</th><th>Score</th><th>Bytes</th><th>SHA-256</th><th>Evidence</th><th>Notes</th></tr></thead><tbody>{''.join(rows)}</tbody></table>{guide_html}<p>{html.escape(report['notice'])}</p></main></body></html>"""
+    fe = report.get("frontend_scan")
+    fe_html = ""
+    if fe:
+        fe_rows = "".join(
+            "<tr><td>URL</td><td>{}</td><td>{}</td><td>{}</td></tr>".format(
+                html.escape(str(f.get("severity", ""))),
+                html.escape(str(f.get("title", ""))),
+                html.escape(str(f.get("evidence", ""))))
+            for f in fe.get("findings", []))
+        fe_html = (f"<section><h2>Frontend / URL Scan — "
+                   f"{html.escape(str(fe.get('final_url', '')))}</h2>"
+                   f"<table><thead><tr><th>Origin</th><th>Risk</th>"
+                   f"<th>Finding</th><th>Evidence</th></tr></thead>"
+                   f"<tbody>{fe_rows}</tbody></table></section>")
+    doc = f"""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ShellHunt Report</title><style>body{{font:15px system-ui;background:#0b1220;color:#e8eef8;margin:0;padding:24px}}main{{max-width:1400px;margin:auto}}.cards{{display:flex;flex-wrap:wrap;gap:12px}}.card{{background:#121d30;padding:16px;border:1px solid #26364e;border-radius:10px}}table{{border-collapse:collapse;width:100%;margin-top:20px}}td,th{{padding:10px;border-bottom:1px solid #26364e;text-align:left;vertical-align:top}}pre{{white-space:pre-wrap;overflow-wrap:anywhere}}</style></head><body><main><h1>ShellHunt Security Scan</h1><p>Version {html.escape(report['version'])} · {html.escape(report['generated_utc'])}</p><div class="cards">{cards}</div><table><thead><tr><th>File</th><th>Risk</th><th>Score</th><th>Bytes</th><th>SHA-256</th><th>Evidence</th><th>Notes</th></tr></thead><tbody>{''.join(rows)}</tbody></table>{fe_html}{guide_html}<p>{html.escape(report['notice'])}</p></main></body></html>"""
     _write_text(destination, doc)
 
 
@@ -397,6 +424,11 @@ def write_pdf_report(report: dict, destination: Path) -> None:
             lines.append(f"[{item['risk']}] {item['score']}/100 {item['path']} — {item.get('verdict','')}")
             for f in item.get("findings",[])[:5]:
                 lines.append(f"  - {f['category']} line {f.get('line') or '-'}: {f['description']}")
+    fe=report.get("frontend_scan")
+    if fe:
+        lines += ["",f"Frontend scan: {fe.get('final_url')} HTTP {fe.get('status')}"]
+        for f in fe.get("findings",[])[:50]:
+            lines.append(f"[{f.get('severity')}] {f.get('title')}")
     lines += ["",report.get("notice","")]
     # paginate 48 lines/page, Helvetica, latin-1 safe
     pages=[lines[i:i+48] for i in range(0,len(lines),48)] or [[ ]]

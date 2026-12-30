@@ -168,3 +168,29 @@ def format_backend_finding_html(result) -> str:
             f' &nbsp; <span class="label">Verdict:</span> {_e(getattr(result, "verdict", ""))}'
             f'<br><span class="label">SHA-256:</span> {_e(result.sha256 or "Unavailable")}</div>'
             f"{cards}{error}</body></html>")
+
+
+def format_frontend_finding_html(report: dict, finding: dict) -> str:
+    """Card detail for one frontend finding (Findings double-click)."""
+    facts = ('<table class="facts"><tr>'
+             + _expiry_fact("📅 DOMAIN EXPIRY", report.get("domain"),
+                            "Registration expiry not available via RDAP")
+             + _expiry_fact("🔒 SSL / TLS EXPIRY", report.get("tls"),
+                            "No TLS (plain HTTP) or check failed")
+             + f'<td><div class="fact-label">🌐 HTTP STATUS</div>'
+               f'<div class="fact-value">{_e(report.get("status", "—"))}</div>'
+               f'<div class="fact-sub">{_e(report.get("server") or "Server not disclosed")}'
+               f'</div></td></tr></table>')
+    card = finding_card(
+        finding.get("severity", "info"),
+        finding.get("title", "") + (f" (line {finding['line']})"
+                                    if finding.get("line") else ""),
+        evidence=finding.get("evidence", ""), why=finding.get("why", ""),
+        impact=finding.get("impact", ""),
+        attacks=finding.get("attacks") or [],
+        defense=finding.get("defense") or finding.get("fix", ""),
+        benefit=finding.get("benefit", ""))
+    return (f"<html><head><style>{_STYLE}</style></head><body>"
+            f"<h1>🌐 Frontend Finding</h1>"
+            f'<p class="sub">{_e(report.get("final_url", ""))}</p>'
+            f'<div class="summary">{facts}</div>{card}</body></html>')
