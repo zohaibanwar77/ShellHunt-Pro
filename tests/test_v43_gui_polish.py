@@ -41,7 +41,7 @@ class GuiPolishV43Test(unittest.TestCase):
         self.assertEqual(donut_center_text({"High": 1, "Medium": 1, "Low": 7}),
                          ("78%", "Low"))
         self.assertEqual(donut_center_text({"High": 0, "Medium": 0, "Low": 0}),
-                         ("0", "No scan yet"))
+                         ("0", "No scan"))
 
     def test_severity_dots_and_alert_and_empty_state(self):
         window = ShellHuntWindow()
