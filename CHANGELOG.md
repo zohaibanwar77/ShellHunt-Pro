@@ -1,5 +1,24 @@
 # Changelog
 
+## v5.7.7 — Flawless polish fixes
+
+- Help/About Quick User Guide is now a scrollable, screen-fitted dialog
+  with an always-visible Close button (was taller than the screen, OK
+  off-screen). Update-available and Integrity Monitoring dialogs use
+  the same scrollable pattern; allowlist intro wraps.
+- Fixed "Internal C++ object (Toast) already deleted" error when
+  changing Settings: expired toasts delete themselves, and the next
+  toast touched the dead wrapper. Stored toasts are now guarded with
+  shiboken6.isValid and forgotten on destroyed; dismiss is idempotent.
+- New red-blue neon logo now actually ships in the installer/sidebar:
+  the v5.7.6 release assets were built before the logo merge landed,
+  so the published app still drew the old plain shield. v5.7.7 is
+  built from the merged logo code, and the release workflow now
+  re-uploads assets instead of skipping when a release already exists.
+- Brand/title gradient is theme-aware: readable navy-blue on the light
+  theme (was white-on-light), white-cyan on dark.
+- 238 tests passing (9 new regression tests).
+
 ## v5.7.6 — In-app update
 
 - Update from inside the tool: on startup and via Settings/Help
