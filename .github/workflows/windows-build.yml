@@ -143,3 +143,5 @@ jobs:
             gh release delete v5.7.6 --repo "${{ github.repository }}" --yes --cleanup-tag
             Write-Host "Removed old v5.7.6 release (exit $LASTEXITCODE)."
           }
+
+          $global:LASTEXITCODE = 0
