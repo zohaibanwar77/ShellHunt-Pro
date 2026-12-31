@@ -682,10 +682,12 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     }, {passive: true});
   }
 
-  /* particle field */
+  /* particle field — mouse-interactive, same as portfolio */
   var canvas = document.getElementById("particles");
   if (canvas && !reduced) {
-    var ctx = canvas.getContext("2d"), W, H, pts = [];
+    var ctx = canvas.getContext("2d"), W, H, pts = [], mx = -999, my = -999;
+    window.addEventListener("pointermove", function(e){ mx = e.clientX; my = e.clientY; }, {passive: true});
+    window.addEventListener("pointerleave", function(){ mx = -999; my = -999; });
     function resize(){
       W = canvas.width = window.innerWidth;
       H = canvas.height = window.innerHeight;
@@ -695,7 +697,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
         x: Math.random()*W, y: Math.random()*H,
         vx: (Math.random()-.5)*.35, vy: (Math.random()-.5)*.35,
         r: Math.random()*1.8+.6,
-        c: Math.random() < .75 ? "32,200,255" : "139,112,255"
+        c: ["56,189,248","251,44,93","129,140,248"][i % 3]
       });
     }
     resize();
@@ -709,14 +711,25 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
         if (p.y < 0 || p.y > H) p.vy *= -1;
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.r, 0, 6.2832);
-        ctx.fillStyle = "rgba(" + p.c + ",.55)";
+        ctx.fillStyle = "rgba(" + p.c + ",.9)";
+        ctx.shadowBlur = 13;
+        ctx.shadowColor = "rgba(" + p.c + ",.95)";
         ctx.fill();
+        ctx.shadowBlur = 0;
+        var mdx = p.x - mx, mdy = p.y - my, md = Math.sqrt(mdx*mdx + mdy*mdy);
+        if (md < 170) {
+          ctx.beginPath();
+          ctx.moveTo(p.x, p.y); ctx.lineTo(mx, my);
+          ctx.strokeStyle = "rgba(251,44,93," + (0.55 * (1 - md/170)) + ")";
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
         for (var j = i+1; j < pts.length; j++) {
           var q = pts[j], dx = p.x-q.x, dy = p.y-q.y, d = dx*dx+dy*dy;
-          if (d < 12000) {
+          if (d < 22500) {
             ctx.beginPath();
             ctx.moveTo(p.x,p.y); ctx.lineTo(q.x,q.y);
-            ctx.strokeStyle = "rgba(42,140,255," + (0.14*(1-d/12000)) + ")";
+            ctx.strokeStyle = "rgba(96,150,255," + (0.34*(1-Math.sqrt(d)/150)) + ")";
             ctx.stroke();
           }
         }
