@@ -373,6 +373,18 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
 .reveal[data-slide="left"],.reveal[data-slide="right"]{transform:translateY(calc(var(--sy)*44px))}}
 @media(prefers-reduced-motion:reduce){.reveal{transform:none!important;filter:none!important}}
 </style>
+<style>
+/* Ghost/double-text fix (2026-12-31, same as portfolio): reveal once,
+   small translate+opacity only, no blur/rotate/scale, no child double-animation. */
+.reveal,.reveal[data-slide="left"],.reveal[data-slide="right"],.reveal[data-slide="zoom"]{
+  transform:translateY(24px);filter:none;opacity:0;transition:opacity .55s ease,transform .55s ease}
+.reveal.in{opacity:1;transform:none;filter:none;transition:opacity .55s ease,transform .55s ease}
+.reveal.in .card,.reveal.in .step,.reveal.in .lang-chips span,.reveal.in .v4-stats div{animation:none}
+.fmt:nth-child(6){color:#34d399}
+@media(max-width:900px){.reveal,.reveal[data-slide="left"],.reveal[data-slide="right"],.reveal[data-slide="zoom"]{transform:translateY(16px)}}
+@media(prefers-reduced-motion:reduce){.reveal{transform:none!important;filter:none!important;opacity:1!important}}
+</style>
+<noscript><style>.reveal{opacity:1!important;transform:none!important;filter:none!important}</style></noscript>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -456,7 +468,7 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
     <div class="cards v4-cards">
       <article class="card"><h3>🌐 Multi-Language Rules</h3><p>Detection covers PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby and Go web shells.</p></article>
       <article class="card"><h3>🎯 Correlation Scoring</h3><p>Dangerous signal combinations score higher, single weak signals score lower — fewer false alarms, plain verdict per file.</p></article>
-      <article class="card"><h3>💡 Why + How to Fix</h3><p>Every finding explains why it matters and how to fix it, in JSON, TXT, HTML, SARIF reports and the GUI.</p></article>
+      <article class="card"><h3>💡 Why + How to Fix</h3><p>Every finding explains why it matters and how to fix it, in PDF, JSON, TXT, HTML, SARIF reports and the GUI.</p></article>
       <article class="card"><h3>🧭 Remediation &amp; Prevention Guide</h3><p>Found malware? Step-by-step cleanup playbook: isolate, back up evidence, replace files, rotate every password, update, rescan until clean — plus a prevention checklist. In the GUI and every report.</p></article>
       <article class="card"><h3>✨ GUI Refresh</h3><p>Animated counters, High-risk glow pulse, hover chart tooltips, risk pills, severity dots and a guided empty state — eye-catching neon dashboard, same GUI in the installer.</p></article>
       <article class="card"><h3>🧬 AST + Taint Analysis</h3><p>User input tracked through variables into eval, shell, include and upload sinks — with the full source → sink path as evidence. Sanitized input stays clean.</p></article>
@@ -485,7 +497,7 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
       <article class="card">
         <div class="icon"><svg viewBox="0 0 24 24"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6Z"/><path d="M9 12l2 2 4-4"/></svg></div>
         <h3>Read-Only Static Analysis</h3>
-        <p>Scanned content is read as data only — never executed, edited, deleted or quarantined. Safe to run on a suspected compromised server.</p>
+        <p>Scanned content is read as data only — scanning never executes, edits or deletes files; quarantine/clean runs only when you choose it, with a backup. Safe to run on a suspected compromised server.</p>
       </article>
       <article class="card">
         <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 9h18M7 21h10M12 17v4"/></svg></div>
@@ -520,9 +532,9 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
     </div>
     <div class="formats" aria-label="Report formats">
       <span class="lbl">Report formats:</span>
-      <span class="fmt">JSON</span><span class="fmt">TXT</span><span class="fmt">HTML</span><span class="fmt">SARIF</span>
+      <span class="fmt">PDF</span><span class="fmt">JSON</span><span class="fmt">TXT</span><span class="fmt">HTML</span><span class="fmt">SARIF</span>
     </div>
-    <div class="note"><strong>Defensive triage tool:</strong> ShellHunt-Pro helps you find and review suspicious files. It does not remove malware, and a clean result is not a guarantee that a server is safe — always review findings and follow proper incident-response practice.</div>
+    <div class="note"><strong>Defensive triage tool:</strong> ShellHunt-Pro helps you find and review suspicious files. Scanning itself does not remove malware (quarantine/clean is a separate, user-chosen action with backup), and a clean result is not a guarantee that a server is safe — always review findings and follow proper incident-response practice.</div>
   </section>
 
   <section id="cli" class="reveal">
@@ -560,7 +572,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     </details>
     <details>
       <summary>Does it execute or delete suspicious files?</summary>
-      <div class="ans">No. Scanning is read-only static analysis. Files are never executed, edited, deleted or quarantined; you decide what to do with each finding.</div>
+      <div class="ans">No. Scanning is read-only static analysis and never executes or edits files. Quarantine/clean happens only when you explicitly choose it, with a backup manifest; you decide what to do with each finding.</div>
     </details>
     <details>
       <summary>Can I use it in CI / GitHub code scanning?</summary>
@@ -663,14 +675,13 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
   if (reduced || !("IntersectionObserver" in window)) {
     els.forEach(function(e){ e.classList.add("in"); });
   } else {
-    /* replay every scroll: toggle in/out, direction-aware */
+    /* animate once — replay caused ghost/double text (same fix as portfolio) */
+    els.forEach(function(el){ el.style.setProperty("--d", "0ms"); });
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
-        var el = en.target;
-        if (en.isIntersecting && en.intersectionRatio >= 0.08) { el.classList.add("in"); }
-        else if (!en.isIntersecting) { el.dataset.from = (en.boundingClientRect.top > 0 ? "bottom" : "top"); el.classList.remove("in"); }
+        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
       });
-    }, {threshold: [0, 0.08, 0.2], rootMargin: "-7% 0px -7% 0px"});
+    }, {threshold: 0.05, rootMargin: "0px 0px -4% 0px"});
     els.forEach(function(e){ io.observe(e); });
     var orbs = document.querySelectorAll(".glow-orb"), ticking = false;
     window.addEventListener("scroll", function(){
