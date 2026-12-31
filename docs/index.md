@@ -353,6 +353,26 @@ pre.cli{overflow-x:auto}
 .g-damage h5{color:#fb7185}.g-attacks h5{color:#fbbf24}.g-defense h5{color:#38bdf8}.g-benefit h5{color:#34d399}
 @media(max-width:760px){.finding .guide{grid-template-columns:1fr}.finding{padding:14px}.scan-card{padding:18px}.scan-form button{width:100%;justify-content:center}}
 </style>
+
+<style>
+/* Layout alignment + modest animation (2026-12-31) */
+html,body{overflow-x:clip}
+.cards,.steps,.v4-cards,.v4-stats{align-items:stretch}
+.cards>*,.steps>*,.v4-cards>*{height:100%}
+.card,.step{height:100%;display:flex;flex-direction:column}
+.brand{gap:10px}
+.brand .brand-name{display:inline-flex;gap:0;white-space:nowrap}
+.reveal{transform:translateY(calc(var(--sy)*64px));filter:blur(5px)}
+.reveal[data-slide="left"]{transform:translateX(-72px) translateY(calc(var(--sy)*16px))}
+.reveal[data-slide="right"]{transform:translateX(72px) translateY(calc(var(--sy)*16px))}
+.reveal[data-slide="zoom"]{transform:translateY(calc(var(--sy)*40px)) scale(.965)}
+.reveal.in{transform:none;filter:none}
+.card{box-shadow:0 18px 44px rgba(0,0,0,.42),0 0 26px rgba(32,200,255,.15)}
+h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
+@media(max-width:640px){.reveal{transform:translateY(calc(var(--sy)*44px))}
+.reveal[data-slide="left"],.reveal[data-slide="right"]{transform:translateY(calc(var(--sy)*44px))}}
+@media(prefers-reduced-motion:reduce){.reveal{transform:none!important;filter:none!important}}
+</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"></div>
@@ -365,7 +385,7 @@ pre.cli{overflow-x:auto}
   <div class="nav-in">
     <a class="brand" href="#top" aria-label="ShellHunt-Pro home">
       <svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#20c8ff"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><path d="M50 4 88 22 82 62 50 94 18 62 12 22Z" fill="#0a1c38" stroke="url(#lg)" stroke-width="5"/><path d="M50 15 77 28 72 58 50 82 28 58 23 28Z" fill="#0d2a52" stroke="#3f7fff" stroke-width="2"/><path d="M36 42c3-9 8-13 14-13s11 4 14 13l-2 17c-4 4-8 6-12 6s-8-2-12-6Z" fill="#020817"/><path d="M41 47l6-2M53 45l6 2" stroke="#42d7ff" stroke-width="3" stroke-linecap="round"/><circle cx="68" cy="68" r="11" fill="rgba(15,49,88,.95)" stroke="#d8f4ff" stroke-width="4"/><path d="M76 76l11 11" stroke="#e8f8ff" stroke-width="6" stroke-linecap="round"/></svg>
-      ShellHunt<span class="pro">-Pro</span>
+      <span class="brand-name">ShellHunt<span class="pro">-Pro</span></span>
     </a>
     <div class="nav-links">
       <a href="#features">Features</a>
