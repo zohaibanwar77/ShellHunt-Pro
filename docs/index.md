@@ -374,14 +374,26 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
 @media(prefers-reduced-motion:reduce){.reveal{transform:none!important;filter:none!important}}
 </style>
 <style>
-/* Ghost/double-text fix (2026-12-31, same as portfolio): reveal once,
-   small translate+opacity only, no blur/rotate/scale, no child double-animation. */
-.reveal,.reveal[data-slide="left"],.reveal[data-slide="right"],.reveal[data-slide="zoom"]{
-  transform:translateY(24px);filter:none;opacity:0;transition:opacity .55s ease,transform .55s ease}
-.reveal.in{opacity:1;transform:none;filter:none;transition:opacity .55s ease,transform .55s ease}
+/* Scroll slideshow REPLAY (Zohaib rule, restored 2026-12-31): sections slide
+   in on EVERY scroll, both directions. Ghost-safe: transform+opacity only,
+   NO blur/rotate/scale, NO child double-animation — that combo caused the
+   ghost/double text, not the replay itself. Layout untouched (transforms
+   don't reflow), overflow-x clip already on html/body. */
+.reveal{--sy:1;opacity:0;filter:none;transform:translateY(calc(var(--sy)*46px));
+  transition:opacity .6s ease,transform .75s cubic-bezier(.16,1,.3,1)}
+.reveal[data-from="top"]{--sy:-1}
+.reveal[data-slide="left"]{transform:translateX(-58px) translateY(calc(var(--sy)*14px))}
+.reveal[data-slide="right"]{transform:translateX(58px) translateY(calc(var(--sy)*14px))}
+.reveal[data-slide="zoom"]{transform:translateY(calc(var(--sy)*38px))}
+.reveal.in{opacity:1;transform:none;filter:none;
+  transition:opacity .7s ease var(--d,0ms),transform .85s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
 .reveal.in .card,.reveal.in .step,.reveal.in .lang-chips span,.reveal.in .v4-stats div{animation:none}
+@media(max-width:900px){
+  .reveal,.reveal[data-slide="left"],.reveal[data-slide="right"],.reveal[data-slide="zoom"]{
+    transform:translateY(calc(var(--sy)*30px));transition:opacity .5s ease,transform .6s cubic-bezier(.16,1,.3,1)}
+  .reveal.in{transform:none;transition:opacity .55s ease var(--d,0ms),transform .65s cubic-bezier(.16,1,.3,1) var(--d,0ms)}}
 .fmt:nth-child(6){color:#34d399}
-@media(max-width:900px){.reveal,.reveal[data-slide="left"],.reveal[data-slide="right"],.reveal[data-slide="zoom"]{transform:translateY(16px)}}
+/* mobile reveal handled in replay block above */
 @media(prefers-reduced-motion:reduce){.reveal{transform:none!important;filter:none!important;opacity:1!important}}
 </style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important;filter:none!important}</style></noscript>
@@ -675,11 +687,11 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
   if (reduced || !("IntersectionObserver" in window)) {
     els.forEach(function(e){ e.classList.add("in"); });
   } else {
-    /* animate once — replay caused ghost/double text (same fix as portfolio) */
-    els.forEach(function(el){ el.style.setProperty("--d", "0ms"); });
+    /* replay every scroll, direction-aware (Zohaib rule, restored 2026-12-31) */
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
-        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+        if (en.isIntersecting) { en.target.classList.add("in"); }
+        else { en.target.dataset.from = (en.boundingClientRect.top < 0 ? "top" : "bottom"); en.target.classList.remove("in"); }
       });
     }, {threshold: 0.05, rootMargin: "0px 0px -4% 0px"});
     els.forEach(function(e){ io.observe(e); });
