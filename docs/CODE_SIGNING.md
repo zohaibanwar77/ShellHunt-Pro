@@ -1,20 +1,21 @@
 # Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Code signing is planned through [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/), once the project is approved by the SignPath Foundation program.
 
-ShellHunt-Pro's Windows binaries are code-signed so users can verify the
-publisher and avoid Windows SmartScreen "unknown publisher" warnings. Signing
-is provided free of charge for this open-source project by the SignPath
-Foundation program.
+**Current ShellHunt-Pro releases are unsigned**, so Windows SmartScreen may
+show an "unknown publisher" warning on first run (More info → Run anyway).
+Only download ShellHunt-Pro from the official GitHub repository. Once
+signing is approved, Windows binaries will be code-signed so users can
+verify the publisher.
 
-## What is signed
+## What will be signed
 
 - The Windows installer: `ShellHunt-Setup-<version>-Windows-x64.exe`
 - The packaged desktop application executable inside the installer
 
 Only artifacts built by **GitHub Actions from tagged releases of this public
 repository** ([zohaibanwar77/ShellHunt-Pro](https://github.com/zohaibanwar77/ShellHunt-Pro))
-are submitted for signing. Locally built binaries are never signed and are
+will be submitted for signing. Locally built binaries are never signed and are
 never distributed as official releases. The build is fully automated and
 transparent: PyInstaller packages the Python/PySide6 application and Inno
 Setup builds the installer, all inside the release workflow.
@@ -47,7 +48,7 @@ locally and reports are written only to locations the user chooses.
 ## License
 
 ShellHunt-Pro is open source under the OSI-approved
-[MIT License](../LICENSE). All components signed are built from this
+[MIT License](../LICENSE). All components to be signed are built from this
 repository's own source code; third-party dependencies keep their own licenses
 (see the dependency license audit attached to each release).
 

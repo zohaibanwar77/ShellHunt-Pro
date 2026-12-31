@@ -29,7 +29,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
   folders), Overview chart labels by origin (Finding vs File),
   stacked toasts that never cover card text, and clean table-cell
   report cards with no dark banding. In-app changelog current.
-- **Unified Findings (v5.7.8):** frontend/URL findings now appear in the
+- **Unified Findings:** frontend/URL findings now appear in the
   Findings table together with backend file findings — origin-labelled
   (File/URL), search + risk filter across both, double-click card
   detail with damage/attacks/defense/benefit + domain/SSL expiry,
@@ -39,7 +39,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - **Honest test count:** 76 older plain-function tests were silently
   skipped by the CI unittest command; they now all run. 263 tests
   discovered and passing in CI (227 locally without the GUI toolkit).
-- Plus v5.7.7 polish: the Help/About Quick User Guide is now a
+- Plus polish: the Help/About Quick User Guide is now a
   scrollable dialog that fits any screen/DPI with an always-visible
   Close button (update and integrity dialogs scroll too); the
   "Toast already deleted" error when changing Settings is fixed at
@@ -61,7 +61,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
   updates after a frontend scan. Installer tasks stay pre-ticked.
   263 tests passing.
 
-**Frontend security (v5.6 + v5.7) — backend AND frontend, ultra level:**
+**Frontend security — backend AND frontend, ultra level:**
 
 - **Remote URL scan** (`--url` CLI + 🌐 Frontend Scan page in the GUI,
   reachable from Overview): fetches a page safely (timeout, size cap, no
@@ -83,7 +83,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - Honest limitation: blocklist lookups need API keys and are not
   included; the report says so instead of faking results.
 - Plus the responsive GUI/installer layout for any screen/DPI, and
-  everything from v5.5.0: command palette, themes, quarantine,
+  also included: command palette, themes, quarantine,
   signature database, AST + taint, YARA-style rules, deobfuscation,
   WordPress checks, PDF/SARIF reports. 263 tests passing.
 
@@ -311,9 +311,9 @@ Use ShellHunt only on systems and directories you own or have explicit permissio
 
 ## Code signing policy
 
-Free code signing provided by [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/).
+Code signing is planned through [SignPath.io](https://about.signpath.io/), certificate by [SignPath Foundation](https://signpath.org/), once the project is approved. **Current releases are unsigned** — Windows SmartScreen may warn on first run (More info → Run anyway); only download from this official repository.
 
-- **What is signed:** the Windows installer (`ShellHunt-Setup-*-Windows-x64.exe`) and the packaged desktop application executable inside it, built by GitHub Actions from tagged releases of this public repository only. Locally built binaries are never signed and never distributed as official releases.
+- **What will be signed:** the Windows installer (`ShellHunt-Setup-*-Windows-x64.exe`) and the packaged desktop application executable inside it, built by GitHub Actions from tagged releases of this public repository only. Locally built binaries are never signed and never distributed as official releases.
 - **Roles:** Author, Reviewer and Approver — Zohaib Anwar ([@zohaibanwar77](https://github.com/zohaibanwar77)), the project maintainer and repository owner. Multi-factor authentication (MFA) is enabled on the maintainer's GitHub account.
 - **Defensive purpose:** ShellHunt-Pro is a defensive, read-only static-analysis tool. It never executes, edits, deletes or exploits the files it scans, and it contains no offensive or hacking functionality.
 - **Privacy:** ShellHunt-Pro collects no telemetry and sends no data anywhere; scans and reports stay on the user's machine.
@@ -340,6 +340,8 @@ ShellHunt-Pro is licensed under the **MIT License**. Copyright © 2026 Zohaib An
 ## Community
 
 🎵 Watch daily networking & ethical hacking videos, tool demos and security tips on TikTok: **[HackNet Hub (@hacknet.hub)](https://www.tiktok.com/@hacknet.hub)**
+
+🔗 **Zohaib Anwar:** [Portfolio](https://zohaibanwar77.github.io/) · [LinkedIn](https://www.linkedin.com/in/zohaibanwar77/) · [Telegram — Ethical Hacking & Networking Hub](https://t.me/ethicalhackingnetworkinghub) · [Dev.to](https://dev.to/zohaibanwar77)
 
 ⭐ Star the repo if it helps you, join [Discussions](https://github.com/zohaibanwar77/ShellHunt-Pro/discussions) to vote on the next feature, and pick a [`good first issue`](https://github.com/zohaibanwar77/ShellHunt-Pro/labels/good%20first%20issue) to contribute — docs, Urdu translation and new language rules are especially welcome.
 
