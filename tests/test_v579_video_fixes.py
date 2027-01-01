@@ -76,10 +76,10 @@ class ReportCardTests(unittest.TestCase):
 
 class VersionTests(unittest.TestCase):
     def test_version_579(self):
-        self.assertEqual(__version__, "6.0.2")
+        self.assertEqual(__version__, "6.0.3")
         iss = (ROOT / "installer" / "ShellHunt.iss").read_text(
             encoding="utf-8")
-        self.assertIn('#define AppVersion "6.0.2"', iss)
+        self.assertIn('#define AppVersion "6.0.3"', iss)
 
 
 if __name__ == "__main__":

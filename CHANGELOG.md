@@ -1,6 +1,9 @@
 # Changelog
 
-## v6.0.2 — AI language, no API demand, beautiful cards
+## v6.0.3 — Optional free API key, cute AI mascot, AI cards
+- Settings → AI Assistant: step-by-step free API key (openrouter.ai), Save/Test/Remove, masked display, key stays only on this computer; never required, built-in offline AI is the fallback.
+- Cute professional shield+robot AI mascot logo on the floating bubble, chat panel and installer wizard artwork (one shared drawing).
+- Supersedes unreleased v6.0.2 AI language/cards work below.
 - AI language follows Settings: English by default, Roman Urdu only when Urdu is selected.
 - No API key demanded: built-in assistant answers fully offline; optional free key only enriches.
 - AI answers the actual question (frontend/backend/first fix/how-to) with severity cards: damage, attacks, defend, benefit.

@@ -99,11 +99,11 @@ class GuiWiringTests(unittest.TestCase):
                       self.gui)
 
     def test_version_parity(self):
-        self.assertEqual(__version__, "6.0.2")
+        self.assertEqual(__version__, "6.0.3")
         iss = (ROOT / "installer/ShellHunt.iss").read_text(encoding="utf-8")
-        self.assertIn('#define AppVersion "6.0.2"', iss)
-        hero = ROOT / "docs/images/shellhunt-dashboard-v6.0.2.svg"
-        self.assertIn("v6.0.2", hero.read_text(encoding="utf-8"))
+        self.assertIn('#define AppVersion "6.0.3"', iss)
+        hero = ROOT / "docs/images/shellhunt-dashboard-v6.0.3.svg"
+        self.assertIn("v6.0.3", hero.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

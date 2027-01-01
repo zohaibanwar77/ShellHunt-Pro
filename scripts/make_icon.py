@@ -27,7 +27,7 @@ from PySide6.QtGui import QColor, QFont, QLinearGradient, QPainter, QPixmap  # n
 from PySide6.QtWidgets import QApplication  # noqa: E402
 
 from shellhunt import __version__  # noqa: E402
-from shellhunt_gui import draw_brand_mark, make_brand_pixmap  # noqa: E402
+from shellhunt_gui import draw_ai_mascot, draw_brand_mark, make_brand_pixmap  # noqa: E402
 
 ICO_SIZES = (16, 24, 32, 48, 64, 128, 256)
 
@@ -42,6 +42,9 @@ def _wizard_image(width: int, height: int, with_text: bool) -> QPixmap:
     painter.fillRect(pixmap.rect(), gradient)
     mark = min(width, height) * (0.78 if with_text else 0.92)
     draw_brand_mark(painter, QRectF((width - mark) / 2, height * 0.08, mark, mark))
+    if with_text:  # cute AI mascot, same drawing as the in-app bubble
+        m = width * 0.34
+        draw_ai_mascot(painter, QRectF(width - m - 6, height * 0.40, m, m))
     if with_text:
         painter.setPen(QColor("#f5f8ff"))
         painter.setFont(QFont("Segoe UI", 15, QFont.Weight.ExtraBold))
