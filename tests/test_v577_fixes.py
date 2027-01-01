@@ -70,7 +70,7 @@ class LogoAndThemeTests(unittest.TestCase):
         self.assertIn("GradientLabel.set_theme_colors", GUI)
 
     def test_version_parity_577(self):
-        self.assertEqual(__version__, "6.0.0")
+        self.assertEqual(__version__, "6.0.1")
         iss = (ROOT / "installer" / "ShellHunt.iss").read_text(
             encoding="utf-8")
         self.assertIn('#define AppVersion "6.0.0"', iss)
