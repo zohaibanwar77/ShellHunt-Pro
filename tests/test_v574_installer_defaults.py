@@ -59,17 +59,17 @@ class VersionParityV574Tests(unittest.TestCase):
     def test_version_574_everywhere_in_repo(self):
         version = (ROOT / "shellhunt" / "_version.py").read_text(
             encoding="utf-8")
-        self.assertIn('__version__ = "6.0.1"', version)
+        self.assertIn('__version__ = "6.0.2"', version)
         iss = (ROOT / "installer" / "ShellHunt.iss").read_text(
             encoding="utf-8")
-        self.assertIn('#define AppVersion "6.0.1"', iss)
+        self.assertIn('#define AppVersion "6.0.2"', iss)
 
     def test_hero_dashboard_v574_exists(self):
-        hero = ROOT / "docs" / "images" / "shellhunt-dashboard-v6.0.1.svg"
+        hero = ROOT / "docs" / "images" / "shellhunt-dashboard-v6.0.2.svg"
         self.assertTrue(hero.exists())
         text = hero.read_text(encoding="utf-8")
-        self.assertIn("v6.0.1", text)
-        self.assertIn("281 tests", text)
+        self.assertIn("v6.0.2", text)
+        self.assertIn("287 tests", text)
 
 
 if __name__ == "__main__":

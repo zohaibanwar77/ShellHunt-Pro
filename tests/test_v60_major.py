@@ -119,7 +119,7 @@ class AssistantIncidentSchedulerTests(unittest.TestCase):
                         .startswith("shell"))
         reply = answer("what first?", findings, api_key="")
         self.assertEqual(reply["source"], "built-in")
-        self.assertIn("Sab se pehle", reply["text"])
+        self.assertIn("Do this first", reply["text"])
 
     def test_assistant_ai_failure_falls_back(self):
         def boom(*a, **k):

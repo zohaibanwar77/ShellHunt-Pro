@@ -1,4 +1,4 @@
-"""v6.0.1: floating AI bubble + frontend-aware assistant + label fixes."""
+"""v6.0.2: floating AI bubble + frontend-aware assistant + label fixes."""
 import unittest
 from pathlib import Path
 
@@ -33,7 +33,7 @@ class FrontendAwareAssistantTests(unittest.TestCase):
         reply = answer("What should I fix first?", [],
                        frontend_report=FRONTEND)
         self.assertIn("frontend scan of https://example.com", reply["text"])
-        self.assertIn("Sab se pehle ye karo", reply["text"])
+        self.assertIn("Do this first", reply["text"])
         self.assertIn("Missing CSP", reply["text"])  # worst first
         self.assertIn("Damage:", reply["text"])
         self.assertIn("Benefit:", reply["text"])
@@ -47,7 +47,7 @@ class FrontendAwareAssistantTests(unittest.TestCase):
         self.assertIn("backend file scan: 1", reply["text"])
 
     def test_no_scan_context_is_honest(self):
-        self.assertIn("no scan yet", scan_context([], None))
+        self.assertIn("No scan yet", scan_context([], None))
 
 
 class GuiBubbleTests(unittest.TestCase):
@@ -66,11 +66,11 @@ class GuiBubbleTests(unittest.TestCase):
         self.assertNotIn('QPushButton("🛡️🤖   Monitor & AI")', self.gui)
 
     def test_version_and_installer_parity(self):
-        self.assertEqual(__version__, "6.0.1")
+        self.assertEqual(__version__, "6.0.2")
         iss = (ROOT / "installer/ShellHunt.iss").read_text(encoding="utf-8")
-        self.assertIn('#define AppVersion "6.0.1"', iss)
-        hero = ROOT / "docs/images/shellhunt-dashboard-v6.0.1.svg"
-        self.assertIn("v6.0.1", hero.read_text(encoding="utf-8"))
+        self.assertIn('#define AppVersion "6.0.2"', iss)
+        hero = ROOT / "docs/images/shellhunt-dashboard-v6.0.2.svg"
+        self.assertIn("v6.0.2", hero.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

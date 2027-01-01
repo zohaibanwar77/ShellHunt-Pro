@@ -70,13 +70,13 @@ class LogoAndThemeTests(unittest.TestCase):
         self.assertIn("GradientLabel.set_theme_colors", GUI)
 
     def test_version_parity_577(self):
-        self.assertEqual(__version__, "6.0.1")
+        self.assertEqual(__version__, "6.0.2")
         iss = (ROOT / "installer" / "ShellHunt.iss").read_text(
             encoding="utf-8")
-        self.assertIn('#define AppVersion "6.0.1"', iss)
-        hero = ROOT / "docs/images/shellhunt-dashboard-v6.0.1.svg"
+        self.assertIn('#define AppVersion "6.0.2"', iss)
+        hero = ROOT / "docs/images/shellhunt-dashboard-v6.0.2.svg"
         self.assertTrue(hero.exists())
-        self.assertIn("v6.0.1", hero.read_text(encoding="utf-8"))
+        self.assertIn("v6.0.2", hero.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

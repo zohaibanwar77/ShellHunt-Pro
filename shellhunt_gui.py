@@ -1213,8 +1213,7 @@ class ShellHuntWindow(QMainWindow):
         self.ai_bubble.setFixedSize(62, 62)
         self.ai_bubble.setCursor(Qt.CursorShape.PointingHandCursor)
         self.ai_bubble.setToolTip(
-            "AI Assistant — ask about your backend + frontend scan "
-            "(sab se pehle ye karo)")
+            "AI Assistant — ask about your backend + frontend scan")
         self.ai_bubble.setStyleSheet(
             "QPushButton#AiBubble{border-radius:31px;font-size:24px;"
             "color:#fff;border:2px solid #2de2ff;"
@@ -1239,18 +1238,17 @@ class ShellHuntWindow(QMainWindow):
         self.ai_chat_context.setWordWrap(True); box.addWidget(self.ai_chat_context)
         self.ai_chat_log = QTextBrowser()
         self.ai_chat_log.setStyleSheet("font-size:14px;padding:8px;")
-        self.ai_chat_log.setPlaceholderText(
-            "Assalam-o-Alaikum! Main aapke backend file scan aur "
-            "frontend website scan dono ko parh sakta hoon. "
-            "Poochhein: sab se pehle kya fix karoon?")
+        self.ai_chat_log.setPlaceholderText(self._ai_howto())
         box.addWidget(self.ai_chat_log, 1)
         chips = QHBoxLayout(); chips.setSpacing(6)
-        for label in ("Pehle kya fix?", "Frontend samjhao", "Backend?"):
-            chip = QPushButton(label)
+        self.ai_chips = []
+        for _ in range(3):
+            chip = QPushButton("")
             chip.clicked.connect(
-                lambda _=False, q={"Pehle kya fix?": "Sab se pehle kya fix karoon?", "Frontend samjhao": "Frontend scan samjhao", "Backend?": "Backend findings?"}[label]: self._ai_chat_ask(q))
-            chips.addWidget(chip)
+                lambda _=False, c=chip: self._ai_chat_ask(c.property("q")))
+            self.ai_chips.append(chip); chips.addWidget(chip)
         box.addLayout(chips)
+        self._refresh_ai_language()
         row = QHBoxLayout(); row.setSpacing(8)
         self.ai_chat_input = QLineEdit()
         self.ai_chat_input.setPlaceholderText("Ask about your scan…")
@@ -1285,7 +1283,8 @@ class ShellHuntWindow(QMainWindow):
         from shellhunt.assistant import scan_context
         self.ai_chat_context.setText(scan_context(
             self._ai_backend_findings(),
-            getattr(self, "_last_frontend_report", None)))
+            getattr(self, "_last_frontend_report", None),
+            language=self.language))
         self.ai_bubble.setText("🛡️🤖")
         self._position_ai_bubble(); self.ai_chat_panel.show()
         self.ai_chat_panel.raise_(); self.ai_bubble.raise_()
@@ -1296,19 +1295,78 @@ class ShellHuntWindow(QMainWindow):
             self.ai_bubble.setText("🤖💬")
             self.ai_bubble.setToolTip(message)
 
+    def _ai_howto(self):
+        from shellhunt.assistant import STRINGS
+        return STRINGS["ur" if self.language == "ur" else "en"]["howto"]
+
+    def _refresh_ai_language(self):
+        ur = getattr(self, "language", "en") == "ur"
+        labels = ([("Pehle kya fix?", "Sab se pehle kya fix karoon?"),
+                   ("Frontend samjhao", "Frontend scan samjhao"),
+                   ("Backend?", "Backend mein kya masla hai?")]
+                  if ur else
+                  [("Fix first?", "What should I fix first?"),
+                   ("Explain frontend", "Explain my frontend scan"),
+                   ("Backend?", "What is wrong in the backend?")])
+        for chip, (label, q) in zip(getattr(self, "ai_chips", []), labels):
+            chip.setText(label); chip.setProperty("q", q)
+        if hasattr(self, "ai_chat_log"):
+            self.ai_chat_log.setPlaceholderText(self._ai_howto())
+        if hasattr(self, "ai_label"):
+            self.ai_label.setText(
+                "🤖 AI Assistant — sab se pehle ye karo. Backend file scan "
+                "aur frontend website scan dono direct parhta hai; API key "
+                "ki zaroorat nahi, offline mukammal jawab deta hai."
+                if ur else
+                "🤖 AI Assistant — do this first. Reads your backend file "
+                "scan AND frontend website scan directly; no API key "
+                "needed, answers fully offline. Language follows Settings.")
+
+    @staticmethod
+    def _ai_cards_html(reply):
+        import html as _h
+        from shellhunt.assistant import STRINGS
+        s = STRINGS[reply.get("language", "en")]
+        colors = {"critical": "#ff365e", "high": "#ff365e",
+                  "medium": "#ffa51f", "low": "#08d69b"}
+        out = [f"<div style='color:#9fb3c8'>{_h.escape(reply.get('context',''))}</div>",
+               f"<p><b>{_h.escape(reply.get('heading','')).replace(chr(10),'<br>')}</b></p>"]
+        if reply.get("source") == "ai":
+            out.append(f"<p>{_h.escape(reply['text']).replace(chr(10),'<br>')}</p>")
+        for c in reply.get("cards", []):
+            col = colors.get(c["severity"], "#20c8ff")
+            rows = ""
+            for key, label in (("damage", s["damage"]),
+                               ("defend", s["defend"]),
+                               ("benefit", s["benefit"])):
+                if c.get(key):
+                    rows += (f"<div><b style='color:{col}'>{label}:</b> "
+                             f"{_h.escape(str(c[key]))}</div>")
+            if c.get("attacks"):
+                rows += (f"<div><b style='color:{col}'>{s['attacks']}:</b> "
+                         f"{_h.escape(', '.join(map(str, c['attacks'])))}</div>")
+            out.append(
+                f"<table width='100%' cellspacing='0' cellpadding='10' "
+                f"style='margin:8px 0'><tr><td bgcolor='#16233d' "
+                f"style='border:1px solid {col}'>"
+                f"<b style='color:{col}'>● {c['severity'].upper()}</b> "
+                f"<b>{_h.escape(str(c['title']))}</b>{rows}"
+                f"</td></tr></table>")
+        return "".join(out)
+
     def _ai_chat_ask(self, preset=None):
+        import html as _h
         question = (preset or self.ai_chat_input.text().strip()
                     or "What should I fix first?")
         self.ai_chat_input.clear()
-        self.ai_chat_log.append(f"<b>You:</b> {question}")
+        self.ai_chat_log.append(f"<b>You:</b> {_h.escape(question)}")
         try:
             reply = self._ask_ai(question)
-            text = reply["text"].replace("\n", "<br>")
-            note = (f"<br><i>{reply['note']}</i>"
-                    if reply.get("note") else "")
-            self.ai_chat_log.append(f"<b>🤖 AI:</b> {text}{note}")
+            self.ai_chat_log.append(
+                "<b>🤖 AI:</b>" + self._ai_cards_html(reply))
         except Exception as exc:
-            self.ai_chat_log.append(f"<b>🤖 AI:</b> Assistant failed: {exc}")
+            self.ai_chat_log.append(
+                f"<b>🤖 AI:</b> Assistant failed: {_h.escape(str(exc))}")
 
     def resizeEvent(self, event):  # noqa: N802 - Qt API name
         super().resizeEvent(event)
@@ -1419,10 +1477,9 @@ class ShellHuntWindow(QMainWindow):
         layout.addWidget(panel)
         ai_panel = QFrame(); ai_panel.setObjectName("Panel")
         ai_box = QVBoxLayout(ai_panel); ai_box.setContentsMargins(14, 10, 14, 10)
-        ai_label = QLabel("🤖 AI Assistant — sab se pehle ye karo (do this first). "
-                          "Reads your backend file scan AND frontend website scan directly; works offline. Add your own free API "
-                          "key (env SHELLHUNT_AI_API_KEY) for richer answers.")
-        ai_label.setWordWrap(True); ai_box.addWidget(ai_label)
+        self.ai_label = QLabel("")
+        self.ai_label.setWordWrap(True); ai_box.addWidget(self.ai_label)
+        self._refresh_ai_language()
         ask_row = QHBoxLayout(); ask_row.setSpacing(8)
         self.ai_input = QLineEdit()
         self.ai_input.setPlaceholderText("Ask about your scan… e.g. what should I fix first?")
@@ -1523,22 +1580,35 @@ class ShellHuntWindow(QMainWindow):
             self.monitor_status.setText(f"Cloud registration failed: {exc}")
 
     def _ai_backend_findings(self):
-        return [{"severity": "high" if r.score >= 60 else "medium" if r.score >= 30 else "low",
-                 "title": r.path, "source": "backend",
-                 "defend": "Quarantine or clean this file, then re-scan."}
-                for r in self.results if r.score > 0 and not r.allowlisted]
+        out = []
+        for r in self.results:
+            if r.score <= 0 or r.allowlisted:
+                continue
+            sev = "high" if r.score >= 60 else "medium" if r.score >= 30 else "low"
+            out.append({
+                "severity": sev, "title": r.path, "source": "backend",
+                "damage": "A hidden web shell/backdoor here can give an "
+                          "attacker remote control of your website.",
+                "attacks": ["remote code execution", "data theft",
+                            "defacement", "spam/SEO injection"],
+                "defend": "Quarantine or clean this file with backup, "
+                          "rotate passwords/keys, then re-scan.",
+                "benefit": "Removes the attacker's foothold and proves "
+                           "the site is clean."})
+        return out
 
     def _ask_ai(self, question):
         from shellhunt.assistant import answer
         return answer(question, self._ai_backend_findings(),
-                      frontend_report=getattr(self, "_last_frontend_report", None))
+                      frontend_report=getattr(self, "_last_frontend_report", None),
+                      language=self.language)
 
     def _monitor_ask(self):
         question = self.ai_input.text().strip() or "What should I fix first?"
         try:
             reply = self._ask_ai(question)
-            self.monitor_report.setPlainText("🤖 " + reply["text"]
-                + (f"\n\n{reply['note']}" if reply.get("note") else ""))
+            self.monitor_report.setHtml(
+                "<b>🤖 AI Assistant</b>" + self._ai_cards_html(reply))
         except Exception as exc:
             self.monitor_status.setText(f"Assistant failed: {exc}")
 
@@ -1758,6 +1828,7 @@ class ShellHuntWindow(QMainWindow):
             self.settings_nav.setText("⚙   "+tr(self.language,"settings"))
             self.help_nav.setText("ⓘ   "+tr(self.language,"help"))
             self.monitor_nav.setText("🛡️🤖   "+tr(self.language,"monitor"))
+            self._refresh_ai_language()
             self.ready_label.setText("●  "+tr(self.language,"ready"))
             self.report_export_button.setText(tr(self.language,"export"))
         except Exception as exc:
