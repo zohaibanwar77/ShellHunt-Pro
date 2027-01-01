@@ -30,6 +30,7 @@ DEFAULTS = {
     "first_run_done": False,
     "recent_folders": [],
     "recent_scans": [],            # [{folder, when, files, flagged, high}]
+    "ai_api_key": "",              # optional, local only, never required
 }
 
 
@@ -85,6 +86,10 @@ def save_settings(settings: dict, path: Path | None = None) -> Path:
     target.parent.mkdir(parents=True, exist_ok=True)
     clean = {k: settings.get(k, DEFAULTS[k]) for k in DEFAULTS}
     target.write_text(json.dumps(clean, indent=2), encoding="utf-8")
+    try:  # settings may hold the optional AI key: owner-only where possible
+        target.chmod(0o600)
+    except OSError:
+        pass
     return target
 
 

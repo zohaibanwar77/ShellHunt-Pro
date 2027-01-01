@@ -1,4 +1,4 @@
-"""In-tool AI assistant — scan-aware, free-first, offline-safe (v6.0.2).
+"""In-tool AI assistant — scan-aware, free-first, offline-safe (v6.0.3).
 
 Rules (Zohaib, 2027-01-02):
 - Language follows Settings: English by default; Roman Urdu ONLY when
@@ -87,6 +87,52 @@ STRINGS = {
                         "files check karne ke liye File Scanner chalao.",
     },
 }
+
+
+API_KEY_HOWTO = {
+    "en": ("Add a free API key (optional) — never required. ShellHunt "
+           "answers fully offline without it; a key only makes answers "
+           "richer.\n1. Open openrouter.ai and create a free account "
+           "(no card needed).\n2. Go to Keys and press Create Key, "
+           "then copy the key.\n3. Paste it below and press Save. It "
+           "stays only on this computer.\n4. Press Test to check it. "
+           "If it fails, nothing breaks — the built-in assistant "
+           "keeps answering.\nNever share your key with anyone."),
+    "ur": ("Free API key laghao (ikhtiyari) — lazmi kabhi nahi. "
+           "ShellHunt baghair key ke bhi offline mukammal jawab deta "
+           "hai; key sirf jawab aur behtar karti hai.\n1. openrouter.ai "
+           "par free account banao (card nahi chahiye).\n2. Keys mein "
+           "ja kar Create Key dabao aur key copy kar lo.\n3. Neeche "
+           "paste karke Save dabao. Key sirf isi computer par rahegi."
+           "\n4. Test dabao check karne ke liye. Na chale to bhi koi "
+           "error nahi — built-in assistant jawab deta rahega.\nKey "
+           "kisi ko mat bhejo."),
+}
+
+
+def mask_api_key(key: str | None) -> str:
+    """Safe display form; never reveals the key itself."""
+    key = (key or "").strip()
+    return f"••••{key[-4:]}" if len(key) >= 8 else ("••••" if key else "")
+
+
+def test_api_key(key, opener=None, timeout=10.0) -> dict:
+    """Check an optional OpenRouter key. Never raises, never echoes it."""
+    key = (key or "").strip()
+    if not key:
+        return {"ok": False, "message": "No key entered — that is fine, "
+                "the built-in assistant works without one."}
+    try:
+        request = urllib.request.Request(
+            "https://openrouter.ai/api/v1/auth/key",
+            headers={"Authorization": f"Bearer {key}"})
+        open_fn = opener or urllib.request.urlopen
+        with open_fn(request, timeout=timeout) as response:
+            json.loads(response.read().decode("utf-8"))
+        return {"ok": True, "message": "Key works — richer AI answers on."}
+    except Exception:
+        return {"ok": False, "message": "Key did not verify (wrong key "
+                "or no internet). No problem — built-in AI still answers."}
 
 
 def _lang(language: str | None) -> str:

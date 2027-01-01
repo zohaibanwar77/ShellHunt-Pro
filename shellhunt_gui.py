@@ -181,6 +181,17 @@ class ScanWorker(QObject):
         except Exception as exc:
             self.failed.emit(str(exc))
 
+class _AiKeyTestWorker(QObject):
+    done = Signal(dict)
+
+    def __init__(self, key):
+        super().__init__(); self.key = key
+
+    def run(self):
+        from shellhunt.assistant import test_api_key
+        self.done.emit(test_api_key(self.key))
+
+
 class FrontendWorker(QObject):
     """Runs the v5.6/v5.7 remote frontend scan off the UI thread."""
     finished = Signal(object)
@@ -572,6 +583,78 @@ def make_brand_pixmap(size: int = 256) -> QPixmap:
     pixmap.fill(Qt.GlobalColor.transparent)
     painter = QPainter(pixmap)
     draw_brand_mark(painter, QRectF(0, 0, size, size))
+    painter.end()
+    return pixmap
+
+
+def draw_ai_mascot(painter: QPainter, rect: QRectF, notify: bool = False) -> None:
+    """Cute professional AI mascot (v6.0.3): shield body + robot face.
+
+    One shared vector drawing for the floating bubble, chat panel and
+    installer wizard artwork (scripts/make_icon.py), so they never drift.
+    Bold shapes only — crisp from 62px bubble to large artwork.
+    """
+    painter.save()
+    painter.translate(rect.left(), rect.top())
+    painter.scale(rect.width() / 150, rect.height() / 150)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    # Antenna with glowing tip
+    painter.setPen(QPen(QColor("#2de2ff"), 6, Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap))
+    painter.drawLine(75, 26, 75, 12)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor("#ff365e"))
+    painter.drawEllipse(QRectF(66, 3, 18, 18))
+    # Shield body, red-blue neon gradient like the brand mark
+    shield = QPainterPath()
+    shield.moveTo(75, 24); shield.lineTo(122, 42); shield.lineTo(116, 94)
+    shield.quadTo(112, 122, 75, 140)
+    shield.quadTo(38, 122, 34, 94); shield.lineTo(28, 42)
+    shield.closeSubpath()
+    body = QLinearGradient(28, 24, 122, 140)
+    body.setColorAt(0, QColor("#123a7d")); body.setColorAt(1, QColor("#071a38"))
+    painter.setPen(QPen(QColor("#2de2ff"), 6, Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
+    painter.setBrush(body); painter.drawPath(shield)
+    painter.setPen(QPen(QColor("#ff2d55"), 6, Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap))
+    painter.drawLine(122, 42, 116, 94)
+    # Robot face screen
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor("#04101f"))
+    painter.drawRoundedRect(QRectF(44, 48, 62, 52), 16, 16)
+    # Happy glowing eyes + smile
+    painter.setBrush(QColor("#4be1ff"))
+    painter.drawEllipse(QRectF(56, 64, 11, 15))
+    painter.drawEllipse(QRectF(83, 64, 11, 15))
+    painter.setBrush(QColor("#ffffff"))
+    painter.drawEllipse(QRectF(59, 66, 4, 5))
+    painter.drawEllipse(QRectF(86, 66, 4, 5))
+    painter.setPen(QPen(QColor("#4be1ff"), 5, Qt.PenStyle.SolidLine,
+                        Qt.PenCapStyle.RoundCap))
+    smile = QPainterPath(); smile.moveTo(64, 86)
+    smile.quadTo(75, 95, 86, 86); painter.drawPath(smile)
+    # Cute cheeks
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(255, 92, 200, 170))
+    painter.drawEllipse(QRectF(47, 82, 12, 8))
+    painter.drawEllipse(QRectF(91, 82, 12, 8))
+    if notify:  # chat badge
+        painter.setBrush(QColor("#ff365e"))
+        painter.setPen(QPen(QColor("#ffffff"), 4))
+        painter.drawEllipse(QRectF(108, 18, 34, 34))
+        painter.setPen(QColor("#ffffff"))
+        painter.setFont(QFont("Segoe UI", 20, QFont.Weight.ExtraBold))
+        painter.drawText(QRectF(108, 18, 34, 34),
+                         Qt.AlignmentFlag.AlignCenter, "!")
+    painter.restore()
+
+
+def make_ai_mascot_pixmap(size: int = 128, notify: bool = False) -> QPixmap:
+    pixmap = QPixmap(size, size)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(pixmap)
+    draw_ai_mascot(painter, QRectF(0, 0, size, size), notify=notify)
     painter.end()
     return pixmap
 
@@ -1208,9 +1291,13 @@ class ShellHuntWindow(QMainWindow):
     # like website chat widgets. Visible on every page; reads backend
     # + frontend scan results directly.
     def _build_ai_bubble(self):
-        self.ai_bubble = QPushButton("🛡️🤖", self)
+        self.ai_bubble = QPushButton("", self)
+        self.ai_bubble.setIcon(QIcon(make_ai_mascot_pixmap(112)))
+        self.ai_bubble.setIconSize(self.ai_bubble.size())
         self.ai_bubble.setObjectName("AiBubble")
         self.ai_bubble.setFixedSize(62, 62)
+        from PySide6.QtCore import QSize
+        self.ai_bubble.setIconSize(QSize(54, 54))
         self.ai_bubble.setCursor(Qt.CursorShape.PointingHandCursor)
         self.ai_bubble.setToolTip(
             "AI Assistant — ask about your backend + frontend scan")
@@ -1227,7 +1314,9 @@ class ShellHuntWindow(QMainWindow):
             "QFrame#Panel{border:2px solid #2de2ff;border-radius:16px;}")
         box = QVBoxLayout(panel); box.setContentsMargins(12, 10, 12, 10)
         head = QHBoxLayout()
-        title = QLabel("🛡️🤖  AI Assistant"); title.setStyleSheet(
+        mascot = QLabel(); mascot.setPixmap(make_ai_mascot_pixmap(40))
+        head.addWidget(mascot)
+        title = QLabel("AI Assistant"); title.setStyleSheet(
             "font-size:16px;font-weight:800;")
         head.addWidget(title); head.addStretch()
         close = QPushButton("✕"); close.setFixedSize(30, 30)
@@ -1285,14 +1374,15 @@ class ShellHuntWindow(QMainWindow):
             self._ai_backend_findings(),
             getattr(self, "_last_frontend_report", None),
             language=self.language))
-        self.ai_bubble.setText("🛡️🤖")
+        self.ai_bubble.setIcon(QIcon(make_ai_mascot_pixmap(112)))
         self._position_ai_bubble(); self.ai_chat_panel.show()
         self.ai_chat_panel.raise_(); self.ai_bubble.raise_()
         self.ai_chat_input.setFocus()
 
     def _ai_bubble_notify(self, message):
         if hasattr(self, "ai_bubble"):
-            self.ai_bubble.setText("🤖💬")
+            self.ai_bubble.setIcon(
+                QIcon(make_ai_mascot_pixmap(112, notify=True)))
             self.ai_bubble.setToolTip(message)
 
     def _ai_howto(self):
@@ -1312,6 +1402,9 @@ class ShellHuntWindow(QMainWindow):
             chip.setText(label); chip.setProperty("q", q)
         if hasattr(self, "ai_chat_log"):
             self.ai_chat_log.setPlaceholderText(self._ai_howto())
+        if hasattr(self, "ai_key_howto"):
+            from shellhunt.assistant import API_KEY_HOWTO
+            self.ai_key_howto.setText(API_KEY_HOWTO["ur" if ur else "en"])
         if hasattr(self, "ai_label"):
             self.ai_label.setText(
                 "🤖 AI Assistant — sab se pehle ye karo. Backend file scan "
@@ -1600,6 +1693,7 @@ class ShellHuntWindow(QMainWindow):
     def _ask_ai(self, question):
         from shellhunt.assistant import answer
         return answer(question, self._ai_backend_findings(),
+                      api_key=self.settings.get("ai_api_key", ""),
                       frontend_report=getattr(self, "_last_frontend_report", None),
                       language=self.language)
 
@@ -1791,13 +1885,85 @@ class ShellHuntWindow(QMainWindow):
         box.addWidget(self.tour_button)
         box.addWidget(QLabel("Tip: drag & drop a folder anywhere in the window to scan it. Ctrl+K opens the command palette. Right-click any finding for quarantine / allowlist / copy path / open folder."))
         box.addWidget(QLabel("Scheduled scans: CLI --schedule MINUTES • Folder watch: --watch SECONDS • Telegram alerts: --telegram-alert (env token)"))
+        box.addWidget(QLabel("AI Assistant"))
+        from shellhunt.assistant import API_KEY_HOWTO, mask_api_key
+        self.ai_key_howto = QLabel(API_KEY_HOWTO[
+            "ur" if self.language == "ur" else "en"])
+        self.ai_key_howto.setObjectName("Muted")
+        self.ai_key_howto.setWordWrap(True)
+        box.addWidget(self.ai_key_howto)
+        self.ai_key_input = QLineEdit()
+        self.ai_key_input.setEchoMode(QLineEdit.EchoMode.Password)
+        self.ai_key_input.setPlaceholderText(
+            "Paste free API key here (optional)")
+        box.addWidget(self.ai_key_input)
+        key_row = QHBoxLayout(); key_row.setSpacing(8)
+        self.ai_key_save = QPushButton("Save key")
+        self.ai_key_save.clicked.connect(self._save_ai_key)
+        self.ai_key_test = QPushButton("Test key")
+        self.ai_key_test.clicked.connect(self._test_ai_key)
+        self.ai_key_remove = QPushButton("Remove key")
+        self.ai_key_remove.clicked.connect(self._remove_ai_key)
+        self.ai_key_get = QPushButton("Get free key (openrouter.ai)")
+        self.ai_key_get.clicked.connect(lambda: QDesktopServices.openUrl(
+            QUrl("https://openrouter.ai/keys")))
+        for _b in (self.ai_key_save, self.ai_key_test,
+                   self.ai_key_remove, self.ai_key_get):
+            key_row.addWidget(_b)
+        box.addLayout(key_row)
+        saved = mask_api_key(self.settings.get("ai_api_key", ""))
+        self.ai_key_status = QLabel(
+            f"Saved key: {saved} (only on this computer)" if saved else
+            "No key saved — built-in AI answers fully offline.")
+        self.ai_key_status.setObjectName("Muted")
+        self.ai_key_status.setWordWrap(True)
+        box.addWidget(self.ai_key_status)
         box.addWidget(QLabel("Privacy & scanning"))
         privacy = QLabel("● Local processing only\n● Read-only file inspection\n● Scanned content is never executed\n● Scanner does not upload files to a cloud service")
         privacy.setObjectName("Muted")
         box.addWidget(privacy)
         layout.addWidget(panel)
         layout.addStretch()
-        return page
+        return _scrollable(page)
+
+    def _save_ai_key(self):
+        from shellhunt.assistant import mask_api_key
+        key = self.ai_key_input.text().strip()
+        if not key:
+            self.ai_key_status.setText(
+                "Nothing pasted — no key saved, built-in AI still works.")
+            return
+        self.settings["ai_api_key"] = key
+        self._save_settings(); self.ai_key_input.clear()
+        self.ai_key_status.setText(
+            f"Saved key: {mask_api_key(key)} (only on this computer). "
+            "Press Test key to check it.")
+
+    def _remove_ai_key(self):
+        self.settings["ai_api_key"] = ""
+        self._save_settings(); self.ai_key_input.clear()
+        self.ai_key_status.setText(
+            "Key removed — built-in AI answers fully offline.")
+
+    def _test_ai_key(self):
+        from shellhunt.assistant import test_api_key
+        key = (self.ai_key_input.text().strip()
+               or self.settings.get("ai_api_key", ""))
+        self.ai_key_test.setEnabled(False)
+        self.ai_key_status.setText("Testing key…")
+        worker = _AiKeyTestWorker(key)
+        thread = QThread(self)
+        worker.moveToThread(thread)
+        thread.started.connect(worker.run)
+        worker.done.connect(self._ai_key_test_done)
+        worker.done.connect(thread.quit)
+        thread.finished.connect(thread.deleteLater)
+        self._ai_key_thread, self._ai_key_worker = thread, worker
+        thread.start()
+
+    def _ai_key_test_done(self, result):
+        self.ai_key_test.setEnabled(True)
+        self.ai_key_status.setText(result.get("message", ""))
 
     def _pulse_control(self, widget):
         if not self.motion_enabled:

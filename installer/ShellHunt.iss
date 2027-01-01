@@ -5,7 +5,7 @@
 ; Artwork in assets/generated is produced by scripts/make_icon.py from the
 ; GUI brand mark before this script runs (see windows-build.yml).
 #define AppName "ShellHunt Desktop"
-#define AppVersion "6.0.2"
+#define AppVersion "6.0.3"
 #define AppPublisher "Zohaib Anwar"
 #define AppExeName "ShellHunt.exe"
 

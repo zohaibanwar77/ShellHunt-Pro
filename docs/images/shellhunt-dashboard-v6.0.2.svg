@@ -14,7 +14,7 @@
 <circle cx="78" cy="73" r="9" fill="none" stroke="#e8eeff" stroke-width="3"/>
 <line x1="85" y1="80" x2="94" y2="92" stroke="#e8eeff" stroke-width="4"/>
 <text x="122" y="80" font-size="30" font-weight="700" fill="#e8eeff">ShellHunt</text>
-<text x="122" y="112" font-size="24" font-weight="700" fill="#2de2ff">-Pro&#160;&#160;v6.0.2</text>
+<text x="122" y="112" font-size="24" font-weight="700" fill="#2de2ff">-Pro&#160;&#160;v6.0.3</text>
 <g font-size="23">
 <rect x="40" y="160" width="238" height="46" rx="12" fill="#18346e" stroke="#2d9cff" stroke-width="2"/>
 <rect x="40" y="160" width="7" height="46" fill="#ff2d55"/>
@@ -28,7 +28,7 @@
 <circle cx="68" cy="555" r="6"/><text x="88" y="564">Settings</text>
 </g></g>
 <rect x="40" y="750" width="238" height="98" rx="14" fill="#0d1634" stroke="#264078" stroke-width="2"/>
-<text x="58" y="784" font-size="21" font-weight="700" fill="#08d69b">287 tests passing</text>
+<text x="58" y="784" font-size="21" font-weight="700" fill="#08d69b">294 tests passing</text>
 <text x="58" y="814" font-size="20" fill="#94a6cd">Backend + Frontend</text>
 <text x="58" y="840" font-size="20" fill="#94a6cd">ultra-strong security</text>
 <!-- header -->
@@ -83,5 +83,5 @@
 <rect x="942" y="712" width="268" height="66" rx="14" fill="#0a1026" stroke="#08d69b" stroke-width="2"/><text x="962" y="753">How to Defend</text>
 <rect x="1230" y="712" width="268" height="66" rx="14" fill="#0a1026" stroke="#2d9cff" stroke-width="2"/><text x="1250" y="753">Benefit of Fixing</text>
 </g>
-<text x="336" y="853" font-size="21" fill="#ff5cc8">ShellHunt-Pro v6.0.2 — backend + frontend security&#160;&#160;•&#160;&#160;Sample scan data shown for illustration</text>
+<text x="336" y="853" font-size="21" fill="#ff5cc8">ShellHunt-Pro v6.0.3 — backend + frontend security&#160;&#160;•&#160;&#160;Sample scan data shown for illustration</text>
 </svg>
