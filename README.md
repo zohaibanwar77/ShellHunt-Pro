@@ -8,7 +8,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 
 🌐 **Website:** https://zohaibanwar77.github.io/ShellHunt-Pro/
 
-[![Download](https://img.shields.io/badge/Download-v5.7.9%20Windows%20Installer-blue?logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.7.9/ShellHunt-Setup-5.7.9-Windows-x64.exe)
+[![Download](https://img.shields.io/badge/Download-v6.0.0%20Windows%20Installer-blue?logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.0/ShellHunt-Setup-6.0.0-Windows-x64.exe)
 [![Latest Release](https://img.shields.io/github/v/release/zohaibanwar77/ShellHunt-Pro?label=release&color=2563eb)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/zohaibanwar77/ShellHunt-Pro/total?color=16a34a)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases)
 [![Stars](https://img.shields.io/github/stars/zohaibanwar77/ShellHunt-Pro?style=social)](https://github.com/zohaibanwar77/ShellHunt-Pro/stargazers)
@@ -16,50 +16,34 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml)
 
-> **Current version: v5.7.9** — the latest published release, with the Windows installer on the
-> [v5.7.9 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.9)
-> (**263 tests passing**). Only the latest release and the previous two versions are kept on the
+> **Current version: v6.0.0** — the latest published release, with the Windows installer on the
+> [v6.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.0.0)
+> (**274 tests passing**). Only the latest release and the previous two versions are kept on the
 > [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases).
 > Full version history: [CHANGELOG.md](CHANGELOG.md).
 
-## Current release — v5.7.9 highlights
+## Current release — v6.0.0 highlights
 
-- **Video-review polish:** clean page switching with no ghost-text
-  overlap, a filled File Scanner page (what gets scanned + recent
-  folders), Overview chart labels by origin (Finding vs File),
-  stacked toasts that never cover card text, and clean table-cell
-  report cards with no dark banding. In-app changelog current.
-- **Unified Findings:** frontend/URL findings now appear in the
-  Findings table together with backend file findings — origin-labelled
-  (File/URL), search + risk filter across both, double-click card
-  detail with damage/attacks/defense/benefit + domain/SSL expiry,
-  sensible right-click actions per origin, export includes frontend
-  findings, and a professional empty state replaces the blank table.
-  Sidebar badge counts now match the table exactly.
-- **Honest test count:** 76 older plain-function tests were silently
-  skipped by the CI unittest command; they now all run. 263 tests
-  discovered and passing in CI (227 locally without the GUI toolkit).
-- Plus polish: the Help/About Quick User Guide is now a
-  scrollable dialog that fits any screen/DPI with an always-visible
-  Close button (update and integrity dialogs scroll too); the
-  "Toast already deleted" error when changing Settings is fixed at
-  the root; the new red-blue neon logo now truly shows in the sidebar
-  and everywhere; the brand title is readable on the light theme; the frontend report
-  shows 📅 domain expiry (RDAP) + 🔒 SSL expiry fact cards with spaced
-  severity pills, and Overview reflects frontend scans with real data.
-
-- **In-app update:** when a new version is out, ShellHunt offers
-  **Update Now** inside the app — it downloads the verified installer
-  with a progress bar and upgrades your existing install in place.
-  No uninstall, no manual re-download; settings and shortcuts are kept.
-  (Install v5.7.9 once; every update after that is in-app.)
-- **Professional card scan report:** after any scan, every finding is
-  its own severity-colored card with clear icon sections — 🔥 Damage /
-  Risk, 🎯 Possible Attacks, 🛡️ How to Defend / Fix, ✅ Benefit of
-  Fixing — in both the Frontend Scan page and backend finding details,
-  replacing the old plain-text wall. Sidebar scan status now also
-  updates after a frontend scan. Installer tasks stay pre-ticked.
-  263 tests passing.
+- **WordPress deep scan:** plugin/theme inventory with versions,
+  executable scripts flagged inside uploads/cache, recently modified
+  extension files, wp-config hardening checks, plus a database-dump
+  scan for injected scripts, eval payloads, suspicious cron hooks,
+  rogue-admin grants and SEO spam (`--wordpress-deep`, `--db-dump`).
+- **Integrity monitor + multi-channel alerts:** SHA-256 baseline of
+  your site folder; any added/changed/deleted file alerts via
+  Telegram, email, Discord/Slack webhook or log file
+  (`--integrity-baseline`, `--integrity-check`).
+- **Monitor & AI page (GUI, Ctrl+8):** scheduled daily scans, free
+  24/7 cloud monitor registration (periodic free-tier checks, honest
+  limits, no subscription to start), Incident Response Kit checklist,
+  and the scan-aware AI assistant — "sab se pehle ye karo" first,
+  works offline, optional own free API key.
+- **Fix inside the tool:** remove injected lines with your permission
+  only, verified backup + manifest first, one-click undo (`--fix`).
+- **Complete Urdu** interface strings, GUI + installer parity,
+  274 tests passing. Backend + frontend scanning stays ultra strong:
+  AST/taint, YARA-style rules, deobfuscation, frontend URL/JS scan,
+  card reports (damage / attacks / defend / benefit), in-app update.
 
 **Frontend security — backend AND frontend, ultra level:**
 
@@ -85,7 +69,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - Plus the responsive GUI/installer layout for any screen/DPI, and
   also included: command palette, themes, quarantine,
   signature database, AST + taint, YARA-style rules, deobfuscation,
-  WordPress checks, PDF/SARIF reports. 263 tests passing.
+  WordPress checks, PDF/SARIF reports. 274 tests passing.
 
 ## Features
 
@@ -109,17 +93,17 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - Allowlist suppression by relative path or SHA-256, and CI exit codes with `--fail-on`.
 - Read-only scanning; files are never executed, and only moved on explicit quarantine.
 
-## Download ShellHunt Desktop (v5.7.9)
+## Download ShellHunt Desktop (v6.0.0)
 
-**Windows users:** download [`ShellHunt-Setup-5.7.9-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.7.9/ShellHunt-Setup-5.7.9-Windows-x64.exe) from the [v5.7.9 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.9), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
+**Windows users:** download [`ShellHunt-Setup-6.0.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.0/ShellHunt-Setup-6.0.0-Windows-x64.exe) from the [v6.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.0.0), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
 
 [![Get Windows Installer](https://img.shields.io/badge/Get%20Windows%20Installer-GitHub%20Releases-2563eb?style=for-the-badge&logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest)
 
 ## Desktop preview
 
-![ShellHunt-Pro v5.7.9 dashboard — populated sample scan, backend + frontend findings](docs/images/shellhunt-dashboard-v5.7.9.svg)
+![ShellHunt-Pro v6.0.0 dashboard — populated sample scan, backend + frontend findings](docs/images/shellhunt-dashboard-v6.0.0.svg)
 
-*ShellHunt-Pro v5.7.9 dashboard preview with a populated sample scan
+*ShellHunt-Pro v6.0.0 dashboard preview with a populated sample scan
 (sample data shown for illustration): backend web-shell findings and frontend
 URL/JS findings together, with every finding explained — damage, attacks,
 defense, benefit. The Windows installer EXE bundles the identical GUI source,
@@ -139,7 +123,7 @@ Use a 64-bit Python installation where available. On Windows, install Python fro
 
 ## Quick installation — Windows
 
-**Recommended — Windows installer:** Download [`ShellHunt-Setup-5.7.9-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v5.7.9/ShellHunt-Setup-5.7.9-Windows-x64.exe) from the [v5.7.9 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v5.7.9). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
+**Recommended — Windows installer:** Download [`ShellHunt-Setup-6.0.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.0/ShellHunt-Setup-6.0.0-Windows-x64.exe) from the [v6.0.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.0.0). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
 
 **Run from source instead:**
 1. Download or clone this repository and extract it to a normal folder, for example `C:\Tools\ShellHunt-Pro`.

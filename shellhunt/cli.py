@@ -143,6 +143,16 @@ def make_parser() -> argparse.ArgumentParser:
             "risk level (default: none, always exit 0 after a scan)"
         ),
     )
+    parser.add_argument("--wordpress-deep",action="store_true",help="v6: WordPress plugin/theme inventory + uploads/config deep scan")
+    parser.add_argument("--db-dump",metavar="FILE",help="v6: scan an exported SQL dump for database backdoors")
+    parser.add_argument("--integrity-baseline",metavar="FILE",help="v6: create integrity baseline JSON for --root")
+    parser.add_argument("--integrity-check",metavar="FILE",help="v6: check --root against integrity baseline; alert if changed")
+    parser.add_argument("--alert-webhook",metavar="URL",help="v6: webhook (Discord/Slack) for integrity alerts")
+    parser.add_argument("--fix",metavar="FILE",help="v6: remove injected lines from FILE (backup first; needs --yes)")
+    parser.add_argument("--yes",action="store_true",help="Confirm a modifying action (--fix)")
+    parser.add_argument("--ask",metavar="QUESTION",help="v6: ask the scan-aware AI assistant")
+    parser.add_argument("--incident-kit",action="store_true",help="v6: print Incident Response checklist for --root scan findings")
+    parser.add_argument("--cloud-register",metavar="URL",help="v6: register site URL with free 24/7 cloud monitor")
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
@@ -175,6 +185,35 @@ def main(argv: list[str] | None = None) -> int:
         print(f"Allowlist: {allowlist_path} ({len(current.entries)} entries)")
         for entry in current.entries:
             print(f"  {entry}")
+        return 0
+    # --- v6.0 early-exit commands ---
+    if args.db_dump:
+        from .wordpress_deep import scan_database_dump
+        print(json.dumps(scan_database_dump(Path(args.db_dump)), indent=2)); return 0
+    if args.fix:
+        from .fix import apply_fix, plan_fix
+        if not args.yes:
+            print(json.dumps(plan_fix(Path(args.fix)), indent=2))
+            print("Dry run only. Re-run with --yes to fix (verified backup first)."); return 0
+        print(json.dumps(apply_fix(Path(args.fix), Path("reports/fix-backups"), confirmed=True), indent=2)); return 0
+    if args.cloud_register:
+        from .scheduler import register_cloud_monitor
+        print(json.dumps(register_cloud_monitor(args.cloud_register, ""), indent=2)); return 0
+    if args.integrity_baseline or args.integrity_check:
+        if not args.root: parser.error("--root is required for integrity commands")
+        from .integrity import (check_integrity, create_integrity_baseline,
+                                format_alert, load_baseline, save_baseline,
+                                send_alerts)
+        if args.integrity_baseline:
+            base = create_integrity_baseline(Path(args.root))
+            save_baseline(base, Path(args.integrity_baseline))
+            print(f"Integrity baseline: {base['count']} files -> {args.integrity_baseline}"); return 0
+        diff = check_integrity(Path(args.root), load_baseline(Path(args.integrity_check)))
+        print(json.dumps(diff, indent=2))
+        if not diff["clean"]:
+            channels = {"webhook_url": args.alert_webhook or ""}
+            print("Alerts:", send_alerts(format_alert(args.root, diff), channels))
+            return 1
         return 0
     if args.schedule:
         from .monitor import schedule_config; import json as _j; print(_j.dumps(schedule_config(args.root or '.',args.schedule,args.out),indent=2)); return 0
@@ -277,6 +316,25 @@ def main(argv: list[str] | None = None) -> int:
     if args.telegram_alert and any(r.score>=60 and not r.allowlisted for r in results):
         from .monitor import telegram_alert
         print("Telegram:", telegram_alert(f"ShellHunt-Pro: High-risk findings in {root} — check report {prefix}.pdf"))
+    if args.wordpress_deep:
+        from .wordpress_deep import scan_wordpress_deep
+        deep = scan_wordpress_deep(root)
+        print(f"WordPress deep: {deep['status']}, {len(deep['plugins'])} plugins, "
+              f"{len(deep['themes'])} themes, {len(deep['findings'])} findings")
+        for f in deep["findings"]:
+            print(f"  [{f['severity']}] {f['title']} — {f['path']}")
+    if args.ask or args.incident_kit:
+        findings = [{"severity": ("high" if r.score >= 60 else "medium" if r.score >= 30 else "low"),
+                     "title": r.path, "defend": "Quarantine or clean this file, then re-scan."}
+                    for r in results if r.score > 0 and not r.allowlisted]
+        if args.wordpress_deep:
+            findings = deep["findings"] + findings
+        if args.ask:
+            from .assistant import answer
+            print(answer(args.ask, findings)["text"])
+        if args.incident_kit:
+            from .incident import build_ir_checklist, checklist_markdown
+            print(checklist_markdown(build_ir_checklist(findings, str(root))))
     summary = report["summary"]
     print("\nSHELLHUNT SCAN COMPLETE\n" + "=" * 48)
     print(

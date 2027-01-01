@@ -27,7 +27,7 @@ class GuiStartupSmokeTest(unittest.TestCase):
     def test_main_window_constructs(self):
         window = ShellHuntWindow()
         self.assertIn(APP_VERSION, window.windowTitle())
-        self.assertEqual(window.pages.count(), 5)  # + Frontend Scan page (v5.7)
+        self.assertEqual(window.pages.count(), 6)  # + Monitor & AI page (v6.0)
         self.assertIsNotNone(window.brand_mark)
         self.assertIsNotNone(window.risk_trend)
         self.assertIsNotNone(window.risk_donut)
