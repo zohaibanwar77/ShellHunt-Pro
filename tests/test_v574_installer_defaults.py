@@ -65,11 +65,11 @@ class VersionParityV574Tests(unittest.TestCase):
         self.assertIn('#define AppVersion "6.0.0"', iss)
 
     def test_hero_dashboard_v574_exists(self):
-        hero = ROOT / "docs" / "images" / "shellhunt-dashboard-v5.7.9.svg"
+        hero = ROOT / "docs" / "images" / "shellhunt-dashboard-v6.0.0.svg"
         self.assertTrue(hero.exists())
         text = hero.read_text(encoding="utf-8")
-        self.assertIn("v5.7.9", text)
-        self.assertIn("219 tests", text)
+        self.assertIn("v6.0.0", text)
+        self.assertIn("274 tests", text)
 
 
 if __name__ == "__main__":

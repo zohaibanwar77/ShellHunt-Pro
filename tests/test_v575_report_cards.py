@@ -74,9 +74,9 @@ class GuiWiringTests(unittest.TestCase):
         self.assertEqual(__version__, "6.0.0")
         iss = (ROOT / "installer/ShellHunt.iss").read_text(encoding="utf-8")
         self.assertIn('#define AppVersion "6.0.0"', iss)
-        hero = ROOT / "docs/images/shellhunt-dashboard-v5.7.9.svg"
+        hero = ROOT / "docs/images/shellhunt-dashboard-v6.0.0.svg"
         self.assertTrue(hero.exists())
-        self.assertIn("v5.7.9", hero.read_text(encoding="utf-8"))
+        self.assertIn("v6.0.0", hero.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":
