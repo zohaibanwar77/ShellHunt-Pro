@@ -85,7 +85,7 @@ class IntegrityTests(unittest.TestCase):
                 opener=lambda url, data, ctype: sent.append(url) or 200)
             self.assertEqual(results["webhook"], "sent")
             self.assertEqual(results["log_file"], "sent")
-            self.assertIn("shell.php", log.read_text())
+            self.assertIn("shell.php", log.read_text(encoding="utf-8"))
 
     def test_no_channels(self):
         self.assertEqual(send_alerts("hi", {})["none"], "not_configured")
