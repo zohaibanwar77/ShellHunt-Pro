@@ -323,6 +323,8 @@ ShellHunt-Pro is licensed under the **MIT License**. Copyright © 2026 Zohaib An
 
 ## Community
 
+▶️ Watch the ShellHunt-Pro v6.0.0 demo on YouTube: **[Zohaib Anwar (@zohaibanwar77)](https://www.youtube.com/watch?v=iF_ZLfqbu4A)** · Channel: [https://www.youtube.com/@zohaibanwar77](https://www.youtube.com/@zohaibanwar77)
+
 🎵 Watch daily networking & ethical hacking videos, tool demos and security tips on TikTok: **[HackNet Hub (@hacknet.hub)](https://www.tiktok.com/@hacknet.hub)**
 
 🔗 **Zohaib Anwar:** [Portfolio](https://zohaibanwar77.github.io/) · [LinkedIn](https://www.linkedin.com/in/zohaibanwar77/) · [Telegram — Ethical Hacking & Networking Hub](https://t.me/ethicalhackingnetworkinghub) · [Dev.to](https://dev.to/zohaibanwar77)
