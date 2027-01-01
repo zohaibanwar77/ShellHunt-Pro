@@ -1003,7 +1003,7 @@ class ShellHuntWindow(QMainWindow):
         self.scan_nav = QPushButton("⌕   File Scanner")
         self.results_nav = QPushButton("▤   Findings")
         self.frontend_nav = QPushButton("🌐   Frontend Scan")
-        self.monitor_nav = QPushButton("🛡️🤖   Monitor & AI")
+        self.monitor_nav = QPushButton("🛡️🤖   Monitor && AI")  # && = literal & (single & = mnemonic underline)
         self.custom_rules_nav = QPushButton("⬡   Custom Rules")
         self.help_nav = QPushButton("ⓘ   Help && About")
         self.settings_nav = QPushButton("⚙   Settings")
@@ -1042,7 +1042,7 @@ class ShellHuntWindow(QMainWindow):
         for _btn, _tip in ((self.dashboard_nav,"Overview (Ctrl+1)"),(self.scan_nav,"File Scanner (Ctrl+2)"),
                 (self.results_nav,"Findings (Ctrl+3)"),(self.reports_nav,"Reports — export (Ctrl+4)"),
                 (self.custom_rules_nav,"Custom Rules (Ctrl+5)"),(self.settings_nav,"Settings (Ctrl+6)"),
-                (self.help_nav,"Help & About (Ctrl+7 / F1)")):
+                (self.frontend_nav,"Frontend Scan (Ctrl+8 via Monitor page order)"),(self.monitor_nav,"Monitor & AI (Ctrl+8)"),(self.help_nav,"Help & About (Ctrl+7 / F1)")):
             _btn.setToolTip(_tip)
         self.dashboard_nav.clicked.connect(lambda: self._navigate(0))
         self.scan_nav.clicked.connect(lambda: self._navigate(1))
@@ -1116,13 +1116,14 @@ class ShellHuntWindow(QMainWindow):
         # No graphics effect on the page stack: an opacity effect over
         # scrollable pages makes Qt repaint stale pixels, so the old
         # page ghosts over the new one during switches (v5.7.9 fix).
-        self.ready_label = QLabel("●  Ready for Scan")
+        self.ready_label = QLabel("●  Ready for Scan — source files untouched")
         self.ready_label.setStyleSheet("color:#19e39a; font-weight:700; padding-left:8px;")
         self.statusBar().addWidget(self.ready_label)
-        center_version = QLabel(f"ShellHunt-Pro v{APP_VERSION}  |  Local read-only analysis")
+        center_version = QLabel(f"v{APP_VERSION} | Local read-only")
+        self.center_version = center_version
         center_version.setObjectName("Muted")
         self.statusBar().addPermanentWidget(center_version)
-        self.statusBar().showMessage("Local analysis only • Source files remain untouched.")
+        self.statusBar().clearMessage()  # ready_label carries the text; a message overlapped it
         # Long explanatory labels must wrap/shrink, never force the whole
         # window (and Overview cards) wider than a laptop screen.
         for label in self.findChildren(QLabel):
@@ -1148,6 +1149,7 @@ class ShellHuntWindow(QMainWindow):
             self.motion_button.setChecked(False)
             self.motion_button.setText("○   Smooth page animations: OFF")
 
+        self._build_ai_bubble()
         file_menu = self.menuBar().addMenu("File")
         open_action = QAction("Select scan folder…", self)
         open_action.triggered.connect(self.choose_folder)
@@ -1178,8 +1180,8 @@ class ShellHuntWindow(QMainWindow):
                 ("Reports (export)","Ctrl+4",self.export_reports),
                 ("Custom Rules","Ctrl+5",self._open_custom_rules),
                 ("Settings","Ctrl+6",lambda: self._navigate(3)),
-                ("Monitor & AI","Ctrl+8",lambda: self._navigate(5)),
-                ("Help & About","Ctrl+7",self.show_help)):
+                ("Monitor && AI","Ctrl+8",lambda: self._navigate(5)),
+                ("Help && About","Ctrl+7",self.show_help)):
             _a = QAction(_label, self); _a.setShortcut(_key); _a.triggered.connect(_fn); view_menu.addAction(_a)
         self._sync_history_buttons()
         help_menu = self.menuBar().addMenu("Help")
@@ -1190,6 +1192,10 @@ class ShellHuntWindow(QMainWindow):
         update_action = QAction("Check for updates…", self)
         update_action.triggered.connect(lambda: self.check_updates(manual=True))
         help_menu.addAction(update_action)
+        ai_action = QAction("AI Assistant bubble", self)
+        ai_action.setShortcut("Ctrl+J")
+        ai_action.triggered.connect(self._toggle_ai_chat)
+        view_menu.addAction(ai_action)
         tour_action = QAction("Welcome tour…", self)
         tour_action.triggered.connect(lambda: self.show_first_run_wizard(force=True))
         help_menu.addAction(tour_action)
@@ -1198,8 +1204,117 @@ class ShellHuntWindow(QMainWindow):
         help_menu.addAction(about_action)
 
 
+    # --- Floating AI bubble (v6.0.1): cute corner logo + chat panel,
+    # like website chat widgets. Visible on every page; reads backend
+    # + frontend scan results directly.
+    def _build_ai_bubble(self):
+        self.ai_bubble = QPushButton("🛡️🤖", self)
+        self.ai_bubble.setObjectName("AiBubble")
+        self.ai_bubble.setFixedSize(62, 62)
+        self.ai_bubble.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.ai_bubble.setToolTip(
+            "AI Assistant — ask about your backend + frontend scan "
+            "(sab se pehle ye karo)")
+        self.ai_bubble.setStyleSheet(
+            "QPushButton#AiBubble{border-radius:31px;font-size:24px;"
+            "color:#fff;border:2px solid #2de2ff;"
+            "background:qlineargradient(x1:0,y1:0,x2:1,y2:1,"
+            "stop:0 #ff365e,stop:0.55 #8b70ff,stop:1 #20c8ff);}"
+            "QPushButton#AiBubble:hover{border-color:#ffffff;}")
+        self.ai_bubble.clicked.connect(self._toggle_ai_chat)
+        panel = QFrame(self); panel.setObjectName("Panel")
+        panel.setFixedSize(380, 460)
+        panel.setStyleSheet(
+            "QFrame#Panel{border:2px solid #2de2ff;border-radius:16px;}")
+        box = QVBoxLayout(panel); box.setContentsMargins(12, 10, 12, 10)
+        head = QHBoxLayout()
+        title = QLabel("🛡️🤖  AI Assistant"); title.setStyleSheet(
+            "font-size:16px;font-weight:800;")
+        head.addWidget(title); head.addStretch()
+        close = QPushButton("✕"); close.setFixedSize(30, 30)
+        close.clicked.connect(lambda: self.ai_chat_panel.hide())
+        head.addWidget(close); box.addLayout(head)
+        self.ai_chat_context = QLabel("")
+        self.ai_chat_context.setObjectName("Muted")
+        self.ai_chat_context.setWordWrap(True); box.addWidget(self.ai_chat_context)
+        self.ai_chat_log = QTextBrowser()
+        self.ai_chat_log.setStyleSheet("font-size:14px;padding:8px;")
+        self.ai_chat_log.setPlaceholderText(
+            "Assalam-o-Alaikum! Main aapke backend file scan aur "
+            "frontend website scan dono ko parh sakta hoon. "
+            "Poochhein: sab se pehle kya fix karoon?")
+        box.addWidget(self.ai_chat_log, 1)
+        chips = QHBoxLayout(); chips.setSpacing(6)
+        for label in ("Pehle kya fix?", "Frontend samjhao", "Backend?"):
+            chip = QPushButton(label)
+            chip.clicked.connect(
+                lambda _=False, q={"Pehle kya fix?": "Sab se pehle kya fix karoon?", "Frontend samjhao": "Frontend scan samjhao", "Backend?": "Backend findings?"}[label]: self._ai_chat_ask(q))
+            chips.addWidget(chip)
+        box.addLayout(chips)
+        row = QHBoxLayout(); row.setSpacing(8)
+        self.ai_chat_input = QLineEdit()
+        self.ai_chat_input.setPlaceholderText("Ask about your scan…")
+        self.ai_chat_input.returnPressed.connect(self._ai_chat_ask)
+        row.addWidget(self.ai_chat_input, 1)
+        ask = QPushButton("Ask"); ask.setObjectName("Primary")
+        ask.clicked.connect(self._ai_chat_ask); row.addWidget(ask)
+        box.addLayout(row)
+        self.ai_chat_panel = panel; panel.hide()
+        self._position_ai_bubble(); self.ai_bubble.raise_()
+
+    def _position_ai_bubble(self):
+        if not hasattr(self, "ai_bubble"):
+            return
+        margin = 18
+        status_h = self.statusBar().height() if self.statusBar() else 24
+        x = self.width() - self.ai_bubble.width() - margin
+        y = self.height() - status_h - self.ai_bubble.height() - margin
+        self.ai_bubble.move(max(0, x), max(0, y))
+        if hasattr(self, "ai_chat_panel"):
+            pw = min(380, max(300, self.width() - 36))
+            ph = min(460, max(320, self.height() - status_h - 110))
+            self.ai_chat_panel.setFixedSize(pw, ph)
+            self.ai_chat_panel.move(
+                max(8, self.width() - pw - margin),
+                max(8, y - ph - 10))
+            self.ai_chat_panel.raise_(); self.ai_bubble.raise_()
+
+    def _toggle_ai_chat(self):
+        if self.ai_chat_panel.isVisible():
+            self.ai_chat_panel.hide(); return
+        from shellhunt.assistant import scan_context
+        self.ai_chat_context.setText(scan_context(
+            self._ai_backend_findings(),
+            getattr(self, "_last_frontend_report", None)))
+        self.ai_bubble.setText("🛡️🤖")
+        self._position_ai_bubble(); self.ai_chat_panel.show()
+        self.ai_chat_panel.raise_(); self.ai_bubble.raise_()
+        self.ai_chat_input.setFocus()
+
+    def _ai_bubble_notify(self, message):
+        if hasattr(self, "ai_bubble"):
+            self.ai_bubble.setText("🤖💬")
+            self.ai_bubble.setToolTip(message)
+
+    def _ai_chat_ask(self, preset=None):
+        question = (preset or self.ai_chat_input.text().strip()
+                    or "What should I fix first?")
+        self.ai_chat_input.clear()
+        self.ai_chat_log.append(f"<b>You:</b> {question}")
+        try:
+            reply = self._ask_ai(question)
+            text = reply["text"].replace("\n", "<br>")
+            note = (f"<br><i>{reply['note']}</i>"
+                    if reply.get("note") else "")
+            self.ai_chat_log.append(f"<b>🤖 AI:</b> {text}{note}")
+        except Exception as exc:
+            self.ai_chat_log.append(f"<b>🤖 AI:</b> Assistant failed: {exc}")
+
     def resizeEvent(self, event):  # noqa: N802 - Qt API name
         super().resizeEvent(event)
+        self._position_ai_bubble()
+        if hasattr(self, "center_version"):
+            self.center_version.setVisible(event.size().width() >= 900)
         # Responsive chrome for any screen/DPI: sidebar, logo, nav density
         # and decorative blocks adapt so nothing overlaps or clips, from
         # 1024x600 (and 125%/150% DPI logical sizes) to large monitors.
@@ -1298,14 +1413,14 @@ class ShellHuntWindow(QMainWindow):
         cloud_btn = QPushButton("☁️ Register cloud monitor (24/7, free tier)")
         cloud_btn.clicked.connect(self._monitor_cloud); row2.addWidget(cloud_btn)
         box.addLayout(row2)
-        self.monitor_status = QLabel("Select a folder in File Scanner, then create a baseline.")
+        self.monitor_status = QLabel("Scheduled scan ON — alerts on change." if self.settings.get("schedule_enabled") else "Select a folder in File Scanner, then create a baseline.")
         self.monitor_status.setObjectName("Muted"); self.monitor_status.setWordWrap(True)
         box.addWidget(self.monitor_status)
         layout.addWidget(panel)
         ai_panel = QFrame(); ai_panel.setObjectName("Panel")
         ai_box = QVBoxLayout(ai_panel); ai_box.setContentsMargins(14, 10, 14, 10)
         ai_label = QLabel("🤖 AI Assistant — sab se pehle ye karo (do this first). "
-                          "Works offline from your scan; add your own free API "
+                          "Reads your backend file scan AND frontend website scan directly; works offline. Add your own free API "
                           "key (env SHELLHUNT_AI_API_KEY) for richer answers.")
         ai_label.setWordWrap(True); ai_box.addWidget(ai_label)
         ask_row = QHBoxLayout(); ask_row.setSpacing(8)
@@ -1317,7 +1432,8 @@ class ShellHuntWindow(QMainWindow):
         ask_btn.clicked.connect(self._monitor_ask); ask_row.addWidget(ask_btn)
         ai_box.addLayout(ask_row)
         layout.addWidget(ai_panel)
-        self.monitor_report = QTextBrowser(); self.monitor_report.setMinimumHeight(180)
+        self.monitor_report = QTextBrowser(); self.monitor_report.setMinimumHeight(260)
+        self.monitor_report.setStyleSheet("font-size:14px; line-height:1.5; padding:10px;")
         self.monitor_report.setPlaceholderText("Monitor results and AI answers appear here.")
         layout.addWidget(self.monitor_report, 1)
         return page
@@ -1406,14 +1522,21 @@ class ShellHuntWindow(QMainWindow):
         except Exception as exc:
             self.monitor_status.setText(f"Cloud registration failed: {exc}")
 
+    def _ai_backend_findings(self):
+        return [{"severity": "high" if r.score >= 60 else "medium" if r.score >= 30 else "low",
+                 "title": r.path, "source": "backend",
+                 "defend": "Quarantine or clean this file, then re-scan."}
+                for r in self.results if r.score > 0 and not r.allowlisted]
+
+    def _ask_ai(self, question):
+        from shellhunt.assistant import answer
+        return answer(question, self._ai_backend_findings(),
+                      frontend_report=getattr(self, "_last_frontend_report", None))
+
     def _monitor_ask(self):
         question = self.ai_input.text().strip() or "What should I fix first?"
         try:
-            from shellhunt.assistant import answer
-            findings = [{"severity": "high" if r.score >= 60 else "medium" if r.score >= 30 else "low",
-                         "title": r.path, "defend": "Quarantine or clean this file, then re-scan."}
-                        for r in self.results if r.score > 0 and not r.allowlisted]
-            reply = answer(question, findings)
+            reply = self._ask_ai(question)
             self.monitor_report.setPlainText("🤖 " + reply["text"]
                 + (f"\n\n{reply['note']}" if reply.get("note") else ""))
         except Exception as exc:
@@ -1539,6 +1662,9 @@ class ShellHuntWindow(QMainWindow):
             else "◈  Last scan complete")
         self.system_detail.setText(
             f"Last scan: {stamp}\n{total_findings} frontend finding(s)")
+        self._ai_bubble_notify(
+            f"Frontend scan done ({total_findings} findings). "
+            "Tap me — sab se pehle ye karo, main batata hoon.")
 
     def _frontend_failed(self, message):
         self.frontend_scan_button.setEnabled(True)
@@ -1822,6 +1948,12 @@ class ShellHuntWindow(QMainWindow):
                  "light" if self.theme == "dark" else "dark")},
             {"title": "Welcome tour", "hint": "first-run guide",
              "run": lambda: self.show_first_run_wizard(force=True)},
+            {"title": "Ask AI Assistant (bubble)", "hint": "Ctrl+J",
+             "run": self._toggle_ai_chat},
+            {"title": "Go to Frontend Scan", "hint": "URL scan",
+             "run": lambda: self._navigate(4)},
+            {"title": "Go to Monitor & AI", "hint": "Ctrl+8",
+             "run": lambda: self._navigate(5)},
             {"title": "Help & shortcuts", "hint": "F1", "run": self.show_help},
             {"title": "About ShellHunt", "hint": f"v{APP_VERSION}",
              "run": self.show_about},
@@ -3326,6 +3458,9 @@ class ShellHuntWindow(QMainWindow):
             self.system_detail.setText(
                 f"Last scan: {stamp}\n{total:,} files • {len(flagged):,} with indicators")
         self._refresh_scan_report(flagged, risk_counts)
+        if self.last_scan_at is not None and hasattr(self, "ai_bubble"):
+            self._ai_bubble_notify(
+                "Scan done. Tap me — sab se pehle ye karo, main batata hoon.")
 
     def populate_table(self):
         if not hasattr(self, "findings_table"):

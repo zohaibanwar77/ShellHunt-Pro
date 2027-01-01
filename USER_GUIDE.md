@@ -1,6 +1,6 @@
 # ShellHunt-Pro — Desktop User Guide
 
-Version: 6.0.0
+Version: 6.0.1
 
 ## 1. Purpose
 
@@ -12,8 +12,8 @@ Only scan folders you own or are explicitly authorized to inspect.
 
 ### Install the ready-made desktop setup (recommended)
 
-The v6.0.0 Windows installer is published on GitHub Releases:
-1. Download [`ShellHunt-Setup-6.0.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.0/ShellHunt-Setup-6.0.0-Windows-x64.exe) from the [v6.0.0 Release page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.0.0), or use the portable zip (no installation).
+The v6.0.1 Windows installer is published on GitHub Releases:
+1. Download [`ShellHunt-Setup-6.0.1-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.1/ShellHunt-Setup-6.0.1-Windows-x64.exe) from the [v6.0.1 Release page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.0.1), or use the portable zip (no installation).
 2. Optionally verify the SHA-256 checksum published with the release assets.
 3. Run the `.exe`. If SmartScreen appears, confirm the download came from this official GitHub Release. The installer is not code-signed, so Windows may display an unrecognized-publisher warning.
 4. Follow the setup wizard. It installs for the current Windows user. Choose Desktop/Start Menu shortcuts, the Explorer 'Scan with ShellHunt' folder right-click menu, and optional script-file 'Open with' association. The finish page can launch ShellHunt and check for updates. Uninstalling backs up your settings to Documents; reinstalling restores them.

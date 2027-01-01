@@ -1,5 +1,19 @@
 # Changelog
 
+## v6.0.1 — Floating AI bubble, frontend-aware AI
+
+- Cute floating AI bubble (bottom-right, every page) opens a chat
+  panel like website widgets; Ctrl+J and command-palette entry.
+- AI now reads the frontend website scan directly (URL, severity,
+  evidence, damage/attacks/defend/benefit) together with the backend
+  file scan, worst first: "sab se pehle ye karo" with damage+benefit.
+- Quick-prompt chips, bubble notification after scans, scan-context
+  line showing exactly what the AI can see.
+- Fixes from user screenshot: sidebar "Monitor _AI" label (ampersand
+  mnemonic), status-bar text cut off at the right edge, small AI text,
+  missing nav tooltips, schedule status wording.
+- 7 new tests; 281 tests passing.
+
 ## v6.0.0 — Monitor, AI assistant, WordPress deep scan
 
 - WordPress plugin/theme inventory + uploads/cache script detection,
