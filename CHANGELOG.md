@@ -1,5 +1,12 @@
 # Changelog
 
+## v6.0.2 — AI language, no API demand, beautiful cards
+- AI language follows Settings: English by default, Roman Urdu only when Urdu is selected.
+- No API key demanded: built-in assistant answers fully offline; optional free key only enriches.
+- AI answers the actual question (frontend/backend/first fix/how-to) with severity cards: damage, attacks, defend, benefit.
+- How-to guidance inside the AI panel; HTML escaping fixed in chat.
+
+
 ## v6.0.1 — Floating AI bubble, frontend-aware AI
 
 - Cute floating AI bubble (bottom-right, every page) opens a chat

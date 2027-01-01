@@ -11,7 +11,7 @@ description: "ShellHunt-Pro is a free, open-source defensive security tool for m
 <meta name="description" content="ShellHunt-Pro is a free, open-source defensive security tool for multi-language web shell detection (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) and static security analysis. Web shell scanner with Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes.">
 <meta name="keywords" content="web shell scanner, webshell detection, malware detection, backdoor scanner, php security, asp jsp nodejs python powershell, yara rules, taint analysis, deobfuscation, file integrity monitoring, static analysis, SARIF, incident response, blue team, defensive security tool">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ShellHunt-Pro","applicationCategory":"SecurityApplication","operatingSystem":"Windows, Linux, macOS","description":"Free open-source defensive web shell scanner: multi-language malware and backdoor detection with AST taint analysis, YARA-style rules, deobfuscation and file integrity monitoring.","url":"https://zohaibanwar77.github.io/ShellHunt-Pro/","downloadUrl":"https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest","softwareVersion":"6.0.1","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Zohaib Anwar","url":"https://github.com/zohaibanwar77"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"ShellHunt-Pro","applicationCategory":"SecurityApplication","operatingSystem":"Windows, Linux, macOS","description":"Free open-source defensive web shell scanner: multi-language malware and backdoor detection with AST taint analysis, YARA-style rules, deobfuscation and file integrity monitoring.","url":"https://zohaibanwar77.github.io/ShellHunt-Pro/","downloadUrl":"https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest","softwareVersion":"6.0.2","license":"https://opensource.org/licenses/MIT","author":{"@type":"Person","name":"Zohaib Anwar","url":"https://github.com/zohaibanwar77"},"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}
 </script>
 <meta name="author" content="Zohaib Anwar">
 <link rel="canonical" href="https://zohaibanwar77.github.io/ShellHunt-Pro/">
@@ -19,11 +19,11 @@ description: "ShellHunt-Pro is a free, open-source defensive security tool for m
 <meta property="og:title" content="ShellHunt-Pro — Web Shell Scanner — Malware &amp; Backdoor Detection">
 <meta property="og:description" content="Free open-source web shell scanner with neon Windows GUI, CLI, SARIF export and CI exit codes. Read-only static analysis — scanned files are never executed.">
 <meta property="og:url" content="https://zohaibanwar77.github.io/ShellHunt-Pro/">
-<meta property="og:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v6.0.1.svg">
+<meta property="og:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v6.0.2.svg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ShellHunt-Pro — Web Shell Scanner — Multi-Language Malware &amp; Backdoor Detection">
 <meta name="twitter:description" content="Defensive PHP web shell detection and static security analysis. Windows GUI + CLI, SARIF, allowlist, CI-ready.">
-<meta name="twitter:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v6.0.1.svg">
+<meta name="twitter:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v6.0.2.svg">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20150%20150%22%20role%3D%22img%22%20aria-label%3D%22ShellHunt-Pro%20logo%22%3E%0A%20%20%3Cdefs%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22bg%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230b1e3f%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23050a18%22%2F%3E%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22rim%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%2322d3ff%22%2F%3E%3Cstop%20offset%3D%22.55%22%20stop-color%3D%22%233b82f6%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23ff2d55%22%2F%3E%3C%2FlinearGradient%3E%0A%20%20%20%20%3ClinearGradient%20id%3D%22body%22%20x1%3D%220%22%20y1%3D%220%22%20x2%3D%221%22%20y2%3D%221%22%3E%3Cstop%20offset%3D%220%22%20stop-color%3D%22%230e3a75%22%2F%3E%3Cstop%20offset%3D%221%22%20stop-color%3D%22%23071a38%22%2F%3E%3C%2FlinearGradient%3E%0A%20%20%3C%2Fdefs%3E%0A%20%20%3Crect%20x%3D%224%22%20y%3D%224%22%20width%3D%22142%22%20height%3D%22142%22%20rx%3D%2230%22%20fill%3D%22url%28%23bg%29%22%20stroke%3D%22url%28%23rim%29%22%20stroke-width%3D%225%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M75%2018%20118%2036%20112%2088Q108%20112%2075%20130Q42%20112%2038%2088L32%2036Z%22%20fill%3D%22url%28%23body%29%22%20stroke%3D%22%2338e1ff%22%20stroke-width%3D%226%22%20stroke-linejoin%3D%22round%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M118%2036%20112%2088%22%20stroke%3D%22%23ff2d55%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M52%2096Q50%2058%2062%2044Q75%2034%2088%2044Q100%2058%2098%2096Q86%20106%2075%20106Q64%20106%2052%2096Z%22%20fill%3D%22%23020817%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M60%2072%2069%2069M81%2069%2090%2072%22%20stroke%3D%22%234be1ff%22%20stroke-width%3D%225%22%20stroke-linecap%3D%22round%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22107%22%20cy%3D%22103%22%20r%3D%2219%22%20fill%3D%22rgba%2810%2C42%2C84%2C.92%29%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%229%22%2F%3E%0A%20%20%3Ccircle%20cx%3D%22107%22%20cy%3D%22103%22%20r%3D%2210%22%20fill%3D%22none%22%20stroke%3D%22%2322d3ff%22%20stroke-width%3D%224%22%2F%3E%0A%20%20%3Cpath%20d%3D%22M118%20114%20134%20132%22%20stroke%3D%22%23ffffff%22%20stroke-width%3D%2211%22%20stroke-linecap%3D%22round%22%2F%3E%0A%3C%2Fsvg%3E">
 <style>
 :root{
@@ -421,7 +421,7 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
     </div>
-    <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.1/ShellHunt-Setup-6.0.1-Windows-x64.exe">Download v6.0.1</a>
+    <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.2/ShellHunt-Setup-6.0.2-Windows-x64.exe">Download v6.0.2</a>
   </div>
 </nav>
 
@@ -446,7 +446,7 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
     <h1>ShellHunt<span class="grad">-Pro</span><br>Multi-Language Web Shell Detection<br>&amp; Static Security Analysis</h1>
     <p class="sub"><strong>ShellHunt-Pro is a free, open-source web shell scanner</strong> that finds suspicious web shells and malicious scripts (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) hiding in a website's files. Read-only static analysis only — scanned files are never executed, edited or deleted, so it is safe for incident-response triage.</p>
     <div class="badges" aria-label="Highlights">
-      <span class="badge"><b>v6.0.1</b> installer released</span><span class="badge"><b>281</b> tests passing</span>
+      <span class="badge"><b>v6.0.2</b> installer released</span><span class="badge"><b>287</b> tests passing</span>
       <span class="badge">Windows GUI</span>
       <span class="badge">CLI + CI</span>
       <span class="badge">SARIF 2.1.0</span>
@@ -454,7 +454,7 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
       <span class="badge">MIT License</span>
     </div>
     <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.1/ShellHunt-Setup-6.0.1-Windows-x64.exe">⬇ Download for Windows</a>
+      <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.2/ShellHunt-Setup-6.0.2-Windows-x64.exe">⬇ Download for Windows</a>
       <a class="btn btn-ghost" href="https://github.com/zohaibanwar77/ShellHunt-Pro">View on GitHub</a>
     </div>
     <p class="hero-note">Windows 10/11 x64 · per-user install · no separate Python required · free &amp; open source</p>
@@ -463,11 +463,11 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
       <div class="chip chip1"><span class="g">●</span> Read-only scan<small>files never executed</small></div>
       <div class="chip chip2"><span class="c">SARIF</span> + CI exit codes<small>GitHub code scanning ready</small></div>
       <figure class="frame">
-        <div class="frame-bar" aria-hidden="true"><span class="dot" style="background:#ff365e"></span><span class="dot" style="background:#ffa51f"></span><span class="dot" style="background:#08d69b"></span><span>ShellHunt Desktop • v6.0.1 — Backend + Frontend Security Overview</span></div>
-        <img src="images/shellhunt-dashboard-v6.0.1.svg" alt="ShellHunt-Pro v6.0.1 dashboard with populated sample scan: Critical, High, Medium and Low findings across backend web-shell and frontend URL security" width="1600" height="900">
+        <div class="frame-bar" aria-hidden="true"><span class="dot" style="background:#ff365e"></span><span class="dot" style="background:#ffa51f"></span><span class="dot" style="background:#08d69b"></span><span>ShellHunt Desktop • v6.0.2 — Backend + Frontend Security Overview</span></div>
+        <img src="images/shellhunt-dashboard-v6.0.2.svg" alt="ShellHunt-Pro v6.0.2 dashboard with populated sample scan: Critical, High, Medium and Low findings across backend web-shell and frontend URL security" width="1600" height="900">
         <div class="scanline" aria-hidden="true"></div>
       </figure>
-      <figcaption class="hero-note">ShellHunt-Pro v6.0.1 dashboard preview with a populated sample scan (sample data shown for illustration) — backend web-shell findings and frontend URL/JS findings together, every finding explained: damage, attacks, defense, benefit.</figcaption>
+      <figcaption class="hero-note">ShellHunt-Pro v6.0.2 dashboard preview with a populated sample scan (sample data shown for illustration) — backend web-shell findings and frontend URL/JS findings together, every finding explained: damage, attacks, defense, benefit.</figcaption>
     </div>
 
     <div class="term reveal" aria-label="Terminal example">
@@ -477,7 +477,7 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
   </header>
 
   <section id="whats-new" class="reveal">
-    <p class="eyebrow">What's New in v6.0.1 — clean page switching, filled File Scanner, stacked toasts, clean report cards</p>
+    <p class="eyebrow">What's New in v6.0.2 — clean page switching, filled File Scanner, stacked toasts, clean report cards</p>
     <h2>Smarter, broader, clearer</h2>
     <div class="cards v4-cards">
       <article class="card"><h3>🌐 Multi-Language Rules</h3><p>Detection covers PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby and Go web shells.</p></article>
@@ -494,8 +494,8 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
       <article class="card"><h3>🛡️ Tampering Checks</h3><p>Double-extension files, suspicious .htaccess rules and weakened web.config settings are flagged.</p></article>
     </div>
     <div class="lang-chips"><span>PHP</span><span>ASP / ASPX</span><span>JSP</span><span>Node.js</span><span>Python</span><span>PowerShell</span></div>
-    <div class="v4-stats"><div><b>8</b><small>Languages covered</small></div><div><b>281</b><small>Tests passing</small></div><div><b>5</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
-    <p class="sub"><strong>Current release v6.0.1:</strong> frontend/URL findings unified into the Findings table (origin-labelled, search/filter, card detail, export), professional empty state, honest test count — every written test now actually runs in CI — plus scrollable Quick User Guide, domain + SSL expiry fact cards, Overview reflects frontend scans — plus in-app update — new versions download inside the app (progress bar, SHA-256 verified) and upgrade your install in place, no uninstall or manual re-download — plus the professional card scan report — every finding its own severity-colored card with 🔥 damage, 🎯 possible attacks, 🛡️ how to defend and ✅ benefit sections, plus error-free installer with every task pre-ticked. Frontend security — remote URL scan (security headers, TLS, cookies, redirects, mixed content, hidden spam/SEO injection, defacement, external script inventory) plus deep JavaScript analysis (crypto miners, card skimmers/Magecart, obfuscation, keyloggers, data exfiltration) in CLI (<code>--url</code>) and GUI. Backend web-shell scanning remains ultra strong: AST + taint, YARA-style rules, deobfuscation, WordPress checks, quarantine, signature database. Every finding now explains its <strong>damage/risk, possible attacks, how to defend, and the benefit of fixing</strong>. <strong>281 tests passing.</strong> Only the latest release and the previous two versions are kept on the Releases page.</p>
+    <div class="v4-stats"><div><b>8</b><small>Languages covered</small></div><div><b>287</b><small>Tests passing</small></div><div><b>5</b><small>Report formats</small></div><div><b>100%</b><small>Read-only &amp; defensive</small></div></div>
+    <p class="sub"><strong>Current release v6.0.2:</strong> frontend/URL findings unified into the Findings table (origin-labelled, search/filter, card detail, export), professional empty state, honest test count — every written test now actually runs in CI — plus scrollable Quick User Guide, domain + SSL expiry fact cards, Overview reflects frontend scans — plus in-app update — new versions download inside the app (progress bar, SHA-256 verified) and upgrade your install in place, no uninstall or manual re-download — plus the professional card scan report — every finding its own severity-colored card with 🔥 damage, 🎯 possible attacks, 🛡️ how to defend and ✅ benefit sections, plus error-free installer with every task pre-ticked. Frontend security — remote URL scan (security headers, TLS, cookies, redirects, mixed content, hidden spam/SEO injection, defacement, external script inventory) plus deep JavaScript analysis (crypto miners, card skimmers/Magecart, obfuscation, keyloggers, data exfiltration) in CLI (<code>--url</code>) and GUI. Backend web-shell scanning remains ultra strong: AST + taint, YARA-style rules, deobfuscation, WordPress checks, quarantine, signature database. Every finding now explains its <strong>damage/risk, possible attacks, how to defend, and the benefit of fixing</strong>. <strong>287 tests passing.</strong> Only the latest release and the previous two versions are kept on the Releases page.</p>
   </section>
 
   <section id="features" class="reveal">
@@ -582,7 +582,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     </details>
     <details>
       <summary>Does it support Windows?</summary>
-      <div class="ans">Yes — v6.0.1 ships a Windows 10/11 x64 installer with the full desktop GUI. The CLI also runs on Linux and macOS with Python 3.10+. The Windows EXE bundles the identical desktop GUI source, so the installed interface always matches the source GUI.</div>
+      <div class="ans">Yes — v6.0.2 ships a Windows 10/11 x64 installer with the full desktop GUI. The CLI also runs on Linux and macOS with Python 3.10+. The Windows EXE bundles the identical desktop GUI source, so the installed interface always matches the source GUI.</div>
     </details>
     <details>
       <summary>Does it execute or delete suspicious files?</summary>
@@ -614,10 +614,10 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
 
   <div class="dl reveal" id="download">
     <p class="eyebrow">Download</p>
-    <h2>Get ShellHunt-Pro v6.0.1</h2>
+    <h2>Get ShellHunt-Pro v6.0.2</h2>
     <p>Windows installer with the full neon desktop GUI — Quick Scan, full Scan Report, risk charts and findings evidence. Free and open source under the MIT license.</p>
     <div class="cta">
-      <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.1/ShellHunt-Setup-6.0.1-Windows-x64.exe">⬇ ShellHunt-Setup-6.0.1-Windows-x64.exe</a>
+      <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.0.2/ShellHunt-Setup-6.0.2-Windows-x64.exe">⬇ ShellHunt-Setup-6.0.2-Windows-x64.exe</a>
       <a class="btn btn-ghost" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases">All releases</a>
     </div>
   </div>
@@ -653,7 +653,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
       <h4>Project</h4>
       <ul>
         <li><a href="https://github.com/zohaibanwar77/ShellHunt-Pro">GitHub repository</a></li>
-        <li><a href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.0.1">v6.0.1 release (latest)</a></li>
+        <li><a href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.0.2">v6.0.2 release (latest)</a></li>
         <li><a href="https://github.com/users/zohaibanwar77/projects/2">Roadmap project</a></li>
       </ul>
     </div>
@@ -672,7 +672,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     <h4 style="margin:0 0 8px;color:var(--text)">Code signing policy</h4>
     Free code signing provided by <a href="https://about.signpath.io/">SignPath.io</a>, certificate by <a href="https://signpath.org/">SignPath Foundation</a>. Only the Windows installer and packaged app built by GitHub Actions from tagged releases of the public repository are signed — never local builds. Author/Reviewer/Approver: Zohaib Anwar (@zohaibanwar77), MFA enabled. ShellHunt-Pro is defensive and read-only: it never executes or exploits scanned files, and collects no telemetry. <a href="https://github.com/zohaibanwar77/ShellHunt-Pro/blob/main/docs/CODE_SIGNING.md">Full policy</a>
   </div>
-  <div class="copy">ShellHunt-Pro v6.0.1 · Defensive multi-language web shell detection &amp; static security analysis · MIT License · Read-only scanning — a clean result is not a guarantee a server is safe.</div>
+  <div class="copy">ShellHunt-Pro v6.0.2 · Defensive multi-language web shell detection &amp; static security analysis · MIT License · Read-only scanning — a clean result is not a guarantee a server is safe.</div>
 </footer>
 
 <script>
@@ -769,7 +769,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
   var out = document.getElementById("termOut");
   var lines = [
     {t:"$ shellhunt /var/www/html --out report --sarif --fail-on medium", c:"t-cmd", type:true},
-    {t:"ShellHunt-Pro v6.0.1 — defensive static analysis (read-only)", c:"t-dim"},
+    {t:"ShellHunt-Pro v6.0.2 — defensive static analysis (read-only)", c:"t-dim"},
     {t:"Scanning supported script files…", c:"t-dim"},
     {t:"  uploads/suspicious_sample.php   Medium  score 58  command_execution, encoded_blob", c:"t-warn"},
     {t:"  uploads/encoded_fixture.php     Medium  score 31  encoded_blob", c:"t-warn"},
