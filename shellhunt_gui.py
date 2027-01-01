@@ -1003,6 +1003,7 @@ class ShellHuntWindow(QMainWindow):
         self.scan_nav = QPushButton("⌕   File Scanner")
         self.results_nav = QPushButton("▤   Findings")
         self.frontend_nav = QPushButton("🌐   Frontend Scan")
+        self.monitor_nav = QPushButton("🛡️🤖   Monitor & AI")
         self.custom_rules_nav = QPushButton("⬡   Custom Rules")
         self.help_nav = QPushButton("ⓘ   Help && About")
         self.settings_nav = QPushButton("⚙   Settings")
@@ -1022,7 +1023,7 @@ class ShellHuntWindow(QMainWindow):
             dot.setToolTip(f"{_name} risk files in the last scan")
             dot.hide()
             self.severity_dots[_name] = dot
-        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.frontend_nav, self.reports_nav, self.custom_rules_nav, self.settings_nav):
+        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.frontend_nav, self.monitor_nav, self.reports_nav, self.custom_rules_nav, self.settings_nav):
             button.setObjectName("NavButton")
             button.setCheckable(True)
             button.setMinimumHeight(40)
@@ -1047,6 +1048,7 @@ class ShellHuntWindow(QMainWindow):
         self.scan_nav.clicked.connect(lambda: self._navigate(1))
         self.results_nav.clicked.connect(lambda: self._navigate(2))
         self.frontend_nav.clicked.connect(lambda: self._navigate(4))
+        self.monitor_nav.clicked.connect(lambda: self._navigate(5))
         self.custom_rules_nav.clicked.connect(self._open_custom_rules)
         self.settings_nav.clicked.connect(lambda: self._navigate(3))
         self.reports_nav.clicked.connect(self.export_reports)
@@ -1110,6 +1112,7 @@ class ShellHuntWindow(QMainWindow):
         self.pages.addWidget(self._build_findings())
         self.pages.addWidget(_scrollable(self._build_settings()))
         self.pages.addWidget(_scrollable(self._build_frontend()))
+        self.pages.addWidget(_scrollable(self._build_monitor()))
         # No graphics effect on the page stack: an opacity effect over
         # scrollable pages makes Qt repaint stale pixels, so the old
         # page ghosts over the new one during switches (v5.7.9 fix).
@@ -1175,6 +1178,7 @@ class ShellHuntWindow(QMainWindow):
                 ("Reports (export)","Ctrl+4",self.export_reports),
                 ("Custom Rules","Ctrl+5",self._open_custom_rules),
                 ("Settings","Ctrl+6",lambda: self._navigate(3)),
+                ("Monitor & AI","Ctrl+8",lambda: self._navigate(5)),
                 ("Help & About","Ctrl+7",self.show_help)):
             _a = QAction(_label, self); _a.setShortcut(_key); _a.triggered.connect(_fn); view_menu.addAction(_a)
         self._sync_history_buttons()
@@ -1217,7 +1221,7 @@ class ShellHuntWindow(QMainWindow):
         self.system_detail.setVisible(height >= 850)
         nav_height = 32 if very_short else 36 if short else 40
         for button in (self.dashboard_nav, self.scan_nav, self.results_nav,
-                       self.frontend_nav, self.reports_nav, self.custom_rules_nav,
+                       self.frontend_nav, self.monitor_nav, self.reports_nav, self.custom_rules_nav,
                        self.settings_nav, self.help_nav):
             button.setMinimumHeight(nav_height)
 
@@ -1231,7 +1235,7 @@ class ShellHuntWindow(QMainWindow):
         self._navigate(1)
         self.choose_rules()
 
-    _PAGE_NAMES = ("Overview", "File Scanner", "Findings", "Settings", "Frontend Scan")
+    _PAGE_NAMES = ("Overview", "File Scanner", "Findings", "Settings", "Frontend Scan", "Monitor & AI")
     def _sync_history_buttons(self):
         can_back = self._nav_pos > 0
         can_fwd = self._nav_pos < len(self._nav_history) - 1
@@ -1253,7 +1257,7 @@ class ShellHuntWindow(QMainWindow):
         self.pages.setCurrentIndex(index)
         self._sync_history_buttons()
         for nav_index, button in enumerate(
-                (self.dashboard_nav, self.scan_nav, self.results_nav, self.settings_nav, self.frontend_nav)):
+                (self.dashboard_nav, self.scan_nav, self.results_nav, self.settings_nav, self.frontend_nav, self.monitor_nav)):
             button.setChecked(nav_index == index)
         # Clean instant switch (animations OFF and ON alike): fading a
         # stacked scroll page caused ghost text overlap. Force a full
@@ -1263,6 +1267,157 @@ class ShellHuntWindow(QMainWindow):
             current.update()
         self.pages.update()
 
+
+
+    def _build_monitor(self) -> QWidget:
+        """v6.0 Monitor & AI: integrity, schedule, cloud, assistant, IR kit."""
+        page = QWidget(); layout = QVBoxLayout(page)
+        layout.setContentsMargins(2, 2, 2, 2); layout.setSpacing(8)
+        layout.addWidget(GradientLabel("🛡️🤖  Monitor & AI Assistant", 24))
+        sub = QLabel("Integrity monitor with multi-channel alerts (Telegram / email / "
+                     "webhook), scheduled scans, free 24/7 cloud monitor, WordPress "
+                     "deep + database scan, fix-with-backup, Incident Response Kit — "
+                     "and your scan-aware AI assistant. Free-first: no subscription "
+                     "needed to start.")
+        sub.setObjectName("Muted"); sub.setWordWrap(True); layout.addWidget(sub)
+        panel = QFrame(); panel.setObjectName("Panel")
+        box = QVBoxLayout(panel); box.setContentsMargins(14, 10, 14, 10)
+        row = QGridLayout(); row.setSpacing(8)
+        for i, (label, fn) in enumerate((("📌 Create integrity baseline", self._monitor_baseline),
+                          ("🔍 Check integrity now", self._monitor_check),
+                          ("🌐 WordPress deep scan", self._monitor_wp_deep),
+                          ("🧰 Incident Response Kit", self._monitor_ir))):
+            btn = QPushButton(label); btn.clicked.connect(fn)
+            row.addWidget(btn, i // 2, i % 2)
+        box.addLayout(row)
+        row2 = QHBoxLayout(); row2.setSpacing(8)
+        self.schedule_toggle = QCheckBox("Scheduled scan daily (alerts on change)")
+        self.schedule_toggle.setChecked(bool(self.settings.get("schedule_enabled")))
+        self.schedule_toggle.toggled.connect(self._monitor_schedule)
+        row2.addWidget(self.schedule_toggle)
+        cloud_btn = QPushButton("☁️ Register cloud monitor (24/7, free tier)")
+        cloud_btn.clicked.connect(self._monitor_cloud); row2.addWidget(cloud_btn)
+        box.addLayout(row2)
+        self.monitor_status = QLabel("Select a folder in File Scanner, then create a baseline.")
+        self.monitor_status.setObjectName("Muted"); self.monitor_status.setWordWrap(True)
+        box.addWidget(self.monitor_status)
+        layout.addWidget(panel)
+        ai_panel = QFrame(); ai_panel.setObjectName("Panel")
+        ai_box = QVBoxLayout(ai_panel); ai_box.setContentsMargins(14, 10, 14, 10)
+        ai_label = QLabel("🤖 AI Assistant — sab se pehle ye karo (do this first). "
+                          "Works offline from your scan; add your own free API "
+                          "key (env SHELLHUNT_AI_API_KEY) for richer answers.")
+        ai_label.setWordWrap(True); ai_box.addWidget(ai_label)
+        ask_row = QHBoxLayout(); ask_row.setSpacing(8)
+        self.ai_input = QLineEdit()
+        self.ai_input.setPlaceholderText("Ask about your scan… e.g. what should I fix first?")
+        self.ai_input.returnPressed.connect(self._monitor_ask)
+        ask_row.addWidget(self.ai_input, 1)
+        ask_btn = QPushButton("🛡️🤖 Ask"); ask_btn.setObjectName("Primary")
+        ask_btn.clicked.connect(self._monitor_ask); ask_row.addWidget(ask_btn)
+        ai_box.addLayout(ask_row)
+        layout.addWidget(ai_panel)
+        self.monitor_report = QTextBrowser(); self.monitor_report.setMinimumHeight(180)
+        self.monitor_report.setPlaceholderText("Monitor results and AI answers appear here.")
+        layout.addWidget(self.monitor_report, 1)
+        return page
+
+    def _monitor_root(self):
+        root = getattr(self, "scan_root", None)
+        if not root:
+            self.monitor_status.setText("Select a folder in File Scanner first.")
+        return root
+
+    def _baseline_path(self):
+        from pathlib import Path as _P
+        return _P.home() / ".shellhunt" / "integrity-baseline.json"
+
+    def _monitor_baseline(self):
+        root = self._monitor_root()
+        if not root: return
+        try:
+            from shellhunt.integrity import create_integrity_baseline, save_baseline
+            base = create_integrity_baseline(root)
+            path = self._baseline_path(); path.parent.mkdir(parents=True, exist_ok=True)
+            save_baseline(base, path)
+            self.monitor_status.setText(f"Baseline saved: {base['count']} files. Future checks alert on any change.")
+        except Exception as exc:
+            self.monitor_status.setText(f"Baseline failed: {exc}")
+
+    def _monitor_check(self):
+        root = self._monitor_root()
+        if not root: return
+        try:
+            from shellhunt.integrity import check_integrity, format_alert, load_baseline, send_alerts
+            diff = check_integrity(root, load_baseline(self._baseline_path()))
+            if diff["clean"]:
+                self.monitor_report.setPlainText("✅ Integrity clean — no added, changed or deleted files.")
+            else:
+                alert = format_alert(str(root), diff)
+                results = send_alerts(alert, {})
+                self.monitor_report.setPlainText(alert + f"\n\nAlerts: {results}")
+        except Exception as exc:
+            self.monitor_status.setText(f"Check failed (create a baseline first): {exc}")
+
+    def _monitor_wp_deep(self):
+        root = self._monitor_root()
+        if not root: return
+        try:
+            from shellhunt.wordpress_deep import scan_wordpress_deep
+            deep = scan_wordpress_deep(root)
+            lines = [f"WordPress deep scan: {deep['status']}",
+                     f"Plugins: {len(deep['plugins'])}  Themes: {len(deep['themes'])}"]
+            lines += [f"• {p['name']} {p['version'] or ''}" for p in deep["plugins"]]
+            for f in deep["findings"]:
+                lines.append(f"[{f['severity'].upper()}] {f['title']} — {f['path']}\n"
+                             f"🔥 Damage: {f['damage']}\n🛡️ Defend: {f['defend']}\n✅ Benefit: {f['benefit']}")
+            self.monitor_report.setPlainText("\n".join(lines))
+        except Exception as exc:
+            self.monitor_status.setText(f"WordPress deep scan failed: {exc}")
+
+    def _monitor_ir(self):
+        try:
+            from shellhunt.incident import build_ir_checklist, checklist_markdown
+            findings = [{"severity": "high" if r.score >= 60 else "medium" if r.score >= 30 else "low",
+                         "title": r.path, "defend": "Quarantine or clean this file, then re-scan."}
+                        for r in self.results if r.score > 0 and not r.allowlisted]
+            self.monitor_report.setPlainText(
+                checklist_markdown(build_ir_checklist(findings, str(getattr(self, "scan_root", "your site")))))
+        except Exception as exc:
+            self.monitor_status.setText(f"IR kit failed: {exc}")
+
+    def _monitor_schedule(self, enabled):
+        self.settings["schedule_enabled"] = bool(enabled); self._save_settings()
+        self.monitor_status.setText(
+            "Scheduled daily scan ON — integrity + scan run daily, alerts on change."
+            if enabled else "Scheduled scan OFF.")
+
+    def _monitor_cloud(self):
+        url, ok = QInputDialog.getText(self, "Cloud monitor",
+            "Site URL to watch 24/7 (free tier: periodic checks, may sleep/wake, "
+            "alert cap — no subscription needed to start):")
+        if not ok or not url.strip(): return
+        try:
+            from shellhunt.scheduler import register_cloud_monitor
+            result = register_cloud_monitor(url.strip(), "")
+            self.monitor_report.setPlainText(
+                f"Cloud monitor: {result['status']}\n{result.get('free_tier_note','')}"
+                + (f"\n{result.get('fallback','')}" if result["status"] != "registered" else ""))
+        except Exception as exc:
+            self.monitor_status.setText(f"Cloud registration failed: {exc}")
+
+    def _monitor_ask(self):
+        question = self.ai_input.text().strip() or "What should I fix first?"
+        try:
+            from shellhunt.assistant import answer
+            findings = [{"severity": "high" if r.score >= 60 else "medium" if r.score >= 30 else "low",
+                         "title": r.path, "defend": "Quarantine or clean this file, then re-scan."}
+                        for r in self.results if r.score > 0 and not r.allowlisted]
+            reply = answer(question, findings)
+            self.monitor_report.setPlainText("🤖 " + reply["text"]
+                + (f"\n\n{reply['note']}" if reply.get("note") else ""))
+        except Exception as exc:
+            self.monitor_status.setText(f"Assistant failed: {exc}")
 
     def _build_frontend(self) -> QWidget:
         """v5.6/v5.7 Frontend / URL scan page (neon dashboard style)."""
@@ -1476,6 +1631,7 @@ class ShellHuntWindow(QMainWindow):
             self.custom_rules_nav.setText("⬡   "+tr(self.language,"custom_rules"))
             self.settings_nav.setText("⚙   "+tr(self.language,"settings"))
             self.help_nav.setText("ⓘ   "+tr(self.language,"help"))
+            self.monitor_nav.setText("🛡️🤖   "+tr(self.language,"monitor"))
             self.ready_label.setText("●  "+tr(self.language,"ready"))
             self.report_export_button.setText(tr(self.language,"export"))
         except Exception as exc:

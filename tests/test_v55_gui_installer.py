@@ -110,8 +110,8 @@ class InstallerParityTest(unittest.TestCase):
             encoding="utf-8")
 
     def test_version_parity(self):
-        self.assertEqual(__version__, "5.7.9")
-        self.assertIn('#define AppVersion "5.7.9"', self.iss)
+        self.assertEqual(__version__, "6.0.0")
+        self.assertIn('#define AppVersion "6.0.0"', self.iss)
 
     def test_shortcut_tasks_and_update_offer(self):
         for task in ("desktopicon", "startmenuicon", "contextmenu",

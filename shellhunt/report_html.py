@@ -55,7 +55,7 @@ def _e(value) -> str:
 
 def _section_row(icon_title, color, body_html):
     # Qt rich text paints div backgrounds only behind text lines,
-    # leaving dark bands across the card (v5.7.9). Table cells paint
+    # leaving dark bands across the card (v6.0.0). Table cells paint
     # their full area, so every section is a table row instead.
     return (
         '<table width="100%" cellspacing="0" cellpadding="8" '

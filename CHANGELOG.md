@@ -1,5 +1,18 @@
 # Changelog
 
+## v6.0.0 — Monitor, AI assistant, WordPress deep scan
+
+- WordPress plugin/theme inventory + uploads/cache script detection,
+  recently-modified extension files, wp-config hardening, and SQL
+  database-dump backdoor scan.
+- Integrity monitor (SHA-256 baseline) with Telegram/email/webhook/
+  log multi-channel alerts; scheduled-scan GUI; free 24/7 cloud
+  monitor registration with honest free-tier limits.
+- In-tool AI assistant (scan-aware, offline built-in guidance,
+  optional own free API key), Incident Response Kit, fix-with-backup
+  remediation (permission-gated, undo), complete Urdu strings.
+- 11 new tests; 274 tests passing.
+
 ## v5.7.9 — Video-review polish
 
 - Page switching no longer ghosts: the opacity effect over scrollable
