@@ -6,7 +6,8 @@ description: "ShellHunt-Pro is a free, open-source defensive security tool for m
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050b18">
 <title>ShellHunt-Pro — Web Shell Scanner — Multi-Language Malware &amp; Backdoor Detection</title>
 <meta name="description" content="ShellHunt-Pro is a free, open-source defensive security tool for multi-language web shell detection (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell) and static security analysis. Web shell scanner with Windows desktop GUI, CLI, SARIF export, allowlist and CI exit codes.">
 <meta name="keywords" content="web shell scanner, webshell detection, malware detection, backdoor scanner, php security, asp jsp nodejs python powershell, yara rules, taint analysis, deobfuscation, file integrity monitoring, static analysis, SARIF, incident response, blue team, defensive security tool">
@@ -19,6 +20,8 @@ description: "ShellHunt-Pro is a free, open-source defensive security tool for m
 <meta property="og:title" content="ShellHunt-Pro — Web Shell Scanner — Malware &amp; Backdoor Detection">
 <meta property="og:description" content="Free open-source web shell scanner with neon Windows GUI, CLI, SARIF export and CI exit codes. Read-only static analysis — scanned files are never executed.">
 <meta property="og:url" content="https://zohaibanwar77.github.io/ShellHunt-Pro/">
+<meta property="og:site_name" content="ShellHunt-Pro">
+<meta property="og:locale" content="en_US">
 <meta property="og:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/images/shellhunt-dashboard-v6.3.1.svg">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="ShellHunt-Pro — Web Shell Scanner — Multi-Language Malware &amp; Backdoor Detection">
