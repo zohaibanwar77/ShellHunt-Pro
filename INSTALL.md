@@ -9,7 +9,7 @@
 
 ## Windows — recommended installer
 1. Download [`ShellHunt-Setup-6.3.1-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.1/ShellHunt-Setup-6.3.1-Windows-x64.exe) from the [v6.3.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.1).
-2. Optionally verify the SHA-256 checksum published with the v6.3.1 release assets.
+2. Optionally verify the SHA-256 checksum against the digest GitHub shows next to the installer asset on the v6.3.1 release page.
 3. Run the installer and follow the setup wizard. It installs for the current user, creates a Start Menu entry, and offers an optional Desktop shortcut.
 4. Launch **ShellHunt Desktop** from the Start Menu or Desktop. The bundled application does not require a separate Python installation.
 5. To uninstall, open **Windows Settings → Apps → Installed apps**.

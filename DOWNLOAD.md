@@ -16,12 +16,12 @@ ShellHunt-Pro is a defensive, read-only static-analysis tool for identifying sus
 
 The installer is published as a permanent asset on the [v6.3.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.1). Do not use the source-code ZIP or temporary Actions artifact as the Windows installer.
 
-**SHA-256:** published with the v6.3.1 release assets; verify the downloaded installer against the checksum shown on the release page.
+**SHA-256:** GitHub shows a SHA-256 digest next to each asset on the [v6.3.1 release page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.1); verify the downloaded installer against that digest.
 
 ### Install
 
 1. Download the Windows x64 `.exe` from the Releases page.
-2. Optionally verify its SHA-256 checksum against the value published with that release.
+2. Optionally verify its SHA-256 checksum against the digest GitHub shows next to the asset on that release page.
 3. Run the installer and follow the setup wizard.
 4. Use the Start Menu entry or optional Desktop shortcut to launch ShellHunt Desktop.
 5. To remove it, use **Windows Settings → Apps → Installed apps**.
