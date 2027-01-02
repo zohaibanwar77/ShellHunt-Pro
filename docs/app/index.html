@@ -29,7 +29,7 @@ header{padding:22px 16px 6px;text-align:center}
 @media(min-width:1024px){main{max-width:860px}}
 h1{margin:6px 0 2px;font-size:26px;background:linear-gradient(90deg,#25c7ff,#7b4dff,#ff2d55);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:#9aabc2;font-size:13px;margin:0 12px}
-main{max-width:640px;margin:0 auto;padding:14px 14px 96px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 190px}
 .card{background:linear-gradient(135deg,#0b1d3a,#09172e 55%,#120f2e);border:1px solid #1d4e8a;border-radius:16px;padding:16px;margin:14px 0}
 .card h2{margin:0 0 6px;font-size:18px}.hint{color:#9aabc2;font-size:13px;margin:0 0 10px}
 textarea,input{width:100%;background:#0d192b;color:#e7edf7;border:1px solid #2a3d58;border-radius:10px;padding:12px;font-size:15px}
@@ -40,7 +40,7 @@ button:disabled{opacity:.55}.ghost{background:#101c31;border:1px solid #24405f}
 .verdict{font-size:17px;font-weight:800;padding:10px 12px;border-radius:10px;margin-top:12px}
 .scam{background:#3a1220;border:1px solid #e8264a}.suspicious{background:#3a2a10;border:1px solid #ffa51f}
 .ok{background:#07231f;border:1px solid #0d7a5c}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(8,15,32,.96);border-top:1px solid #1c2b43;padding-bottom:env(safe-area-inset-bottom)}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:10000;display:flex;background:rgba(8,15,32,.96);border-top:1px solid #1c2b43;padding-bottom:env(safe-area-inset-bottom)}
 nav button{flex:1;background:none;border:0;color:#9aabc2;font-size:12px;padding:10px 2px;margin:0;border-radius:0}
 nav button.on{color:#25c7ff}
 section{display:none}section.on{display:block}
@@ -311,7 +311,7 @@ document.getElementById("install").onclick=function(){
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
 </script>
 <style>
-#sh-ai-btn{position:fixed;right:18px;bottom:18px;z-index:9999;width:62px;height:62px;border-radius:50%;border:2px solid rgba(125,211,252,.8);background:radial-gradient(circle at 35% 30%,#1e3a8a,#0a0f26 70%);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 22px rgba(56,189,248,.45);cursor:pointer;display:grid;place-items:center;padding:0;animation:shAiFloat 3.2s ease-in-out infinite}
+#sh-ai-btn{position:fixed;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:9999;width:62px;height:62px;border-radius:50%;border:2px solid rgba(125,211,252,.8);background:radial-gradient(circle at 35% 30%,#1e3a8a,#0a0f26 70%);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 22px rgba(56,189,248,.45);cursor:pointer;display:grid;place-items:center;padding:0;animation:shAiFloat 3.2s ease-in-out infinite}
 @keyframes shAiFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
 #sh-ai-btn:hover{animation-play-state:paused;box-shadow:0 14px 34px rgba(0,0,0,.6),0 0 30px rgba(56,189,248,.65)}
 #sh-ai-btn[aria-expanded="true"]{animation-play-state:paused}
@@ -319,7 +319,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 #sh-ai-btn[aria-expanded="true"] .ai-badge{opacity:0}
 @media(prefers-reduced-motion:reduce){#sh-ai-btn{animation:none}}
 #sh-ai-btn .dot{position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:#fb2c5d;border:2px solid #0a0f26}
-#sh-ai-panel{position:fixed;right:18px;bottom:92px;z-index:9999;width:min(380px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 120px));display:none;flex-direction:column;background:linear-gradient(165deg,#101a3d,#0a0f26);border:1px solid rgba(96,140,255,.5);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.65);overflow:hidden;color:#e6eefc;font-family:inherit}
+#sh-ai-panel{position:fixed;right:16px;bottom:calc(158px + env(safe-area-inset-bottom));z-index:9999;width:min(380px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 190px));display:none;flex-direction:column;background:linear-gradient(165deg,#101a3d,#0a0f26);border:1px solid rgba(96,140,255,.5);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.65);overflow:hidden;color:#e6eefc;font-family:inherit}
 #sh-ai-panel.open{display:flex}
 .sh-ai-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(96,140,255,.3)}
 .sh-ai-head b{font-size:1rem}.sh-ai-head small{display:block;color:#9db4d8}
@@ -333,7 +333,7 @@ if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(
 .sh-form input{flex:1;min-width:0;background:#0d1734;border:1px solid rgba(96,140,255,.45);border-radius:12px;color:#fff;padding:11px 12px;font:inherit}
 .sh-form button{background:linear-gradient(90deg,#2563eb,#e11d48);color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer}
 .sh-discuss{padding:0 16px 14px;font-size:.9rem;color:#9db4d8}.sh-discuss a{color:#38bdf8;font-weight:700}
-@media(max-width:640px){#sh-ai-btn{right:14px;bottom:14px;width:58px;height:58px}#sh-ai-btn .ai-badge{transform:translateX(-40%)}#sh-ai-panel{right:12px;bottom:84px}}
+@media(max-width:640px){#sh-ai-btn{right:12px;bottom:calc(82px + env(safe-area-inset-bottom));width:54px;height:54px}#sh-ai-btn svg{width:34px;height:34px}#sh-ai-btn .ai-badge{transform:translateX(-40%)}#sh-ai-panel{right:12px;bottom:calc(150px + env(safe-area-inset-bottom))}}
 </style>
 <button id="sh-ai-btn" type="button" aria-label="Ask AI assistant" aria-expanded="false">
 <svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l20 7v16c0 15-8.5 26-20 33C20.5 53 12 42 12 27V11z" fill="#12275c" stroke="#38bdf8" stroke-width="3"/><rect x="21" y="24" width="22" height="17" rx="6" fill="#0a0f26" stroke="#fb2c5d" stroke-width="2.5"/><circle cx="27" cy="32" r="2.6" fill="#7dd3fc"/><circle cx="37" cy="32" r="2.6" fill="#7dd3fc"/><path d="M27 38q5 3 10 0" stroke="#7dd3fc" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M32 24v-6" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="15" r="3" fill="#fb2c5d"/></svg><span class="dot"></span><span class="ai-badge">AI Assistant</span></button>
