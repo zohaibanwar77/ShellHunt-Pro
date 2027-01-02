@@ -144,9 +144,9 @@ class PwaAndGuiTests(unittest.TestCase):
         for name in ("index.html", "manifest.webmanifest", "sw.js",
                      "icon.svg"):
             self.assertTrue((app / name).is_file(), name)
-        manifest = json.loads((app / "manifest.webmanifest").read_text())
+        manifest = json.loads((app / "manifest.webmanifest").read_text(encoding="utf-8"))
         self.assertEqual(manifest["display"], "standalone")
-        html = (app / "index.html").read_text()
+        html = (app / "index.html").read_text(encoding="utf-8")
         for marker in ("ScamShield", "Website Scan", "AI Assistant",
                        "SiteGuard", "serviceWorker", "beforeinstallprompt",
                        "manifest.webmanifest", "logo-wrap", "ai-chips",
@@ -155,20 +155,20 @@ class PwaAndGuiTests(unittest.TestCase):
             self.assertIn(marker, html)
 
     def test_website_install_ai_discuss(self):
-        site = (ROOT / "docs" / "index.md").read_text()
+        site = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
         for marker in ("Install Phone App", "web-ai-chips",
                        "whatsapp.com/channel",
                        "t.me/ethicalhackingnetworkinghub", 'href="app/"'):
             self.assertIn(marker, site)
 
     def test_gui_suite_page_wired(self):
-        gui = (ROOT / "shellhunt_gui.py").read_text()
+        gui = (ROOT / "shellhunt_gui.py").read_text(encoding="utf-8")
         for marker in ("Security Suite", "_build_suite", "suite_nav",
                        "_monitor_siteguard", "Ctrl+9"):
             self.assertIn(marker, gui)
 
     def test_body_text_never_purple(self):
-        gui = (ROOT / "shellhunt_gui.py").read_text()
+        gui = (ROOT / "shellhunt_gui.py").read_text(encoding="utf-8")
         self.assertNotIn("#8302ad", gui)
         self.assertIn("QLabel#Muted { color:#b8cbe4; }", gui)
 
