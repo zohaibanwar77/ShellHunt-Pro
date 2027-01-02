@@ -1,4 +1,4 @@
-"""ShellHunt-Pro Security Suite modules (v6.1.0).
+"""ShellHunt-Pro Security Suite modules (v6.2.0).
 
 Six tools merged into one suite, all defensive and free-first:
 ScamShield check, SecretLeak detection, SiteGuard watch,

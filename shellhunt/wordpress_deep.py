@@ -148,10 +148,19 @@ def scan_wordpress_deep(root: Path, recent_days: int = 7,
                 "WP_DEBUG is on in production",
                 "Error output leaks paths and helps attackers.",
                 "Set WP_DEBUG to false on the live site.")
-    return {"status": "ok",
-            "plugins": _inventory(content / "plugins", _PLUGIN_HEADER, ()),
-            "themes": _inventory(content / "themes", _THEME_HEADER,
-                                 ("style.css",)),
+    plugins = _inventory(content / "plugins", _PLUGIN_HEADER, ())
+    themes = _inventory(content / "themes", _THEME_HEADER, ("style.css",))
+    # v6.2.0: known-vulnerable version matching (curated offline DB,
+    # no network/API).  A match is an update-and-check signal.
+    try:
+        from .wp_vulns import scan_wordpress_vulns
+        vulns = scan_wordpress_vulns(root)
+        findings = vulns["findings"] + findings
+    except Exception:
+        vulns = {"core_version": None, "findings": []}
+    return {"status": "ok", "core_version": vulns.get("core_version"),
+            "plugins": plugins, "themes": themes,
+            "vuln_findings": vulns["findings"],
             "findings": findings}
 
 

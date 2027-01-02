@@ -1708,6 +1708,31 @@ class ShellHuntWindow(QMainWindow):
         self.backup_result.setStyleSheet("font-size:14px;padding:10px;")
         bk_box.addWidget(self.backup_result, 1)
         tabs.addTab(bk_panel, "💾 Backup + Canary")
+        # WordPress Vulnerabilities tab (v6.2.0, curated offline DB)
+        wp_panel, wp_box = self._suite_panel(
+            "🧩 WordPress Vulnerabilities — known-vulnerable versions",
+            ("WordPress folder select karo — core/plugin/theme versions "
+             "curated offline CVE database se match hongay. Koi network "
+             "ya commercial API use nahi hota.") if ur else
+            ("Select a WordPress folder — core, plugin and theme versions "
+             "are matched against a curated offline CVE database. No "
+             "network and no commercial API is used."))
+        wp_row = QHBoxLayout(); wp_row.setSpacing(8)
+        self.wp_vuln_folder = QLineEdit()
+        self.wp_vuln_folder.setPlaceholderText(
+            "WordPress site folder…" if not ur else "WordPress site folder…")
+        wp_row.addWidget(self.wp_vuln_folder, 1)
+        wp_browse = QPushButton("Browse…")
+        wp_browse.clicked.connect(self._suite_wp_vulns_browse)
+        wp_row.addWidget(wp_browse)
+        wp_run = QPushButton("🧩 Check versions"); wp_run.setObjectName("Primary")
+        wp_run.clicked.connect(self._suite_wp_vulns); wp_row.addWidget(wp_run)
+        wp_box.addLayout(wp_row)
+        self.wp_vuln_result = QTextBrowser()
+        self.wp_vuln_result.setMinimumHeight(240)
+        self.wp_vuln_result.setStyleSheet("font-size:14px;padding:10px;")
+        wp_box.addWidget(self.wp_vuln_result, 1)
+        tabs.addTab(wp_panel, "🧩 WP Vulns")
         # Network Doctor tab
         net_panel, net_box = self._suite_panel(
             "🩺 Network Doctor",
@@ -1824,6 +1849,31 @@ class ShellHuntWindow(QMainWindow):
         except Exception as exc:
             self.backup_result.setPlainText(f"Verify failed: {exc}")
 
+    def _suite_wp_vulns_browse(self):
+        path = QFileDialog.getExistingDirectory(
+            self, "Select WordPress site folder")
+        if path:
+            self.wp_vuln_folder.setText(path)
+
+    def _suite_wp_vulns(self):
+        folder = self.wp_vuln_folder.text().strip() or str(
+            getattr(self, "scan_root", "") or "")
+        if not folder:
+            self.wp_vuln_result.setPlainText(
+                "Pehle WordPress folder select karo."
+                if self.language == "ur" else
+                "Select a WordPress folder first.")
+            return
+        self.wp_vuln_result.setPlainText("Checking versions…")
+        language = self.language
+        def work():
+            from shellhunt.wp_vulns import (format_wp_vuln_text,
+                                            scan_wordpress_vulns)
+            return format_wp_vuln_text(scan_wordpress_vulns(folder), language)
+        def done(text):
+            self.wp_vuln_result.setPlainText(text)
+        self._run_background(work, done)
+
     def _suite_network(self):
         try:
             from shellhunt.suite import network_doctor, network_report_text
@@ -1853,6 +1903,7 @@ class ShellHuntWindow(QMainWindow):
         for i, (label, fn) in enumerate((("📌 Create integrity baseline", self._monitor_baseline),
                           ("🔍 Check integrity now", self._monitor_check),
                           ("🌐 WordPress deep scan", self._monitor_wp_deep),
+                          ("🧩 WordPress vuln check", self._monitor_wp_vulns),
                           ("🧰 Incident Response Kit", self._monitor_ir))):
             btn = QPushButton(label); btn.clicked.connect(fn)
             row.addWidget(btn, i // 2, i % 2)
@@ -1955,6 +2006,22 @@ class ShellHuntWindow(QMainWindow):
             self.monitor_report.setPlainText("\n".join(lines))
         except Exception as exc:
             self.monitor_status.setText(f"WordPress deep scan failed: {exc}")
+
+    def _monitor_wp_vulns(self):
+        root = self._monitor_root()
+        if not root: return
+        self.monitor_status.setText(
+            "WordPress vuln check running (offline curated DB)…")
+        language = self.language
+        def work():
+            from shellhunt.wp_vulns import (format_wp_vuln_text,
+                                            scan_wordpress_vulns)
+            result = scan_wordpress_vulns(root)
+            return format_wp_vuln_text(result, language)
+        def done(text):
+            self.monitor_report.setPlainText(text)
+            self.monitor_status.setText("WordPress vuln check complete.")
+        self._run_background(work, done)
 
     def _monitor_ir(self):
         try:

@@ -145,7 +145,8 @@ def make_parser() -> argparse.ArgumentParser:
             "risk level (default: none, always exit 0 after a scan)"
         ),
     )
-    parser.add_argument("--wordpress-deep",action="store_true",help="v6: WordPress plugin/theme inventory + uploads/config deep scan")
+    parser.add_argument("--wordpress-deep",action="store_true",help="v6: WordPress plugin/theme inventory + uploads/config deep scan (includes v6.2 known-vulnerable version matching)")
+    parser.add_argument("--wordpress-vulns",action="store_true",help="v6.2: match installed WordPress core/plugin/theme versions against the curated offline vulnerability DB (no network/API); exit 1 on critical/high match")
     parser.add_argument("--db-dump",metavar="FILE",help="v6: scan an exported SQL dump for database backdoors")
     parser.add_argument("--integrity-baseline",metavar="FILE",help="v6: create integrity baseline JSON for --root")
     parser.add_argument("--integrity-check",metavar="FILE",help="v6: check --root against integrity baseline; alert if changed")
@@ -228,6 +229,21 @@ def main(argv: list[str] | None = None) -> int:
         from .suite import create_backup, verify_backup
         print(json.dumps(create_backup(args.root, args.backup), indent=2))
         print(verify_backup(args.backup)["message"]); return 0
+    # --- v6.2 WordPress vulnerability matching (offline, curated DB) ---
+    if args.wordpress_vulns:
+        if not args.root: parser.error("--root is required for --wordpress-vulns")
+        from .wp_vulns import format_wp_vuln_text, scan_wordpress_vulns
+        result = scan_wordpress_vulns(Path(args.root))
+        print(format_wp_vuln_text(result, args.language))
+        prefix = Path(args.out)
+        prefix.parent.mkdir(parents=True, exist_ok=True)
+        json_path = prefix.with_suffix(".json")
+        json_path.write_text(json.dumps(result, indent=2), encoding="utf-8")
+        print(f"\nJSON report: {json_path}")
+        if result["status"] != "ok":
+            return 2
+        return 1 if any(f["severity"] in ("critical", "high")
+                        for f in result["findings"]) else 0
     # --- v6.0 early-exit commands ---
     if args.db_dump:
         from .wordpress_deep import scan_database_dump
