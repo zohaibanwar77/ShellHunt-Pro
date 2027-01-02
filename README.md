@@ -315,6 +315,24 @@ The built-in scanner inspects PHP, ASP/ASPX, JSP, JavaScript (`.js`/`.mjs`/`.cjs
 - [GitHub discoverability checklist](docs/GITHUB_RANKING.md)
 - [Code signing policy](docs/CODE_SIGNING.md)
 
+## Detection benchmark
+
+Honest, reproducible numbers — not marketing. `python scripts/benchmark.py`
+generates a labelled synthetic corpus (39 malicious-like +
+36 clean inert samples, never executed), scans it with the real
+scanner, and writes [docs/benchmark.html](docs/benchmark.html) +
+[docs/benchmark-results.json](docs/benchmark-results.json).
+
+Latest run (v6.2.0, 2027-01-02): at the Suspicious threshold
+(score >= 30) recall 100.0% (39/39), precision
+100.0%, 0 false positives, ~596 files/sec.
+Public page: https://zohaibanwar77.github.io/ShellHunt-Pro/benchmark.html
+
+Limitations, stated plainly: the corpus is synthetic and written by the tool
+author, so this measures pattern/taint detection on known shapes — it is not
+an independent real-world malware evaluation and does not guarantee detection
+of novel shells.
+
 ## Tests
 
 ```bash

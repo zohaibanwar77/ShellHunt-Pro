@@ -28,7 +28,7 @@ DEFAULT_EXTENSIONS = {
     ".ashx", ".asmx", ".axd", ".jsp", ".jspx", ".jspa", ".jsw", ".jsv",
     ".jspf", ".js", ".mjs", ".cjs", ".py", ".pyw", ".pl", ".cgi",
     ".sh", ".ps1", ".psm1", ".cfm", ".rb", ".erb", ".rake", ".gemspec",
-    ".go", ".shtml", ".config",
+    ".go", ".shtml", ".config", ".jsx", ".tsx", ".html", ".htm",
 }
 # Server config files whose name matters more than their suffix.
 SPECIAL_FILENAMES = {".htaccess", "web.config"}
@@ -87,6 +87,9 @@ DEFAULT_PATTERNS = {
         r"\bOpen3\s*\.",
         r"\bexec\s*\.\s*Command(?:Context)?\s*\(",
         r"\bsyscall\s*\.\s*Exec\s*\(",
+        r"\bProcess\s*\.\s*Start\s*\(",
+        r"`[^`]*\$_(?:GET|POST|REQUEST|COOKIE)\b[^`]*`",
+        r"\b(?:cmd|powershell)(?:\.exe)?\s+/c\b[^\n]*(?:Request|\$_)",
     ],
     "code_evaluation": [
         r"\beval\s*\(\s*\$",
@@ -112,6 +115,11 @@ DEFAULT_PATTERNS = {
         r"\bMarshal\s*\.\s*load\s*\(",
         r"\bYAML\s*\.\s*(?:load|unsafe_load)\s*\(",
         r"\bplugin\s*\.\s*Open\s*\(",
+        r"\b(?:pickle|marshal|dill|shelve)\s*\.\s*(?:loads?|Unpickler)\s*\(",
+        r"\b(?:eval|assert)\s*\(\s*(?:curl_exec|file_get_contents)\s*\(",
+        r"\bEval\s*\(\s*Request\b",
+        r"\beval\s*\(\s*(?:decodeURIComponent\s*\()?\s*(?:location|document|window)\b",
+        r"\bnew\s+Function\s*\(\s*(?:location|document|window|req)\b",
     ],
     "file_writing": [
         r"\b(?:file_put_contents|move_uploaded_file)\s*\(",
@@ -157,6 +165,7 @@ DEFAULT_PATTERNS = {
         r"\bURI\s*\.\s*open\s*\(",
         r"\bhttp\s*\.\s*(?:Get|Post)\s*\(",
         r"\bnet/http\b",
+        r"\bdocument\s*\.\s*write(?:ln)?\s*\([^)]*<script[^>]*src\s*=\s*[\"']https?://",
     ],
     "request_input": [
         r"\$_(?:GET|POST|REQUEST|COOKIE|FILES)\b",
@@ -169,6 +178,9 @@ DEFAULT_PATTERNS = {
         r"\brequest\s*\.\s*(?:params|cookies|headers)\b",
         r"\br\s*\.\s*(?:URL\.Query|FormValue|Header\.Get)\s*\(",
         r"\bhttp\.Request\b",
+        r"\bRequest\s*(?:\(|\[)",
+        r"\brequest\s*\.\s*(?:data|get_data|stream)\b",
+        r"\blocation\s*\.\s*(?:hash|search)\b",
     ],
     "dynamic_include": [
         r"\b(?:include|include_once|require|require_once)\s*\(?\s*\$",
@@ -185,6 +197,10 @@ DEFAULT_PATTERNS = {
         r"\bAddType\s+application/x-httpd-php\s+\.(?:jpg|png|gif|txt|html)",
         r"\bphp_value\s+auto_prepend_file\b",
         r"\bSetHandler\s+application/x-httpd-php\b",
+    ],
+    "js_injection": [
+        r"\bdocument\s*\.\s*write(?:ln)?\s*\([^)]*<script",
+        r"\bdocument\s*\.\s*write(?:ln)?\s*\([^)]*(?:location|document\.cookie)",
     ],
     "config_tampering": [
         r"<httpHandlers>[\s\S]{0,400}verb\s*=\s*[\"']\*[\"']",
@@ -947,7 +963,6 @@ def scan_directory(
                     f"({max_file_size} bytes)"
                 )
                 return result
-                return None
             try:
                 raw = path.read_bytes()
                 result.sha256 = hashlib.sha256(raw).hexdigest()

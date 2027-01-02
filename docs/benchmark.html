@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShellHunt-Pro Detection Benchmark v6.2.0</title>
+<meta name="description" content="Honest synthetic-corpus detection benchmark for ShellHunt-Pro: recall, precision, false positives and scan speed.">
+<style>body{font-family:system-ui,sans-serif;background:#050b18;color:#e8f1ff;margin:0;padding:24px;line-height:1.6}
+main{max-width:1000px;margin:auto}a{color:#6fd8ff}table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{border:1px solid rgba(42,140,255,.35);padding:6px 8px;text-align:left;word-break:break-word}
+.card{background:rgba(13,30,58,.85);border:1px solid rgba(42,140,255,.35);border-radius:14px;padding:18px;margin:16px 0}
+.big{font-size:32px;font-weight:800}</style></head><body><main>
+<p><a href="./">&larr; ShellHunt-Pro</a></p>
+<h1>Detection Benchmark — v6.2.0</h1>
+<p>Generated 2027-01-02T03:30:42+00:00 by <code>scripts/benchmark.py</code> on a fresh clone.
+Corpus: 39 malicious-like + 36 clean
+synthetic inert samples (never executed). Reproduce it yourself:
+<code>python scripts/benchmark.py</code></p>
+<div class="card"><div class="big">100.0% recall · 100.0% precision</div>
+<p>At the Suspicious threshold (score &ge; 30): 39 detected,
+0 missed, 0 false positives, 36 clean passed.
+False-positive rate 0.0%. F1 1.000.
+Scan speed: 531.3 files/sec (median of 3 runs).</p></div>
+<div class="card"><h2>Honest limitations</h2><ul><li>Synthetic corpus written by the tool author; not a substitute for an independent real-world malware corpus.</li>
+<li>Samples are inert patterns, so results measure pattern/taint detection, not behaviour.</li>
+<li>Clean samples are small hand-written snippets, not full CMS/framework codebases.</li></ul></div>
+<h2>Every sample</h2>
+<table><tr><th>Sample</th><th>Label</th><th>Score</th><th>Risk</th><th>Categories</th></tr>
+<tr><td>clean/asp_hello.asp</td><td>clean</td><td>9</td><td>Low</td><td>recently_modified, request_input</td></tr>
+<tr><td>clean/aspx_page.aspx</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/go_handler.go</td><td>clean</td><td>27</td><td>Low</td><td>recently_modified, remote_fetch, request_input</td></tr>
+<tr><td>clean/html_page.html</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/js_dom.js</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/js_fetch.js</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/js_localstorage.js</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/js_react.jsx</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/js_validation.js</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/jsp_hello.jsp</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/node_env.js</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/node_express.js</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/node_fs_read.js</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/php_array.php</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/php_base64_image.php</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/php_csrf.php</td><td>clean</td><td>9</td><td>Low</td><td>recently_modified, request_input</td></tr>
+<tr><td>clean/php_curl_api.php</td><td>clean</td><td>10</td><td>Low</td><td>recently_modified, remote_fetch</td></tr>
+<tr><td>clean/php_date.php</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/php_form_sanitized.php</td><td>clean</td><td>9</td><td>Low</td><td>recently_modified, request_input</td></tr>
+<tr><td>clean/php_hello.php</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/php_include_header.php</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/php_json_api.php</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/php_math.php</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/php_password_hash.php</td><td>clean</td><td>9</td><td>Low</td><td>recently_modified, request_input</td></tr>
+<tr><td>clean/php_pdo_prepared.php</td><td>clean</td><td>9</td><td>Low</td><td>recently_modified, request_input</td></tr>
+<tr><td>clean/php_session.php</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/php_template.php</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/php_upload_validated.php</td><td>clean</td><td>27</td><td>Low</td><td>file_writing, recently_modified, request_input</td></tr>
+<tr><td>clean/powershell_file.ps1</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/powershell_service.ps1</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/python_flask.py</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/python_json.py</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/python_math.py</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/python_requests.py</td><td>clean</td><td>10</td><td>Low</td><td>recently_modified, remote_fetch</td></tr>
+<tr><td>clean/ruby_rails.rb</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>clean/wp_plugin.php</td><td>clean</td><td>0</td><td>Low</td><td></td></tr>
+<tr><td>malicious/.htaccess</td><td>malicious</td><td>33</td><td>Medium</td><td>hidden_name, htaccess_tampering, recently_modified</td></tr>
+<tr><td>malicious/asp_eval.asp</td><td>malicious</td><td>55</td><td>Medium</td><td>code_evaluation, recently_modified, request_input</td></tr>
+<tr><td>malicious/asp_wscript.asp</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/aspx_shell.aspx</td><td>malicious</td><td>60</td><td>High</td><td>command_execution, recently_modified, request_input</td></tr>
+<tr><td>malicious/js_doc_write.js</td><td>malicious</td><td>32</td><td>Medium</td><td>js_injection, recently_modified, remote_fetch</td></tr>
+<tr><td>malicious/js_eval_hash.js</td><td>malicious</td><td>80</td><td>High</td><td>code_evaluation, js_obfuscation, recently_modified, request_input</td></tr>
+<tr><td>malicious/jsp_exec.jsp</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, signature_match, taint_flow</td></tr>
+<tr><td>malicious/jsp_process.jsp</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/node_eval.js</td><td>malicious</td><td>60</td><td>High</td><td>recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/node_exec.js</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, signature_match, taint_flow</td></tr>
+<tr><td>malicious/node_vm.js</td><td>malicious</td><td>55</td><td>Medium</td><td>code_evaluation, recently_modified, request_input</td></tr>
+<tr><td>malicious/php_assert_post.php</td><td>malicious</td><td>100</td><td>High</td><td>code_evaluation, recently_modified, request_input, taint_flow, yara_match</td></tr>
+<tr><td>malicious/php_backticks.php</td><td>malicious</td><td>60</td><td>High</td><td>command_execution, recently_modified, request_input</td></tr>
+<tr><td>malicious/php_base64_eval.php</td><td>malicious</td><td>90</td><td>High</td><td>code_evaluation, payload_decoding, recently_modified, yara_match</td></tr>
+<tr><td>malicious/php_chr_obfuscated.php</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, obfuscation, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/php_cookie_backdoor.php</td><td>malicious</td><td>100</td><td>High</td><td>code_evaluation, recently_modified, request_input, taint_flow, yara_match</td></tr>
+<tr><td>malicious/php_create_function.php</td><td>malicious</td><td>100</td><td>High</td><td>code_evaluation, recently_modified, request_input, taint_flow, yara_match</td></tr>
+<tr><td>malicious/php_curl_eval.php</td><td>malicious</td><td>52</td><td>Medium</td><td>code_evaluation, recently_modified, remote_fetch</td></tr>
+<tr><td>malicious/php_eval_get.php</td><td>malicious</td><td>100</td><td>High</td><td>code_evaluation, recently_modified, request_input, signature_match, taint_flow, yara_match</td></tr>
+<tr><td>malicious/php_gzinflate.php</td><td>malicious</td><td>90</td><td>High</td><td>code_evaluation, payload_decoding, recently_modified, yara_match</td></tr>
+<tr><td>malicious/php_include_upload.php</td><td>malicious</td><td>60</td><td>High</td><td>recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/php_passthru.php</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/php_preg_replace_e.php</td><td>malicious</td><td>100</td><td>High</td><td>code_evaluation, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/php_remote_include.php</td><td>malicious</td><td>98</td><td>High</td><td>dynamic_include, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/php_rot13_eval.php</td><td>malicious</td><td>90</td><td>High</td><td>code_evaluation, payload_decoding, recently_modified, yara_match</td></tr>
+<tr><td>malicious/php_shell_exec.php</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/php_system_request.php</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, signature_match, taint_flow</td></tr>
+<tr><td>malicious/php_upload_shell.php</td><td>malicious</td><td>100</td><td>High</td><td>file_writing, recently_modified, request_input, signature_match, taint_flow</td></tr>
+<tr><td>malicious/php_variable_function.php</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/powershell_encoded.ps1</td><td>malicious</td><td>30</td><td>Medium</td><td>command_execution, recently_modified</td></tr>
+<tr><td>malicious/powershell_iex.ps1</td><td>malicious</td><td>42</td><td>Medium</td><td>command_execution, recently_modified, remote_fetch</td></tr>
+<tr><td>malicious/python_eval.py</td><td>malicious</td><td>100</td><td>High</td><td>code_evaluation, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/python_os_system.py</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/python_pickle.py</td><td>malicious</td><td>100</td><td>High</td><td>code_evaluation, recently_modified, request_input, taint_flow</td></tr>
+<tr><td>malicious/python_subprocess.py</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, signature_match, taint_flow</td></tr>
+<tr><td>malicious/ruby_eval.rb</td><td>malicious</td><td>55</td><td>Medium</td><td>code_evaluation, recently_modified, request_input</td></tr>
+<tr><td>malicious/ruby_system.rb</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, recently_modified, request_input, signature_match</td></tr>
+<tr><td>malicious/uploads/.hidden.php</td><td>malicious</td><td>100</td><td>High</td><td>command_execution, hidden_name, recently_modified, request_input, taint_flow, unusual_location</td></tr>
+<tr><td>malicious/uploads/avatar.php.jpg</td><td>malicious</td><td>100</td><td>High</td><td>code_evaluation, double_extension, recently_modified, request_input, taint_flow, unusual_location, yara_match</td></tr></table>
+<p>Raw data: <a href="benchmark-results.json">benchmark-results.json</a></p>
+</main></body></html>
