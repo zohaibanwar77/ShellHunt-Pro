@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  ShellHunt-Pro MSIX / Microsoft Store preparation manifest (v6.2.0).
+  ShellHunt-Pro MSIX / Microsoft Store preparation manifest (v6.3.0).
 
   STATUS: PREP ONLY — not yet submitted. Before packaging, replace:
     1. Identity/@Name and Identity/@Publisher with the exact values
@@ -27,7 +27,7 @@
   <Identity
     Name="REPLACE_WITH_PARTNER_CENTER_IDENTITY"
     Publisher="CN=REPLACE_WITH_PARTNER_CENTER_PUBLISHER"
-    Version="6.2.0.0"
+    Version="6.3.0.0"
     ProcessorArchitecture="x64" />
 
   <Properties>

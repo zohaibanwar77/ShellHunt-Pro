@@ -175,7 +175,7 @@ class SigningPrepTests(unittest.TestCase):
 
     def test_signpath_pack_current(self):
         pack = (ROOT / "docs/SIGNPATH_REAPPLY.md").read_text(encoding="utf-8")
-        self.assertIn("v6.2.0", pack)
+        self.assertIn("v6.3.0", pack)
 
 
 if __name__ == "__main__":

@@ -23,7 +23,7 @@ FEED_URL = ("https://raw.githubusercontent.com/zohaibanwar77/"
             "ShellHunt-Pro/main/docs/rules-feed.json")
 DEFAULT_INTERVAL_HOURS = 24
 # Only these basenames may ever be written by the feed (path-traversal guard).
-ALLOWED_FILES = {"signatures.json", "rules.json"}
+ALLOWED_FILES = {"signatures.json", "rules.json", "wp-vuln-db.json"}
 
 
 def state_dir() -> Path:
@@ -71,6 +71,16 @@ def local_versions(base: Path | None = None) -> dict:
             break
         except Exception:
             continue
+    wp_file = base / "wp-vuln-db.json"
+    try:
+        data = json.loads(wp_file.read_text(encoding="utf-8"))
+        versions["wp-vuln-db.json"] = str(data.get("version", "bundled"))
+    except Exception:
+        try:
+            from .wp_vuln_db import DB_VERSION
+            versions["wp-vuln-db.json"] = DB_VERSION
+        except Exception:
+            versions["wp-vuln-db.json"] = "bundled"
     rules_file = base / "rules.json"
     try:
         data = json.loads(rules_file.read_text(encoding="utf-8"))
@@ -101,8 +111,15 @@ def parse_manifest(raw: bytes) -> dict:
         files.append({"name": name, "version": str(entry.get("version", "")),
                       "url": url, "sha256": sha,
                       "size": int(entry.get("size") or 0)})
+    digest = str(data.get("manifest_sha256", "")).strip().lower()
+    if digest:
+        canonical = json.dumps(files, sort_keys=True,
+                               separators=(",", ":")).encode()
+        if hashlib.sha256(canonical).hexdigest() != digest:
+            raise ValueError("feed manifest integrity digest mismatch")
     return {"feed_version": str(data.get("feed_version", "")),
-            "generated": str(data.get("generated", "")), "files": files}
+            "generated": str(data.get("generated", "")), "files": files,
+            "manifest_sha256": digest}
 
 
 def _fetch(url: str, timeout: float, opener) -> bytes:
@@ -193,7 +210,8 @@ def status_text(result: dict) -> str:
     versions = result.get("versions") or {}
     sig = versions.get("signatures.json", "?")
     rules = versions.get("rules.json", "?")
-    head = f"Signatures {sig} • Rules {rules}"
+    head = (f"Signatures {sig} • Rules {rules} • "
+            f"WP vuln DB {versions.get('wp-vuln-db.json', '?')}")
     status = result.get("status")
     if status == "updated":
         names = ", ".join(r["name"] for r in result.get("files", [])

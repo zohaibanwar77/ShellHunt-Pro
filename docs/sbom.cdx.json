@@ -1,0 +1,92 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.5",
+  "version": 1,
+  "metadata": {
+    "component": {
+      "type": "application",
+      "name": "ShellHunt-Pro",
+      "version": "6.3.0",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ],
+      "author": "Zohaib Anwar",
+      "externalReferences": [
+        {
+          "type": "website",
+          "url": "https://zohaibanwar77.github.io/ShellHunt-Pro/"
+        }
+      ]
+    },
+    "tools": [
+      {
+        "vendor": "ShellHunt-Pro",
+        "name": "scripts/make_sbom.py"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "library",
+      "name": "PySide6",
+      "version": ">=6.7,<7",
+      "scope": "optional",
+      "description": "Desktop GUI only; CLI/core has zero runtime dependencies (Python standard library).",
+      "licenses": [
+        {
+          "license": {
+            "id": "LGPL-3.0-only"
+          }
+        }
+      ]
+    },
+    {
+      "type": "data",
+      "name": "signatures.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "3210ebf43bcdff6a4bcc1a8e98bb2dc9c9f30eb4f42414cb26fa9627a021ade6"
+        }
+      ],
+      "description": "Detection data, SHA-256 pinned in the signed rules feed manifest."
+    },
+    {
+      "type": "data",
+      "name": "rules.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "b04f393425ee7c7335df46c3a9883311f93067b6a5a7626d001405d29a4d688d"
+        }
+      ],
+      "description": "Detection data, SHA-256 pinned in the signed rules feed manifest."
+    },
+    {
+      "type": "data",
+      "name": "wp-vuln-db.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "01a5205b7aaa263b57150579a3ae444adc0087d2e0d2ee0aa34f427c37e23354"
+        }
+      ],
+      "description": "Detection data, SHA-256 pinned in the signed rules feed manifest."
+    },
+    {
+      "type": "data",
+      "name": "rules-feed.json",
+      "hashes": [
+        {
+          "alg": "SHA-256",
+          "content": "08332c1125af80029001e14858b1637b40685c0b10576480c04b9382a1219f8b"
+        }
+      ],
+      "description": "Detection data, SHA-256 pinned in the signed rules feed manifest."
+    }
+  ]
+}

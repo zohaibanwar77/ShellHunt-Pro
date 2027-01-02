@@ -163,6 +163,9 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument("--canary",metavar="DIR",help="v6.1 plant ransomware canary files in DIR (use --yes to plant, else check)")
     parser.add_argument("--backup",metavar="ZIP",help="v6.1 verified backup of --root into ZIP (SHA-256 manifest)")
     parser.add_argument("--language",default="en",choices=["en","ur"],help="Suite output language: en or ur (Roman Urdu)")
+    parser.add_argument("--watch-realtime",type=int,metavar="SECONDS",help="v6.3 real-time on-write watch of --root: scan each changed script file immediately and alert")
+    parser.add_argument("--persistence-audit",action="store_true",help="v6.3 audit cron/systemd/startup/.htaccess persistence backdoors (read-only); exit 1 on findings")
+    parser.add_argument("--agency",metavar="FILE",help="v6.3 agency dashboard: JSON file of client sites [{name,url}] checked worst-first")
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
@@ -229,6 +232,26 @@ def main(argv: list[str] | None = None) -> int:
         from .suite import create_backup, verify_backup
         print(json.dumps(create_backup(args.root, args.backup), indent=2))
         print(verify_backup(args.backup)["message"]); return 0
+    # --- v6.3 pro-level: watch / persistence / agency ---
+    if args.watch_realtime:
+        if not args.root: parser.error("--root is required for --watch-realtime")
+        from .watch import format_watch_text, watch_realtime
+        print(f"Watching {args.root} for {args.watch_realtime}s — changed script files are scanned immediately…")
+        events = watch_realtime(args.root, seconds=args.watch_realtime,
+                                on_event=lambda e: print(format_watch_text([e], args.language)))
+        print(format_watch_text(events, args.language))
+        return 1 if any(e["alert"] for e in events) else 0
+    if args.persistence_audit:
+        from .persistence import audit_persistence, format_persistence_text
+        result = audit_persistence(web_root=args.root)
+        print(format_persistence_text(result, args.language))
+        return 1 if result["findings"] else 0
+    if args.agency:
+        from .agency import agency_report, format_agency_text
+        sites = json.loads(Path(args.agency).read_text(encoding="utf-8"))
+        report = agency_report(sites, language=args.language)
+        print(format_agency_text(report, args.language))
+        return 1 if report["counts"]["critical"] else 0
     # --- v6.2 WordPress vulnerability matching (offline, curated DB) ---
     if args.wordpress_vulns:
         if not args.root: parser.error("--root is required for --wordpress-vulns")

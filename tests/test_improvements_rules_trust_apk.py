@@ -27,9 +27,11 @@ class RulesFeedTests(unittest.TestCase):
         from shellhunt.rules_feed import parse_manifest
         manifest = parse_manifest((ROOT / "docs/rules-feed.json").read_bytes())
         by_name = {f["name"]: f for f in manifest["files"]}
-        self.assertEqual(set(by_name), {"signatures.json", "rules.json"})
+        self.assertEqual(set(by_name), {"signatures.json", "rules.json",
+                                       "wp-vuln-db.json"})
         for name, path in [("signatures.json", ROOT / "shellhunt/signatures.json"),
-                           ("rules.json", ROOT / "rules.json")]:
+                           ("rules.json", ROOT / "rules.json"),
+                           ("wp-vuln-db.json", ROOT / "docs/wp-vuln-db.json")]:
             data = path.read_bytes()
             self.assertEqual(by_name[name]["sha256"],
                              hashlib.sha256(data).hexdigest(), name)
@@ -117,8 +119,8 @@ class ChecksumsTests(unittest.TestCase):
 class TrustDocsTests(unittest.TestCase):
     def test_signpath_pack_current_and_honest(self):
         pack = (ROOT / "docs/SIGNPATH_REAPPLY.md").read_text(encoding="utf-8")
-        self.assertIn("v6.2.0", pack)
-        self.assertIn("353", pack)
+        self.assertIn("v6.3.0", pack)
+        self.assertIn("364", pack)
         self.assertNotIn("v3.3.0", pack)
         signing = (ROOT / "docs/CODE_SIGNING.md").read_text(encoding="utf-8")
         self.assertIn("SHA256SUMS", signing)
@@ -149,7 +151,7 @@ class ApkPrepTests(unittest.TestCase):
         self.assertIn("192x192", sizes)
         self.assertIn("512x512", sizes)
         for icon in manifest["icons"]:
-            self.assertTrue((ROOT / "docs/app" / icon["src"]).is_file(), icon)
+            self.assertTrue((ROOT / "docs/app" / icon["src"].split("?")[0]).is_file(), icon)
 
     def test_apk_workflow_manual_and_secret_based(self):
         workflow = ROOT / ".github/workflows/android-apk.yml"
