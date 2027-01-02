@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-import json; import sys
+import json
 from pathlib import Path
 
 from . import __version__
@@ -120,6 +120,8 @@ def make_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--signatures",help="Signature DB JSON path (default bundled/local)")
     parser.add_argument("--update-signatures",action="store_true",help="Download SHA256-verified signature DB from GitHub Releases and exit")
+    parser.add_argument("--update-rules",action="store_true",help="Check the versioned rules feed now and apply SHA256-verified signature/rule updates, then exit")
+    parser.add_argument("--rules-status",action="store_true",help="Show installed signature/rule versions and last feed check, then exit")
     parser.add_argument("--no-signatures",action="store_true",help="Disable signature matching")
     parser.add_argument("--quarantine",metavar="DIR",help="Quarantine High-risk files to DIR with backup manifest (opt-in)")
     parser.add_argument("--restore",metavar="RELATIVE",help="Restore quarantined file (needs --root and --quarantine)")
@@ -167,7 +169,7 @@ def make_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    _out = sys.stdout; _out and getattr(_out, 'reconfigure', lambda **kw: None)(encoding='utf-8', errors='replace'); parser = make_parser()  # utf-8 stdout: emoji/Urdu on Windows cp1252
+    parser = make_parser()
     args = parser.parse_args(argv)
     if args.recent_days < 0 or args.max_file_size <= 0:
         parser.error(
@@ -262,6 +264,20 @@ def main(argv: list[str] | None = None) -> int:
     if args.update_signatures:
         from .signatures import update_signatures
         print(update_signatures()); return 0
+    if args.update_rules:
+        from .rules_feed import check_and_update, status_text
+        result = check_and_update(force=True)
+        print(status_text(result)); print(result)
+        return 0 if result["status"] in ("updated", "current") else 1
+    if args.rules_status:
+        from .rules_feed import load_state, local_versions, status_text
+        state = load_state()
+        print(status_text({"status": "current",
+                           "versions": local_versions()}))
+        print({"last_check": state.get("last_check"),
+               "last_result": state.get("last_result"),
+               "feed_version": state.get("feed_version")})
+        return 0
     if args.url:
         from .frontend import format_frontend_text, scan_url
         try:
@@ -290,7 +306,12 @@ def main(argv: list[str] | None = None) -> int:
     root = Path(args.root)
     wordpress = None
     try:
-        rules = load_rules(Path(args.rules)) if args.rules else load_rules()
+        if args.rules:
+            rules = load_rules(Path(args.rules))
+        else:
+            from .rules_feed import user_rules_path
+            updated_rules = user_rules_path()
+            rules = load_rules(updated_rules) if updated_rules else load_rules()
         allowlist = (
             load_allowlist(Path(args.allowlist)) if args.allowlist else None
         )

@@ -69,7 +69,7 @@ class VersionParityV574Tests(unittest.TestCase):
         self.assertTrue(hero.exists())
         text = hero.read_text(encoding="utf-8")
         self.assertIn("v6.1.0", text)
-        self.assertIn("322 tests", text)
+        self.assertIn("334 tests", text)
 
 
 if __name__ == "__main__":

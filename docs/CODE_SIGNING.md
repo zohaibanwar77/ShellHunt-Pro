@@ -112,3 +112,19 @@ One-time setup after the SignPath Foundation application is approved:
    is built (Approver role), then verify the published installer shows
    publisher "SignPath Foundation" in Windows file properties → Digital
    Signatures, and that SmartScreen no longer warns.
+
+## Verify your download today (SHA256SUMS)
+
+Until signing is approved, every release also ships `SHA256SUMS.txt`.
+Verify before running anything:
+
+- **Windows (PowerShell):**
+  `Get-FileHash .\ShellHunt-Setup-<version>-Windows-x64.exe -Algorithm SHA256`
+  and compare with the line in `SHA256SUMS.txt` from the same release.
+- **Linux/macOS:** `sha256sum -c SHA256SUMS.txt` in the download folder.
+- **From source:** `python scripts/make_sha256sums.py --verify SHA256SUMS.txt`
+
+If the hash does not match, delete the file and re-download only from the
+official GitHub release. A hash match proves the file is byte-identical
+to the GitHub Actions build; it is not a publisher signature — that is
+exactly what the SignPath application (docs/SIGNPATH_REAPPLY.md) is for.

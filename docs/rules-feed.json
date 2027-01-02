@@ -1,0 +1,20 @@
+{
+  "feed_version": "2027-01-02",
+  "generated": "2027-01-02",
+  "files": [
+    {
+      "name": "signatures.json",
+      "version": "2026.12.28",
+      "url": "https://raw.githubusercontent.com/zohaibanwar77/ShellHunt-Pro/main/shellhunt/signatures.json",
+      "sha256": "3210ebf43bcdff6a4bcc1a8e98bb2dc9c9f30eb4f42414cb26fa9627a021ade6",
+      "size": 1078
+    },
+    {
+      "name": "rules.json",
+      "version": "2027.01.02",
+      "url": "https://raw.githubusercontent.com/zohaibanwar77/ShellHunt-Pro/main/rules.json",
+      "sha256": "b04f393425ee7c7335df46c3a9883311f93067b6a5a7626d001405d29a4d688d",
+      "size": 6118
+    }
+  ]
+}

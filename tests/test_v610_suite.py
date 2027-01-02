@@ -156,7 +156,7 @@ class PwaAndGuiTests(unittest.TestCase):
 
     def test_website_install_ai_discuss(self):
         site = (ROOT / "docs" / "index.md").read_text(encoding="utf-8")
-        for marker in ("Install Phone App", "web-ai-chips",
+        for marker in ("Install Phone App", "sh-chips", "AI Assistant",
                        "whatsapp.com/channel",
                        "t.me/ethicalhackingnetworkinghub", 'href="app/"'):
             self.assertIn(marker, site)

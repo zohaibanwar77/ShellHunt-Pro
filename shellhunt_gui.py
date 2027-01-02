@@ -166,7 +166,12 @@ class ScanWorker(QObject):
 
     def run(self):
         try:
-            rules = load_rules(self.rules_path) if self.rules_path else load_rules()
+            if self.rules_path:
+                rules = load_rules(self.rules_path)
+            else:
+                from shellhunt.rules_feed import user_rules_path
+                updated = user_rules_path()
+                rules = load_rules(updated) if updated else load_rules()
             results = scan_directory(
                 self.root,
                 rules=rules,
@@ -982,6 +987,19 @@ class CommandPalette(QDialog):
             self.accept()
 
 
+class _FuncWorker(QObject):
+    """Run a plain callable off the UI thread; emit its string result."""
+    finished = Signal(str)
+    def __init__(self, func):
+        super().__init__()
+        self._func = func
+    def run(self):
+        try:
+            self.finished.emit(str(self._func()))
+        except Exception as exc:  # never crash the GUI from a worker
+            self.finished.emit(f"Failed: {exc}")
+
+
 class UpdateWorker(QObject):
     finished = Signal(object)
 
@@ -1578,17 +1596,22 @@ class ShellHuntWindow(QMainWindow):
     def _monitor_siteguard(self):
         url = self.siteguard_input.text().strip()
         if not url:
-            self.monitor_status.setText("SiteGuard: pehle website URL likho.")
+            self.monitor_status.setText("SiteGuard: enter your website URL first.")
             return
         self.monitor_status.setText("SiteGuard checking uptime + SSL + domain…")
-        try:
+        def work():
             from shellhunt.suite import siteguard_alert_text, siteguard_check
             result = siteguard_check(url)
-            self.monitor_report.setPlainText(siteguard_alert_text(result))
-            self.monitor_status.setText(
-                f"SiteGuard: {result['host']} — {result['level'].upper()}")
-        except Exception as exc:
-            self.monitor_status.setText(f"SiteGuard failed: {exc}")
+            return (f"{result['host']} — {result['level'].upper()}\n"
+                    + siteguard_alert_text(result))
+        def done(text):
+            head, _, body = text.partition("\n")
+            if body:
+                self.monitor_report.setPlainText(body)
+                self.monitor_status.setText(f"SiteGuard: {head}")
+            else:
+                self.monitor_status.setText(f"SiteGuard {text}")
+        self._run_background(work, done)
 
     def _suite_panel(self, title, hint):
         panel = QFrame(); panel.setObjectName("Panel")
@@ -2165,7 +2188,15 @@ class ShellHuntWindow(QMainWindow):
                 self.accent_selector.setCurrentIndex(_i)
         self.accent_selector.currentIndexChanged.connect(self._change_accent)
         box.addWidget(self.accent_selector)
-        self.sig_button=QPushButton("🛡️   Update signature database"); self.sig_button.clicked.connect(self._update_signatures); box.addWidget(self.sig_button)
+        self.sig_button=QPushButton("🛡️   Update signatures && rules now"); self.sig_button.clicked.connect(self._update_signatures); box.addWidget(self.sig_button)
+        self.rules_status_label = QLabel("Signatures / rules: checking…")
+        self.rules_status_label.setObjectName("Muted"); self.rules_status_label.setWordWrap(True)
+        box.addWidget(self.rules_status_label)
+        self.rules_auto_box = QCheckBox("Auto-update signatures & rules daily (SHA-256 verified)")
+        self.rules_auto_box.setChecked(bool(self.settings.get("rules_auto_update", True)))
+        self.rules_auto_box.toggled.connect(self._toggle_rules_auto)
+        box.addWidget(self.rules_auto_box)
+        self._refresh_rules_status()
         self.quarantine_button=QPushButton("🧰   Quarantine High-risk files (backup first)"); self.quarantine_button.clicked.connect(self._quarantine_high); box.addWidget(self.quarantine_button)
         self.update_check_box = QCheckBox("Check for updates automatically on startup")
         self.update_check_box.setChecked(bool(self.settings.get("check_updates", True)))
@@ -2293,16 +2324,58 @@ class ShellHuntWindow(QMainWindow):
             self.report_export_button.setText(tr(self.language,"export"))
         except Exception as exc:
             QMessageBox.warning(self, tr(self.language,"error"), f"{exc}\n{tr(self.language,'try_again')}")
-    def _update_signatures(self):
+    def _run_background(self, func, on_done):
+        thread = QThread(self)
+        worker = _FuncWorker(func)
+        worker.moveToThread(thread)
+        thread.started.connect(worker.run)
+        worker.finished.connect(on_done)
+        worker.finished.connect(thread.quit)
+        worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(thread.deleteLater)
+        if not hasattr(self, "_bg_threads"):
+            self._bg_threads = []
+        self._bg_threads.append((thread, worker))
+        thread.finished.connect(
+            lambda t=thread: self._bg_threads.remove(
+                next(x for x in self._bg_threads if x[0] is t)))
+        thread.start()
+    def _refresh_rules_status(self):
         try:
-            from shellhunt.signatures import update_signatures
-            self.sig_button.setEnabled(False); self.sig_button.setText("Updating signatures…")
-            result=update_signatures()
-            QMessageBox.information(self,"Signature database",str(result))
-        except Exception as exc:
-            QMessageBox.warning(self,tr(self.language,"error"),f"{exc}\n{tr(self.language,'try_again')}")
-        finally:
-            self.sig_button.setEnabled(True); self.sig_button.setText("🛡️   Update signature database")
+            from shellhunt.rules_feed import local_versions, status_text
+            self.rules_status_label.setText(status_text(
+                {"status": "current", "versions": local_versions()}))
+        except Exception:
+            self.rules_status_label.setText("Signatures / rules: bundled database in use.")
+    def _toggle_rules_auto(self, checked):
+        self.settings["rules_auto_update"] = bool(checked)
+        self._save_settings()
+    def _update_signatures(self):
+        # Manual check: versioned feed, SHA-256 verified before applying.
+        self.sig_button.setEnabled(False); self.sig_button.setText("Checking rules feed…")
+        def work():
+            from shellhunt.rules_feed import check_and_update, status_text
+            return status_text(check_and_update(force=True))
+        self._run_background(work, self._rules_update_done)
+    def _rules_update_done(self, text):
+        self.sig_button.setEnabled(True)
+        self.sig_button.setText("🛡️   Update signatures && rules now")
+        self.rules_status_label.setText(text)
+        QMessageBox.information(self, "Signatures & rules", text)
+    def auto_check_rules_feed(self):
+        # Background daily check (interval enforced inside rules_feed);
+        # silent unless an update was actually applied.
+        if not self.settings.get("rules_auto_update", True):
+            return
+        def work():
+            from shellhunt.rules_feed import check_and_update, status_text
+            result = check_and_update(force=False)
+            return status_text(result) if result["status"] == "updated" else ""
+        def done(text):
+            if text:
+                self.rules_status_label.setText(text)
+                self.statusBar().showMessage(text, 6000)
+        self._run_background(work, done)
     def _quarantine_high(self):
         try:
             if not self.results or self.scan_root is None:
@@ -4353,6 +4426,7 @@ def main(argv=None):
         QTimer.singleShot(400, lambda: window.check_updates(manual=True))
     elif window.settings.get("check_updates", True):
         QTimer.singleShot(2500, lambda: window.check_updates(manual=False))
+    QTimer.singleShot(4000, window.auto_check_rules_feed)
     if not window.settings.get("first_run_done"):
         QTimer.singleShot(600, window.show_first_run_wizard)
     window.setWindowOpacity(0.0)

@@ -1,10 +1,17 @@
 # Changelog
 
+## Unreleased — rules feed, SiteGuard cloud, trust, APK prep
+- Versioned signature/rule feed (`docs/rules-feed.json`): daily background auto-check in GUI (Settings toggle + status), CLI `--update-rules`/`--rules-status`, SHA-256 verified atomic apply to `~/.shellhunt`, offline-safe.
+- SiteGuard: GUI check now runs in background; backend uptime+SSL+domain endpoints with scheduled run-due + alert text + honest free-tier limits (docs/SITEGUARD.md).
+- Trust: SignPath reapplication pack refreshed (docs/SIGNPATH_REAPPLY.md), SHA256SUMS generation/verification (`scripts/make_sha256sums.py`), honest star/review ask in README + website.
+- Android: Bubblewrap/TWA config, assetlinks template, manual APK workflow prep, PWA manifest id/lang (docs/ANDROID_APK.md). Direct APK free; Play Store later.
+- 334 tests passing.
+
 ## v6.1.0 — Security Suite merge + phone app (PWA)
 - Six tools merged into ShellHunt-Pro: ScamShield scam/phishing check (Urdu/English, Easypaisa/JazzCash/bank impersonation), SecretLeak detection in file scans (masked evidence), SiteGuard uptime+SSL+domain watch in Monitor, Log Analyzer, Backup + ransomware canary (verified ZIP, SHA-256 manifest), Network Doctor (LAN devices, risky ports, DNS).
 - New Security Suite page (Ctrl+9) with tabs; CLI: --scam-check, --siteguard, --log-file, --network-doctor, --canary, --backup, --language.
 - Installable phone PWA at docs/app (ScamShield, website scan, AI assistant, SiteGuard alerts, offline shell, install prompt) — free, no Play Store; APK direct download later.
-- GUI + installer parity v6.1.0, 322 tests passing.
+- GUI + installer parity v6.1.0, 334 tests passing.
 
 ## v6.0.4 — Typed AI questions answered, bubble UX
 - Typed questions get specific answers: "how i defend" / "how to protect" give ordered defend/protect steps; damage/attacks/benefit questions answered directly.

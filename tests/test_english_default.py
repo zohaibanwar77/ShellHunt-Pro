@@ -8,6 +8,7 @@ class EnglishDefaultTests(unittest.TestCase):
     def _visible(self, path):
         text = path.read_text(encoding="utf-8")
         # strip ur-dict / conditional lines: only default-visible text matters
+        text = re.sub(r"\bur:\{.*?\}\}", "", text, flags=re.S)
         lines = [l for l in text.splitlines()
                  if '"ur"' not in l and "lang===" not in l and "language ==" not in l
                  and "if ur" not in l and "ur?" not in l and "ur:" not in l

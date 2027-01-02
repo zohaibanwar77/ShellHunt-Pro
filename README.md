@@ -18,7 +18,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 
 > **Current version: v6.1.0** — the latest published release, with the Windows installer on the
 > [v6.1.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.1.0)
-> (**322 tests passing**). Only the latest release and the previous two versions are kept on the
+> (**334 tests passing**). Only the latest release and the previous two versions are kept on the
 > [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases).
 > Full version history: [CHANGELOG.md](CHANGELOG.md).
 
@@ -60,7 +60,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - **Fix inside the tool:** remove injected lines with your permission
   only, verified backup + manifest first, one-click undo (`--fix`).
 - **Complete Urdu** interface strings, GUI + installer parity,
-  322 tests passing. Backend + frontend scanning stays ultra strong:
+  334 tests passing. Backend + frontend scanning stays ultra strong:
   AST/taint, YARA-style rules, deobfuscation, frontend URL/JS scan,
   card reports (damage / attacks / defend / benefit), in-app update.
 
@@ -88,7 +88,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - Plus the responsive GUI/installer layout for any screen/DPI, and
   also included: command palette, themes, quarantine,
   signature database, AST + taint, YARA-style rules, deobfuscation,
-  WordPress checks, PDF/SARIF reports. 322 tests passing.
+  WordPress checks, PDF/SARIF reports. 334 tests passing.
 
 ## Features
 
@@ -348,7 +348,7 @@ ShellHunt-Pro is licensed under the **MIT License**. Copyright © 2026 Zohaib An
 
 🔗 **Zohaib Anwar:** [Portfolio](https://zohaibanwar77.github.io/) · [LinkedIn](https://www.linkedin.com/in/zohaibanwar77/) · [Telegram — Ethical Hacking & Networking Hub](https://t.me/ethicalhackingnetworkinghub) · [Dev.to](https://dev.to/zohaibanwar77)
 
-⭐ Star the repo if it helps you, join [Discussions](https://github.com/zohaibanwar77/ShellHunt-Pro/discussions) to vote on the next feature, and pick a [`good first issue`](https://github.com/zohaibanwar77/ShellHunt-Pro/labels/good%20first%20issue) to contribute — docs, Urdu translation and new language rules are especially welcome.
+⭐ **Honest ask:** if ShellHunt-Pro genuinely helped you, a GitHub star helps other defenders find it — and a short honest review (what worked, what didn't) in [Discussions](https://github.com/zohaibanwar77/ShellHunt-Pro/discussions) helps us fix real problems. No fake reviews, no paid stars — ever; if it didn't help, tell us why instead. Join [Discussions](https://github.com/zohaibanwar77/ShellHunt-Pro/discussions) to vote on the next feature, and pick a [`good first issue`](https://github.com/zohaibanwar77/ShellHunt-Pro/labels/good%20first%20issue) to contribute — docs, Urdu translation and new language rules are especially welcome.
 
 ## Windows Defender false positives
 
@@ -360,8 +360,9 @@ excluded from GitHub source archives via `.gitattributes`
 (`export-ignore`), and lab samples are stored encoded/inert.
 
 If Defender flags a download: only use files from this official
-repository, verify the installer's SHA-256 against the checksum on the
-release page (`Get-FileHash .\ShellHunt-Setup-*.exe`), and report the
+repository, verify the installer's SHA-256 against `SHA256SUMS.txt` on the
+release page (`Get-FileHash .\ShellHunt-Setup-*.exe`, see
+[docs/CODE_SIGNING.md](docs/CODE_SIGNING.md)), and report the
 false positive to Microsoft as a software developer at
 https://www.microsoft.com/en-us/wdsi/filesubmission . Code signing is
 planned to reduce SmartScreen/Defender warnings.
