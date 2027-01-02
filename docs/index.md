@@ -400,20 +400,13 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
 </style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important;filter:none!important}</style></noscript>
 <style>
-/* Glitch fix 2027-01-02: section khud upar-neechay + ghost text.
-   Wajah: replay observer kinare par bar bar .in on/off karta tha, bara
-   translate jump lagta tha. Ab: chhota slide, hysteresis (JS), koi blur/
-   rotate/scale nahi, scroll anchoring off taake page khud na hile. */
+/* Glitch fix v2 2027-01-02: slide transform bilkul band, sirf halka fade
+   ek dafa. Replay toggle nahi, page khud upar-neechay nahi hoga. */
 html{overflow-anchor:none}
 .reveal,.reveal[data-slide="left"],.reveal[data-slide="right"],.reveal[data-slide="zoom"]{
-  transform:translateY(calc(var(--sy,1)*22px));filter:none;opacity:0;
-  transition:opacity .45s ease,transform .55s cubic-bezier(.16,1,.3,1);
-  backface-visibility:hidden}
-.reveal.in{opacity:1;transform:none;filter:none;
-  transition:opacity .5s ease var(--d,0ms),transform .6s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
+  transform:none;filter:none;opacity:0;transition:opacity .5s ease}
+.reveal.in{opacity:1;transform:none;filter:none;transition:opacity .55s ease var(--d,0ms)}
 .reveal.in .card,.reveal.in .step{animation:none}
-@media(max-width:900px){
- .reveal,.reveal[data-slide="left"],.reveal[data-slide="right"],.reveal[data-slide="zoom"]{transform:translateY(calc(var(--sy,1)*16px))}}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important;transition:none!important}}
 </style>
 </head>
@@ -764,21 +757,11 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     /* replay every scroll, direction-aware (Zohaib rule, restored 2026-12-31) */
     var io = new IntersectionObserver(function(entries){
       entries.forEach(function(en){
-        var r = en.boundingClientRect;
-        if (en.isIntersecting) { en.target.classList.add("in"); }
-        else if (r.bottom < -120 || r.top > innerHeight + 120) { en.target.dataset.from = (r.top < 0 ? "top" : "bottom"); en.target.classList.remove("in"); }
+        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
       });
-    }, {threshold: 0, rootMargin: "120px 0px 120px 0px"});
-    els.forEach(function(e){ io.observe(e); });
-    var orbs = document.querySelectorAll(".glow-orb"), ticking = false;
-    window.addEventListener("scroll", function(){
-      if (ticking) return; ticking = true;
-      requestAnimationFrame(function(){
-        orbs.forEach(function(o, k){ o.style.translate = "0 " + (window.scrollY * (k ? -0.05 : 0.07)) + "px"; });
-        ticking = false;
-      });
-    }, {passive: true});
-  }
+    }, {threshold: 0, rootMargin: "0px 0px -4% 0px"});
+    els.forEach(function(e){ io.observe(e); }); setTimeout(function(){ els.forEach(function(e){ e.classList.add("in"); }); }, 2500);
+      }
 
   /* particle field — mouse-interactive, same as portfolio */
   var canvas = document.getElementById("particles");
