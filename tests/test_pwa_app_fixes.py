@@ -33,7 +33,7 @@ class PwaAppFixes(unittest.TestCase):
 
     def test_scan_timeout_and_sw_cache_bumped(self):
         self.assertIn("AbortController", HTML)
-        self.assertIn("shellhunt-app-v6.3.0-fix1", SW)
+        self.assertIn("shellhunt-app-v6.3.1", SW)
 
 
 if __name__ == "__main__":

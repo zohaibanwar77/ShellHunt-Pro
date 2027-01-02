@@ -15,7 +15,7 @@ when Zohaib decides. Nothing here spends money.
 - `android/twa-manifest.json` — Bubblewrap config
   (package `io.github.zohaibanwar77.shellhunt`, host
   `zohaibanwar77.github.io`, start URL `/ShellHunt-Pro/app/index.html`,
-  theme/background matching the PWA, versionName 6.2.0 / code 620).
+  theme/background matching the PWA, versionName 6.3.1 / code 631).
 - `docs/.well-known/assetlinks.json` — template (fingerprint placeholder).
 - `.github/workflows/android-apk.yml` — manual (`workflow_dispatch`)
   signed APK + AAB build with SHA256SUMS. Note: workflow files cannot be
