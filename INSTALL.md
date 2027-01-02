@@ -8,8 +8,8 @@
 - Internet access for first-time GUI dependency installation.
 
 ## Windows — recommended installer
-1. Download [`ShellHunt-Setup-6.3.1-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.1/ShellHunt-Setup-6.3.1-Windows-x64.exe) from the [v6.3.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.1).
-2. Optionally verify the SHA-256 checksum published with the v6.3.1 release assets.
+1. Download [`ShellHunt-Setup-6.3.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.0/ShellHunt-Setup-6.3.0-Windows-x64.exe) from the [v6.3.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.0).
+2. Optionally verify the SHA-256 checksum published with the v6.3.0 release assets.
 3. Run the installer and follow the setup wizard. It installs for the current user, creates a Start Menu entry, and offers an optional Desktop shortcut.
 4. Launch **ShellHunt Desktop** from the Start Menu or Desktop. The bundled application does not require a separate Python installation.
 5. To uninstall, open **Windows Settings → Apps → Installed apps**.
@@ -41,10 +41,7 @@ sudo apt update
 sudo apt install -y git python3 python3-venv python3-pip libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0 libxcb-icccm4 libxcb-image0 libxcb-keysyms1 libxcb-randr0 libxcb-render-util0 libxcb-shape0 libxcb-xinerama0 libdbus-1-3 libfontconfig1
 git clone https://github.com/zohaibanwar77/ShellHunt-Pro.git
 cd ShellHunt-Pro
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-gui.txt
-bash launch_shellhunt_gui.sh
+bash install-linux.sh
 ```
 
 The apt line installs Python, venv support and the Qt/XCB system
@@ -55,7 +52,7 @@ ShellHunt-Pro folder, then restart — in-app update never downloads the
 Windows installer on Linux. For CLI-only use, skip PySide6 entirely:
 `python3 shellhunt.py --help` (standard library only).
 
-The launcher prefers `.venv` automatically, so later launches are just `bash launch_shellhunt_gui.sh` from the project folder.
+The installer creates a **ShellHunt-Pro desktop icon + app-menu entry** and opens the GUI when it finishes — no command line needed after install. Later, just click the icon (or run `shellhunt-gui`, or `python shellhunt.py --gui`).
 
 ## CLI-only installation
 No third-party packages are required:

@@ -166,6 +166,7 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument("--watch-realtime",type=int,metavar="SECONDS",help="v6.3 real-time on-write watch of --root: scan each changed script file immediately and alert")
     parser.add_argument("--persistence-audit",action="store_true",help="v6.3 audit cron/systemd/startup/.htaccess persistence backdoors (read-only); exit 1 on findings")
     parser.add_argument("--agency",metavar="FILE",help="v6.3 agency dashboard: JSON file of client sites [{name,url}] checked worst-first")
+    parser.add_argument("--gui",action="store_true",help="Open the ShellHunt-Pro desktop GUI (Linux/Kali/Windows) and exit when it closes")
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
@@ -175,6 +176,13 @@ def make_parser() -> argparse.ArgumentParser:
 def main(argv: list[str] | None = None) -> int:
     parser = make_parser()
     args = parser.parse_args(argv)
+    if args.gui:
+        import subprocess, sys
+        gui = Path(__file__).resolve().parent.parent / "shellhunt_gui.py"
+        if not gui.exists():
+            print("GUI file not found. On Linux/Kali run: bash install-linux.sh", file=sys.stderr)
+            return 1
+        return subprocess.call([sys.executable, str(gui)])
     if args.recent_days < 0 or args.max_file_size <= 0:
         parser.error(
             "--recent-days must be >= 0 and --max-file-size must be > 0"
