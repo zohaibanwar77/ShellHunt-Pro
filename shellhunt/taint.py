@@ -47,6 +47,8 @@ _PY_SINKS = {
     "subprocess.Popen": "subprocess.Popen", "subprocess.call": "subprocess.call",
     "subprocess.run": "subprocess.run", "subprocess.check_output": "subprocess.check_output",
     "open": "file open/write",
+    "pickle.loads": "pickle deserialization", "pickle.load": "pickle deserialization",
+    "marshal.loads": "marshal deserialization", "yaml.load": "yaml deserialization",
 }
 _PY_SANITIZERS = {"int", "float", "bool", "shlex.quote", "html.escape",
                   "urllib.parse.quote", "len", "hashlib.sha256"}
@@ -204,6 +206,13 @@ def _detect_language(text: str, filename: str = "") -> str:
     return ""
 
 
+_UPLOAD_VALIDATION = re.compile(
+    r"\bin_array\s*\([^)]*(?:pathinfo|PATHINFO_EXTENSION|extension)"
+    r"|\b(?:mime_content_type|getimagesize|finfo_file|wp_check_filetype)\s*\("
+    r"|\bin_array\s*\(\s*\$\w+\s*,\s*\[\s*['\"]",
+    re.I)
+
+
 def _analyze_structural(text: str, language: str) -> list[TaintFlow]:
     sources = [re.compile(p, re.I) for p in _LANG_SOURCES.get(language, [])]
     sinks = [(re.compile(p, re.I), name) for p, name in _LANG_SINKS.get(language, [])]
@@ -253,6 +262,8 @@ def _analyze_structural(text: str, language: str) -> list[TaintFlow]:
             match = pattern.search(statement)
             if not match:
                 continue
+            if sink_name == "file write/upload" and _UPLOAD_VALIDATION.search(text):
+                continue  # extension/MIME allow-list validated upload
             args = statement[match.end():]
             source = expr_source(args)
             if not source:

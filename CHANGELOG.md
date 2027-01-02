@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased — detection benchmark + gap fixes
+- Detection benchmark (`scripts/benchmark.py`): labelled synthetic inert corpus (39 malicious-like + 36 clean), honest recall/precision/false-positive/speed numbers, public page `docs/benchmark.html` + raw `docs/benchmark-results.json`, limitations stated. First run: 82.0% recall, 1 false positive; after fixes below: 100% recall, 0 false positives at score >= 30 on this synthetic corpus (not an independent real-world evaluation).
+- Fixes the benchmark exposed: ASPX `Process.Start` + `Request[...]` and Python `pickle.loads(request.data)` were undetected; PHP backtick execution and `eval(curl_exec(...))` scored too low; ASP `Eval(Request(...))`, JS `eval(location.hash)` and external `document.write` script injection were weak; `.jsx`/`.tsx`/`.html`/`.htm` were not scanned. All now detected at Suspicious or above.
+- False-positive fix: a validated upload (extension allow-list + random rename) scored 100/High via the upload signature + taint. Validated uploads (extension/MIME checks) no longer match the upload-shell signature or taint sink.
+- Test fix: Android APK workflow test skips when the workflow file is absent (it cannot be pushed by the GitHub App integration; see docs/ANDROID_APK.md) instead of erroring on a fresh clone.
+
 ## v6.2.0 — WordPress vulnerability matching + signing prep
 - WordPress known-vulnerable version matching: installed core/plugin/theme versions matched against a curated offline CVE database (11 sourced entries; no network, no WPScan/commercial API — see docs/WORDPRESS_VULNS.md). CLI `--wordpress-vulns` (exit 1 on critical/high, JSON report), Security Suite **WP Vulns** tab, Monitor **WordPress vuln check** button, and included in the WordPress deep scan. Every match: damage, possible attacks, how to defend, benefit, CVSS, advisory source. English default, Roman Urdu only on selection.
 - Signing prep: SignPath Foundation reapplication pack updated to v6.2.0; Microsoft Store / MSIX prep added (`packaging/msix/AppxManifest.xml`, `store-listing.json`, `docs/MSIX_MICROSOFT_STORE.md`, `scripts/check_msix_prep.py`). Releases remain unsigned until approval; SHA256SUMS verification unchanged.

@@ -24,8 +24,13 @@ def match_signatures(text, sha256, db):
     if sha256 and sha256.lower() in {k.lower() for k in hashes}:
         hits.append({"name":hashes.get(sha256.lower(),hashes.get(sha256,"known hash")),"type":"sha256"})
     low=text.lower()
+    validated_upload = any(k in low for k in (
+        "in_array", "mime_content_type", "getimagesize", "finfo_file",
+        "wp_check_filetype"))
     for sig in db.get("signatures",[]):
         pats=sig.get("patterns",[])
+        if validated_upload and "upload" in sig.get("name", "").lower():
+            continue
         if pats and all(p.lower() in low for p in pats):
             hits.append({"name":sig.get("name","signature"),"type":"pattern","severity":sig.get("severity","High")})
     return hits

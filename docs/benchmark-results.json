@@ -1,0 +1,888 @@
+{
+  "tool": "ShellHunt-Pro",
+  "version": "6.2.0",
+  "generated_utc": "2027-01-02T03:30:42+00:00",
+  "corpus": {
+    "kind": "synthetic inert samples (never executed, not committed)",
+    "malicious_like": 39,
+    "clean": 36,
+    "scanned": 75,
+    "unscanned": []
+  },
+  "timing": {
+    "runs": 3,
+    "median_seconds": 0.1412,
+    "files_per_second": 531.3
+  },
+  "thresholds": [
+    {
+      "threshold": 1,
+      "tp": 39,
+      "fn": 0,
+      "fp": 9,
+      "tn": 27,
+      "precision": 0.8125,
+      "recall": 1.0,
+      "f1": 0.8966,
+      "false_positive_rate": 0.25
+    },
+    {
+      "threshold": 30,
+      "tp": 39,
+      "fn": 0,
+      "fp": 0,
+      "tn": 36,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "false_positive_rate": 0.0
+    },
+    {
+      "threshold": 60,
+      "tp": 31,
+      "fn": 8,
+      "fp": 0,
+      "tn": 36,
+      "precision": 1.0,
+      "recall": 0.7949,
+      "f1": 0.8857,
+      "false_positive_rate": 0.0
+    }
+  ],
+  "missed_malicious_at_30": [],
+  "false_positives_at_30": [],
+  "rows": [
+    {
+      "path": "clean/asp_hello.asp",
+      "label": "clean",
+      "score": 9,
+      "risk": "Low",
+      "categories": [
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "clean/aspx_page.aspx",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/go_handler.go",
+      "label": "clean",
+      "score": 27,
+      "risk": "Low",
+      "categories": [
+        "recently_modified",
+        "remote_fetch",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "clean/html_page.html",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/js_dom.js",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/js_fetch.js",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/js_localstorage.js",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/js_react.jsx",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/js_validation.js",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/jsp_hello.jsp",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/node_env.js",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/node_express.js",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/node_fs_read.js",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/php_array.php",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/php_base64_image.php",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/php_csrf.php",
+      "label": "clean",
+      "score": 9,
+      "risk": "Low",
+      "categories": [
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "clean/php_curl_api.php",
+      "label": "clean",
+      "score": 10,
+      "risk": "Low",
+      "categories": [
+        "recently_modified",
+        "remote_fetch"
+      ],
+      "error": null
+    },
+    {
+      "path": "clean/php_date.php",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/php_form_sanitized.php",
+      "label": "clean",
+      "score": 9,
+      "risk": "Low",
+      "categories": [
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "clean/php_hello.php",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/php_include_header.php",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/php_json_api.php",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/php_math.php",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/php_password_hash.php",
+      "label": "clean",
+      "score": 9,
+      "risk": "Low",
+      "categories": [
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "clean/php_pdo_prepared.php",
+      "label": "clean",
+      "score": 9,
+      "risk": "Low",
+      "categories": [
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "clean/php_session.php",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/php_template.php",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/php_upload_validated.php",
+      "label": "clean",
+      "score": 27,
+      "risk": "Low",
+      "categories": [
+        "file_writing",
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "clean/powershell_file.ps1",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/powershell_service.ps1",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/python_flask.py",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/python_json.py",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/python_math.py",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/python_requests.py",
+      "label": "clean",
+      "score": 10,
+      "risk": "Low",
+      "categories": [
+        "recently_modified",
+        "remote_fetch"
+      ],
+      "error": null
+    },
+    {
+      "path": "clean/ruby_rails.rb",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "clean/wp_plugin.php",
+      "label": "clean",
+      "score": 0,
+      "risk": "Low",
+      "categories": [],
+      "error": null
+    },
+    {
+      "path": "malicious/.htaccess",
+      "label": "malicious",
+      "score": 33,
+      "risk": "Medium",
+      "categories": [
+        "hidden_name",
+        "htaccess_tampering",
+        "recently_modified"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/asp_eval.asp",
+      "label": "malicious",
+      "score": 55,
+      "risk": "Medium",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/asp_wscript.asp",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/aspx_shell.aspx",
+      "label": "malicious",
+      "score": 60,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/js_doc_write.js",
+      "label": "malicious",
+      "score": 32,
+      "risk": "Medium",
+      "categories": [
+        "js_injection",
+        "recently_modified",
+        "remote_fetch"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/js_eval_hash.js",
+      "label": "malicious",
+      "score": 80,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "js_obfuscation",
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/jsp_exec.jsp",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "signature_match",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/jsp_process.jsp",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/node_eval.js",
+      "label": "malicious",
+      "score": 60,
+      "risk": "High",
+      "categories": [
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/node_exec.js",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "signature_match",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/node_vm.js",
+      "label": "malicious",
+      "score": 55,
+      "risk": "Medium",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_assert_post.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "request_input",
+        "taint_flow",
+        "yara_match"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_backticks.php",
+      "label": "malicious",
+      "score": 60,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_base64_eval.php",
+      "label": "malicious",
+      "score": 90,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "payload_decoding",
+        "recently_modified",
+        "yara_match"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_chr_obfuscated.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "obfuscation",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_cookie_backdoor.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "request_input",
+        "taint_flow",
+        "yara_match"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_create_function.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "request_input",
+        "taint_flow",
+        "yara_match"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_curl_eval.php",
+      "label": "malicious",
+      "score": 52,
+      "risk": "Medium",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "remote_fetch"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_eval_get.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "request_input",
+        "signature_match",
+        "taint_flow",
+        "yara_match"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_gzinflate.php",
+      "label": "malicious",
+      "score": 90,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "payload_decoding",
+        "recently_modified",
+        "yara_match"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_include_upload.php",
+      "label": "malicious",
+      "score": 60,
+      "risk": "High",
+      "categories": [
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_passthru.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_preg_replace_e.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_remote_include.php",
+      "label": "malicious",
+      "score": 98,
+      "risk": "High",
+      "categories": [
+        "dynamic_include",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_rot13_eval.php",
+      "label": "malicious",
+      "score": 90,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "payload_decoding",
+        "recently_modified",
+        "yara_match"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_shell_exec.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_system_request.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "signature_match",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_upload_shell.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "file_writing",
+        "recently_modified",
+        "request_input",
+        "signature_match",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/php_variable_function.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/powershell_encoded.ps1",
+      "label": "malicious",
+      "score": 30,
+      "risk": "Medium",
+      "categories": [
+        "command_execution",
+        "recently_modified"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/powershell_iex.ps1",
+      "label": "malicious",
+      "score": 42,
+      "risk": "Medium",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "remote_fetch"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/python_eval.py",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/python_os_system.py",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/python_pickle.py",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "request_input",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/python_subprocess.py",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "signature_match",
+        "taint_flow"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/ruby_eval.rb",
+      "label": "malicious",
+      "score": 55,
+      "risk": "Medium",
+      "categories": [
+        "code_evaluation",
+        "recently_modified",
+        "request_input"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/ruby_system.rb",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "recently_modified",
+        "request_input",
+        "signature_match"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/uploads/.hidden.php",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "command_execution",
+        "hidden_name",
+        "recently_modified",
+        "request_input",
+        "taint_flow",
+        "unusual_location"
+      ],
+      "error": null
+    },
+    {
+      "path": "malicious/uploads/avatar.php.jpg",
+      "label": "malicious",
+      "score": 100,
+      "risk": "High",
+      "categories": [
+        "code_evaluation",
+        "double_extension",
+        "recently_modified",
+        "request_input",
+        "taint_flow",
+        "unusual_location",
+        "yara_match"
+      ],
+      "error": null
+    }
+  ],
+  "limitations": [
+    "Synthetic corpus written by the tool author; not a substitute for an independent real-world malware corpus.",
+    "Samples are inert patterns, so results measure pattern/taint detection, not behaviour.",
+    "Clean samples are small hand-written snippets, not full CMS/framework codebases."
+  ]
+}

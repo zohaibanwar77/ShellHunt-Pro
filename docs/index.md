@@ -441,6 +441,7 @@ html,body{overflow-x:clip}
       <a href="app/">📱 Phone App</a>
       <a href="#how">How it works</a>
       <a href="#cli">CLI</a>
+      <a href="benchmark.html">Benchmark</a>
       <a href="#faq">FAQ</a>
       <a href="#contact">Contact</a>
     </div>
