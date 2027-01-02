@@ -11,11 +11,11 @@ has grown; reapplying with current, honest numbers).
 - **Repository:** https://github.com/zohaibanwar77/ShellHunt-Pro
 - **Website:** https://zohaibanwar77.github.io/ShellHunt-Pro/
 - **License:** MIT (OSI-approved, no dual-licensing)
-- **Latest release:** v6.3.0 —
-  https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.0
+- **Latest release:** v6.3.1 —
+  https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.1
   (only the latest release + previous two are kept visible)
 - **Windows installer:**
-  https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.0/ShellHunt-Setup-6.3.0-Windows-x64.exe
+  https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.1/ShellHunt-Setup-6.3.1-Windows-x64.exe
 
 ## Description (copy-paste)
 
@@ -32,7 +32,7 @@ verified before applying, and every release ships SHA256SUMS.txt.
 
 ## Growth since the first application (honest, verifiable)
 
-- Continuous releases through v6.3.0 (WordPress vulnerability matching, MSIX/Microsoft Store prep files in packaging/msix/) with automated GitHub Actions builds
+- Continuous releases through v6.3.1 (WordPress vulnerability matching, MSIX/Microsoft Store prep files in packaging/msix/) with automated GitHub Actions builds
   (PyInstaller + Inno Setup) from tagged releases only.
 - Public presence: project website + PWA, Dev.to articles, Product Hunt
   launch, community channels (Telegram/WhatsApp/LinkedIn/TikTok).
@@ -60,7 +60,7 @@ MFA will be enabled on the SignPath account too).
 - [x] OSI-approved license (MIT), no dual-licensing
 - [x] Only this repo's source is signed; dependencies keep their licenses
 - [x] Actively maintained (regular commits/releases, public roadmap)
-- [x] Already released in signable form (v6.3.0 Windows installer)
+- [x] Already released in signable form (v6.3.1 Windows installer)
 - [x] Documented on website + README + download page
 - [x] MFA enabled (GitHub; SignPath on signup)
 - [x] Code-signing policy published with required attribution

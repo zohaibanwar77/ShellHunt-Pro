@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="900" viewBox="0 0 1600 900" font-family="Segoe UI, Arial, sans-serif">
+<defs>
+<radialGradient id="g1" cx="8%" cy="0%" r="55%"><stop offset="0%" stop-color="#ff2d55" stop-opacity=".38"/><stop offset="100%" stop-color="#050816" stop-opacity="0"/></radialGradient>
+<radialGradient id="g2" cx="100%" cy="100%" r="60%"><stop offset="0%" stop-color="#2d9cff" stop-opacity=".42"/><stop offset="100%" stop-color="#050816" stop-opacity="0"/></radialGradient>
+<radialGradient id="g3" cx="96%" cy="4%" r="40%"><stop offset="0%" stop-color="#2de2ff" stop-opacity=".30"/><stop offset="100%" stop-color="#050816" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="1600" height="900" fill="#050816"/>
+<rect width="1600" height="900" fill="url(#g1)"/><rect width="1600" height="900" fill="url(#g2)"/><rect width="1600" height="900" fill="url(#g3)"/>
+<rect x="18" y="18" width="1564" height="864" rx="26" fill="none" stroke="#264078" stroke-width="2"/>
+<!-- sidebar -->
+<path d="M44 18 H300 V882 H44 Q18 882 18 856 V44 Q18 18 44 18 Z" fill="#070b1e" opacity=".92"/>
+<line x1="300" y1="30" x2="300" y2="870" stroke="#264078" stroke-width="2"/>
+<polygon points="78,48 104,60 104,88 78,110 52,88 52,60" fill="#102048" stroke="#2de2ff" stroke-width="3"/>
+<circle cx="78" cy="73" r="9" fill="none" stroke="#e8eeff" stroke-width="3"/>
+<line x1="85" y1="80" x2="94" y2="92" stroke="#e8eeff" stroke-width="4"/>
+<text x="122" y="80" font-size="30" font-weight="700" fill="#e8eeff">ShellHunt</text>
+<text x="122" y="112" font-size="24" font-weight="700" fill="#2de2ff">-Pro&#160;&#160;v6.3.1</text>
+<g font-size="23">
+<rect x="40" y="160" width="238" height="46" rx="12" fill="#18346e" stroke="#2d9cff" stroke-width="2"/>
+<rect x="40" y="160" width="7" height="46" fill="#ff2d55"/>
+<circle cx="68" cy="183" r="6" fill="#2de2ff"/><text x="88" y="192" font-weight="700" fill="#e8eeff">Overview</text>
+<g fill="#94a6cd">
+<circle cx="68" cy="245" r="6"/><text x="88" y="254">Backend Scan</text>
+<circle cx="68" cy="307" r="6"/><text x="88" y="316">Frontend / URL</text>
+<circle cx="68" cy="369" r="6"/><text x="88" y="378">Deep JS Scan</text>
+<circle cx="68" cy="431" r="6"/><text x="88" y="440">Reports</text>
+<circle cx="68" cy="493" r="6"/><text x="88" y="502">Quarantine</text>
+<circle cx="68" cy="555" r="6"/><text x="88" y="564">Settings</text>
+</g></g>
+<rect x="40" y="750" width="238" height="98" rx="14" fill="#0d1634" stroke="#264078" stroke-width="2"/>
+<text x="58" y="784" font-size="21" font-weight="700" fill="#08d69b">371 tests passing</text>
+<text x="58" y="814" font-size="20" fill="#94a6cd">Backend + Frontend</text>
+<text x="58" y="840" font-size="20" fill="#94a6cd">ultra-strong security</text>
+<!-- header -->
+<text x="336" y="84" font-size="40" font-weight="700" fill="#e8eeff">Security Overview</text>
+<text x="338" y="120" font-size="23" fill="#94a6cd">Sample scan&#160;&#160;•&#160;&#160;lab_webroot&#160;&#160;+&#160;&#160;https://example.com</text>
+<rect x="1270" y="48" width="287" height="56" rx="28" fill="#2d9cff"/>
+<text x="1332" y="86" font-size="25" font-weight="700" fill="#ffffff">▶&#160;&#160;New Scan</text>
+<!-- stat cards -->
+<g>
+<rect x="336" y="140" width="272" height="122" rx="18" fill="#0a1026" stroke="#264078" stroke-width="2"/><rect x="336" y="140" width="272" height="8" fill="#ff2d55"/>
+<text x="362" y="188" font-size="21" font-weight="700" fill="#ff2d55">CRITICAL</text><text x="362" y="248" font-size="54" font-weight="700" fill="#e8eeff">2</text><text x="432" y="244" font-size="20" fill="#94a6cd">findings</text>
+<rect x="628" y="140" width="272" height="122" rx="18" fill="#0a1026" stroke="#264078" stroke-width="2"/><rect x="628" y="140" width="272" height="8" fill="#ffa51f"/>
+<text x="654" y="188" font-size="21" font-weight="700" fill="#ffa51f">HIGH</text><text x="654" y="248" font-size="54" font-weight="700" fill="#e8eeff">5</text><text x="724" y="244" font-size="20" fill="#94a6cd">findings</text>
+<rect x="920" y="140" width="272" height="122" rx="18" fill="#0a1026" stroke="#264078" stroke-width="2"/><rect x="920" y="140" width="272" height="8" fill="#ffcd2d"/>
+<text x="946" y="188" font-size="21" font-weight="700" fill="#ffcd2d">MEDIUM</text><text x="946" y="248" font-size="54" font-weight="700" fill="#e8eeff">7</text><text x="1016" y="244" font-size="20" fill="#94a6cd">findings</text>
+<rect x="1212" y="140" width="272" height="122" rx="18" fill="#0a1026" stroke="#264078" stroke-width="2"/><rect x="1212" y="140" width="272" height="8" fill="#2de2ff"/>
+<text x="1238" y="188" font-size="21" font-weight="700" fill="#2de2ff">LOW</text><text x="1238" y="248" font-size="54" font-weight="700" fill="#e8eeff">4</text><text x="1308" y="244" font-size="20" fill="#94a6cd">findings</text>
+</g>
+<!-- donut -->
+<rect x="336" y="292" width="424" height="320" rx="18" fill="#0a1026" stroke="#264078" stroke-width="2"/>
+<text x="366" y="343" font-size="25" font-weight="700" fill="#e8eeff">Risk Distribution</text>
+<circle cx="500" cy="478" r="104" fill="none" stroke="#1a2a52" stroke-width="40"/>
+<circle cx="500" cy="478" r="104" fill="none" stroke="#ff2d55" stroke-width="40" stroke-dasharray="70 583" transform="rotate(-90 500 478)"/>
+<circle cx="500" cy="478" r="104" fill="none" stroke="#ffa51f" stroke-width="40" stroke-dasharray="176 477" stroke-dashoffset="-76" transform="rotate(-90 500 478)"/>
+<circle cx="500" cy="478" r="104" fill="none" stroke="#ffcd2d" stroke-width="40" stroke-dasharray="247 406" stroke-dashoffset="-258" transform="rotate(-90 500 478)"/>
+<circle cx="500" cy="478" r="104" fill="none" stroke="#2de2ff" stroke-width="40" stroke-dasharray="140 513" stroke-dashoffset="-511" transform="rotate(-90 500 478)"/>
+<text x="470" y="492" font-size="52" font-weight="700" fill="#e8eeff">18</text>
+<text x="458" y="522" font-size="19" fill="#94a6cd">findings</text>
+<g font-size="20" fill="#e8eeff">
+<rect x="618" y="392" width="22" height="22" rx="6" fill="#ff2d55"/><text x="650" y="410">Critical 2</text>
+<rect x="618" y="436" width="22" height="22" rx="6" fill="#ffa51f"/><text x="650" y="454">High 5</text>
+<rect x="618" y="480" width="22" height="22" rx="6" fill="#ffcd2d"/><text x="650" y="498">Medium 7</text>
+<rect x="618" y="524" width="22" height="22" rx="6" fill="#2de2ff"/><text x="650" y="542">Low 4</text>
+</g>
+<!-- findings -->
+<rect x="788" y="292" width="756" height="320" rx="18" fill="#0a1026" stroke="#264078" stroke-width="2"/>
+<text x="818" y="343" font-size="25" font-weight="700" fill="#e8eeff">Top Findings — Backend + Frontend</text>
+<g font-size="20" font-weight="700" fill="#e8eeff">
+<rect x="818" y="366" width="132" height="32" rx="9" fill="#ff2d55"/><text x="840" y="389" font-size="17" fill="#0a0a14">CRITICAL</text><text x="968" y="390">Web shell pattern: eval(base64_decode(...))</text>
+<rect x="818" y="406" width="132" height="32" rx="9" fill="#ffa51f"/><text x="862" y="429" font-size="17" fill="#0a0a14">HIGH</text><text x="968" y="430">Obfuscated JS: crypto-miner signature</text>
+<rect x="818" y="446" width="132" height="32" rx="9" fill="#ffa51f"/><text x="862" y="469" font-size="17" fill="#0a0a14">HIGH</text><text x="968" y="470">Card-skimmer / exfiltration behaviour</text>
+<rect x="818" y="486" width="132" height="32" rx="9" fill="#ffcd2d"/><text x="848" y="509" font-size="17" fill="#0a0a14">MEDIUM</text><text x="968" y="510">Missing Content-Security-Policy</text>
+<rect x="818" y="526" width="132" height="32" rx="9" fill="#ffcd2d"/><text x="848" y="549" font-size="17" fill="#0a0a14">MEDIUM</text><text x="968" y="550">Missing HSTS + clickjacking protection</text>
+<rect x="818" y="566" width="132" height="32" rx="9" fill="#2de2ff"/><text x="866" y="589" font-size="17" fill="#0a0a14">LOW</text><text x="968" y="590">Referrer-Policy / Permissions-Policy</text>
+</g>
+<!-- guidance strip -->
+<rect x="336" y="640" width="1208" height="172" rx="18" fill="#0c1a3a" stroke="#2d9cff" stroke-width="2"/>
+<text x="366" y="690" font-size="26" font-weight="700" fill="#2de2ff">Every finding explained in the report:</text>
+<g font-size="21" font-weight="700" fill="#e8eeff">
+<rect x="366" y="712" width="268" height="66" rx="14" fill="#0a1026" stroke="#ff2d55" stroke-width="2"/><text x="386" y="753">Damage / Risk</text>
+<rect x="654" y="712" width="268" height="66" rx="14" fill="#0a1026" stroke="#ffa51f" stroke-width="2"/><text x="674" y="753">Possible Attacks</text>
+<rect x="942" y="712" width="268" height="66" rx="14" fill="#0a1026" stroke="#08d69b" stroke-width="2"/><text x="962" y="753">How to Defend</text>
+<rect x="1230" y="712" width="268" height="66" rx="14" fill="#0a1026" stroke="#2d9cff" stroke-width="2"/><text x="1250" y="753">Benefit of Fixing</text>
+</g>
+<text x="336" y="853" font-size="21" fill="#ff5cc8">ShellHunt-Pro v6.3.1 — backend + frontend security&#160;&#160;•&#160;&#160;Sample scan data shown for illustration</text>
+</svg>

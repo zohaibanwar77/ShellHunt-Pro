@@ -1,5 +1,10 @@
 # Changelog
 
+## v6.3.1 — SiteGuard crash fix + Network Doctor honesty
+- Fixed: clicking SiteGuard check (e.g. thehaxornews.com) closed the whole tool. Cause: the background result handler ran in the worker thread and touched widgets there, which aborts on Windows. Results are now delivered on the GUI thread; every background feature (SiteGuard, WP vulns, watch, agency, rules update) is covered, with a double-click guard on SiteGuard.
+- Network Doctor: duplicate multicast ARP rows (224.0.0.x / 239.x) removed — only real LAN devices listed. Firewall-aware port report: a listening port with no enabled inbound allow rule (e.g. SMB 445 with SMB-In disabled) is reported firewall-blocked and safe instead of a false risky warning; allowed-through-firewall still warns.
+- GUI + installer parity v6.3.1, 371 tests passing.
+
 ## v6.3.0 — Pro-level 1-10 (trust, real-time, agency)
 - Microsoft Store: MSIX assets generated (StoreLogo, Square44/150/310, Wide310x150, SplashScreen), listing v6.3.0, prep check passes; Partner Center account + name reservation remain the maintainer step (Microsoft signs Store packages, no SmartScreen warning for Store installs).
 - WordPress vuln DB auto-fresh: `wp-vuln-db.json` now travels in the signed rules feed and is preferred over the bundled DB after SHA-256 verification.

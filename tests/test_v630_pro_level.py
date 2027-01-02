@@ -1,4 +1,4 @@
-"""v6.3.0 pro-level 1-10: watch, persistence, agency, WP auto-fresh,
+"""v6.3.1 pro-level 1-10: watch, persistence, agency, WP auto-fresh,
 signed feed + SBOM, false-positive corpus, MSIX assets, benchmark prep."""
 import json
 import tempfile

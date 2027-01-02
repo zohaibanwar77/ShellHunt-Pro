@@ -1,4 +1,4 @@
-"""ShellHunt-Pro Security Suite modules (v6.2.0).
+"""ShellHunt-Pro Security Suite modules (v6.3.1).
 
 Six tools merged into one suite, all defensive and free-first:
 ScamShield check, SecretLeak detection, SiteGuard watch,
@@ -472,14 +472,72 @@ _COMMON_PORTS = {21: "FTP", 22: "SSH", 23: "Telnet", 25: "SMTP",
 
 
 def parse_arp_table(text: str) -> list[dict]:
-    devices = []
+    """Real LAN devices only: deduped, multicast/broadcast entries removed.
+
+    Windows repeats the same multicast rows (224.0.0.x / 239.x with
+    01:00:5e:* MACs) once per interface; those are system group
+    addresses, not devices, and must never flood the report.
+    """
+    devices, seen = [], set()
     for line in (text or "").splitlines():
         m = re.search(r"((?:\d{1,3}\.){3}\d{1,3})\D+"
                       r"([0-9a-fA-F]{2}(?:[:-][0-9a-fA-F]{2}){5})", line)
-        if m and not m.group(1).endswith((".0", ".255")):
-            devices.append({"ip": m.group(1),
-                            "mac": m.group(2).replace("-", ":").lower()})
+        if not m:
+            continue
+        ip = m.group(1)
+        mac = m.group(2).replace("-", ":").lower()
+        try:
+            addr = ipaddress.ip_address(ip)
+        except ValueError:
+            continue
+        if (addr.is_multicast or addr.is_unspecified
+                or ip.endswith((".0", ".255"))
+                or mac.startswith(("01:00:5e:", "33:33:", "ff:ff:ff:"))):
+            continue
+        if (ip, mac) in seen:
+            continue
+        seen.add((ip, mac))
+        devices.append({"ip": ip, "mac": mac})
     return devices
+
+
+def _windows_firewall_allowed_ports() -> set | None:
+    """Local ports with an enabled inbound Allow rule, or None if unknown.
+
+    Listening on this PC is not the same as reachable: with the SMB-In
+    rule disabled (the Windows default on many PCs) port 445 listens
+    locally but the firewall blocks everyone else. Reporting that as
+    "risky open" is a false alarm, so Network Doctor checks the
+    firewall before warning. "Any" in the result means an enabled
+    allow rule covers every local port.
+    """
+    script = (
+        "Get-NetFirewallRule -Enabled True -Direction Inbound "
+        "-Action Allow -ErrorAction Stop | Get-NetFirewallPortFilter | "
+        "ForEach-Object { $_.LocalPort }")
+    try:
+        out = subprocess.run(
+            ["powershell", "-NoProfile", "-NonInteractive",
+             "-Command", script],
+            capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
+    if out.returncode != 0:
+        return None
+    ports: set = set()
+    for token in re.split(r"[\s,;]+", out.stdout or ""):
+        token = token.strip()
+        if not token:
+            continue
+        if token.lower() == "any":
+            ports.add("Any")
+        elif token.isdigit():
+            ports.add(int(token))
+        elif "-" in token:
+            lo, _, hi = token.partition("-")
+            if lo.isdigit() and hi.isdigit():
+                ports.update(range(int(lo), min(int(hi), 65535) + 1))
+    return ports
 
 
 def local_ip() -> str:
@@ -492,8 +550,14 @@ def local_ip() -> str:
 
 
 def network_doctor(*, arp_text: str | None = None,
-                   port_probe=None, dns_probe=None) -> dict:
-    """LAN snapshot: my IP, known devices, risky open ports, DNS health."""
+                   port_probe=None, dns_probe=None,
+                   firewall_probe=None) -> dict:
+    """LAN snapshot: my IP, known devices, risky open ports, DNS health.
+
+    Each listening port also gets a firewall verdict: "blocked" (no
+    enabled inbound allow rule - listening locally but unreachable,
+    safe), "allowed" (firewall lets others in), or "unknown".
+    """
     if arp_text is None:
         try:
             arp_text = subprocess.run(
@@ -502,6 +566,11 @@ def network_doctor(*, arp_text: str | None = None,
         except (OSError, subprocess.TimeoutExpired):
             arp_text = ""
     devices = parse_arp_table(arp_text)
+    if firewall_probe is None and sys.platform.startswith("win"):
+        allowed = _windows_firewall_allowed_ports()
+        if allowed is not None:
+            firewall_probe = lambda port: (  # noqa: E731
+                "Any" in allowed or port in allowed)
     open_ports = []
     for port, name in _COMMON_PORTS.items():
         if port_probe is not None:
@@ -510,9 +579,18 @@ def network_doctor(*, arp_text: str | None = None,
             with socket.socket() as sock:
                 sock.settimeout(0.25)
                 is_open = sock.connect_ex(("127.0.0.1", port)) == 0
-        if is_open:
-            open_ports.append({"port": port, "service": name,
-                               "risky": port in (21, 23, 135, 139, 445, 3389)})
+        if not is_open:
+            continue
+        if firewall_probe is None:
+            firewall = "unknown"
+        else:
+            try:
+                firewall = "allowed" if firewall_probe(port) else "blocked"
+            except Exception:  # noqa: BLE001 - verdict is best-effort
+                firewall = "unknown"
+        open_ports.append({"port": port, "service": name,
+                           "risky": port in (21, 23, 135, 139, 445, 3389),
+                           "firewall": firewall})
     try:
         resolved = (dns_probe or socket.gethostbyname)("example.com")
         dns_ok = bool(resolved)
@@ -520,9 +598,23 @@ def network_doctor(*, arp_text: str | None = None,
         dns_ok = False
     alerts = []
     for p in open_ports:
-        if p["risky"]:
-            alerts.append(f"⚠️ Risky service open on this PC: {p['service']} "
-                          f"(port {p['port']}) — close it if you don't use it.")
+        if not p["risky"]:
+            continue
+        if p["firewall"] == "blocked":
+            alerts.append(
+                f"✅ {p['service']} (port {p['port']}) is listening on "
+                "this PC, but the firewall blocks inbound access to it "
+                "(no enabled allow rule) — safe, no action needed.")
+        elif p["firewall"] == "allowed":
+            alerts.append(
+                f"⚠️ Risky service open AND allowed through the "
+                f"firewall: {p['service']} (port {p['port']}) — other "
+                "devices can reach it. Close it if you don't use it.")
+        else:
+            alerts.append(
+                f"⚠️ Risky service open on this PC: {p['service']} "
+                f"(port {p['port']}) — firewall state could not be "
+                "checked; close it if you don't use it.")
     if not dns_ok:
         alerts.append("⚠️ DNS lookup failed — internet name resolution problem.")
     return {"my_ip": local_ip(), "devices": devices,
@@ -539,7 +631,12 @@ def network_report_text(result: dict, language: str = "en") -> str:
     lines += [f"• {d['ip']}  ({d['mac']})" for d in result["devices"][:30]] \
         or ["• (none seen yet — browse/open devices first, then re-check)"]
     lines.append("Open ports on this PC: " + (
-        ", ".join(f"{p['port']}/{p['service']}" for p in result["open_ports"])
+        ", ".join(f"{p['port']}/{p['service']}"
+                  + (" (firewall-blocked, safe)"
+                     if p.get("firewall") == "blocked" else
+                     " (firewall-allowed)"
+                     if p.get("firewall") == "allowed" else "")
+                  for p in result["open_ports"])
         or "none of the common risky set"))
     lines += result["alerts"] or ["✅ No risky open services found."]
     return "\n".join(lines)

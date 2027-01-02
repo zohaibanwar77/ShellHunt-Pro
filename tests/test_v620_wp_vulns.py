@@ -94,7 +94,7 @@ class ScanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = make_wp(
                 pathlib.Path(tmp), core="5.8.2",
-                plugins={"litespeed-cache": ("LiteSpeed Cache", "6.3.0.1"),
+                plugins={"litespeed-cache": ("LiteSpeed Cache", "6.3.1.1"),
                          "akismet": ("Akismet", "5.3")},
                 themes={"bricks": ("Bricks", "1.9.6")})
             result = scan_wordpress_vulns(root)
@@ -175,7 +175,7 @@ class SigningPrepTests(unittest.TestCase):
 
     def test_signpath_pack_current(self):
         pack = (ROOT / "docs/SIGNPATH_REAPPLY.md").read_text(encoding="utf-8")
-        self.assertIn("v6.3.0", pack)
+        self.assertIn("v6.3.1", pack)
 
 
 if __name__ == "__main__":

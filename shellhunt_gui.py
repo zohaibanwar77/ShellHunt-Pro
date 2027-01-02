@@ -1000,6 +1000,29 @@ class _FuncWorker(QObject):
             self.finished.emit(f"Failed: {exc}")
 
 
+class _CallbackReceiver(QObject):
+    """Deliver a worker result on the GUI thread.
+
+    A plain closure/lambda connected to a worker signal runs in the
+    WORKER thread (it has no QObject receiver), so touching widgets
+    from it aborts the app on Windows — this was the v6.2.0 SiteGuard
+    crash: clicking "SiteGuard check" closed the whole tool. Routing
+    through this receiver (created on the GUI thread) makes Qt queue
+    the call back to the GUI thread, where widgets may be touched.
+    """
+    def __init__(self, callback, parent=None):
+        super().__init__(parent)
+        self._callback = callback
+    def deliver(self, text):
+        try:
+            self._callback(text)
+        except Exception as exc:  # a result handler must never kill the app
+            try:
+                prefs.write_crash_log(f"Background result handler: {exc!r}")
+            except Exception:
+                pass
+
+
 class UpdateWorker(QObject):
     finished = Signal(object)
 
@@ -1594,10 +1617,13 @@ class ShellHuntWindow(QMainWindow):
     # Backup+Canary, Network Doctor (SecretLeak runs in File Scanner,
     # SiteGuard lives on the Monitor page). ---
     def _monitor_siteguard(self):
+        if getattr(self, "_siteguard_running", False):
+            return
         url = self.siteguard_input.text().strip()
         if not url:
             self.monitor_status.setText("SiteGuard: enter your website URL first.")
             return
+        self._siteguard_running = True
         self.monitor_status.setText("SiteGuard checking uptime + SSL + domain…")
         def work():
             from shellhunt.suite import siteguard_alert_text, siteguard_check
@@ -1605,6 +1631,7 @@ class ShellHuntWindow(QMainWindow):
             return (f"{result['host']} — {result['level'].upper()}\n"
                     + siteguard_alert_text(result))
         def done(text):
+            self._siteguard_running = False
             head, _, body = text.partition("\n")
             if body:
                 self.monitor_report.setPlainText(body)
@@ -1735,7 +1762,7 @@ class ShellHuntWindow(QMainWindow):
         wp_box.addWidget(self.wp_vuln_result, 1)
         tabs.addTab(wp_panel, "🧩 WP Vulns")
 
-        # Real-time Watch tab (v6.3.0)
+        # Real-time Watch tab (v6.3.1)
         watch_panel, watch_box = self._suite_panel(
             "👁️ Real-time Watch — on-write alerts",
             "Select a website folder and watch it for 60 seconds: every "
@@ -1756,7 +1783,7 @@ class ShellHuntWindow(QMainWindow):
         self.watch_result.setStyleSheet("font-size:14px;padding:10px;")
         watch_box.addWidget(self.watch_result, 1)
         tabs.addTab(watch_panel, "👁️ Real-time Watch")
-        # Persistence Audit tab (v6.3.0)
+        # Persistence Audit tab (v6.3.1)
         pers_panel, pers_box = self._suite_panel(
             "🪤 Persistence Audit — backdoors that survive a restart",
             "Read-only check of cron, systemd, startup files and web-root "
@@ -1776,7 +1803,7 @@ class ShellHuntWindow(QMainWindow):
         self.pers_result.setStyleSheet("font-size:14px;padding:10px;")
         pers_box.addWidget(self.pers_result, 1)
         tabs.addTab(pers_panel, "🪤 Persistence")
-        # Agency Dashboard tab (v6.3.0)
+        # Agency Dashboard tab (v6.3.1)
         agency_panel, agency_box = self._suite_panel(
             "🏢 Agency Dashboard — many sites, one board",
             "One client website per line (name | https://site). Every site "
@@ -1990,12 +2017,12 @@ class ShellHuntWindow(QMainWindow):
         self._run_background(work, self.agency_result.setPlainText)
 
     def _suite_network(self):
-        try:
+        self.network_result.setPlainText("Network Doctor checking…")
+        language = self.language
+        def work():
             from shellhunt.suite import network_doctor, network_report_text
-            self.network_result.setPlainText(
-                network_report_text(network_doctor(), self.language))
-        except Exception as exc:
-            self.network_result.setPlainText(f"Network Doctor failed: {exc}")
+            return network_report_text(network_doctor(), language)
+        self._run_background(work, self.network_result.setPlainText)
 
     def _build_monitor(self) -> QWidget:
         """v6.0 Monitor & AI: integrity, schedule, cloud, assistant, IR kit."""
@@ -2510,17 +2537,25 @@ class ShellHuntWindow(QMainWindow):
         thread = QThread(self)
         worker = _FuncWorker(func)
         worker.moveToThread(thread)
+        # Never connect a closure directly: it would run in the worker
+        # thread and widget access there crashes the app (SiteGuard
+        # v6.2.0). The receiver lives on the GUI thread, so Qt queues
+        # deliver() back here.
+        receiver = _CallbackReceiver(on_done, self)
         thread.started.connect(worker.run)
-        worker.finished.connect(on_done)
+        worker.finished.connect(receiver.deliver)
         worker.finished.connect(thread.quit)
         worker.finished.connect(worker.deleteLater)
+        thread.finished.connect(receiver.deleteLater)
         thread.finished.connect(thread.deleteLater)
         if not hasattr(self, "_bg_threads"):
             self._bg_threads = []
-        self._bg_threads.append((thread, worker))
-        thread.finished.connect(
-            lambda t=thread: self._bg_threads.remove(
-                next(x for x in self._bg_threads if x[0] is t)))
+        entry = (thread, worker, receiver)
+        self._bg_threads.append(entry)
+        def _forget(entry=entry):
+            if entry in self._bg_threads:
+                self._bg_threads.remove(entry)
+        thread.finished.connect(_forget)
         thread.start()
     def _refresh_rules_status(self):
         try:

@@ -1,6 +1,6 @@
 # ShellHunt-Pro — Desktop User Guide
 
-Version: 6.3.0
+Version: 6.3.1
 
 ## 1. Purpose
 
@@ -12,8 +12,8 @@ Only scan folders you own or are explicitly authorized to inspect.
 
 ### Install the ready-made desktop setup (recommended)
 
-The v6.3.0 Windows installer is published on GitHub Releases:
-1. Download [`ShellHunt-Setup-6.3.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.0/ShellHunt-Setup-6.3.0-Windows-x64.exe) from the [v6.3.0 Release page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.0), or use the portable zip (no installation).
+The v6.3.1 Windows installer is published on GitHub Releases:
+1. Download [`ShellHunt-Setup-6.3.1-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.1/ShellHunt-Setup-6.3.1-Windows-x64.exe) from the [v6.3.1 Release page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.1), or use the portable zip (no installation).
 2. Optionally verify the SHA-256 checksum published with the release assets.
 3. Run the `.exe`. If SmartScreen appears, confirm the download came from this official GitHub Release. The installer is not code-signed, so Windows may display an unrecognized-publisher warning.
 4. Follow the setup wizard. It installs for the current Windows user. Choose Desktop/Start Menu shortcuts, the Explorer 'Scan with ShellHunt' folder right-click menu, and optional script-file 'Open with' association. The finish page can launch ShellHunt and check for updates. Uninstalling backs up your settings to Documents; reinstalling restores them.
@@ -142,7 +142,7 @@ The Windows installer ships the identical GUI, so these work the same in the ins
 - **Portable zip:** unzip and run `ShellHunt.exe` — no installation; settings are shared with the installed version.
 - **Settings backup:** uninstall copies settings to `Documents\ShellHunt-Settings-Backup.json`; reinstall restores them automatically.
 
-## 11. WordPress vulnerability check (v6.3.0)
+## 11. WordPress vulnerability check (v6.3.1)
 
 Select your WordPress site folder, then use **Security Suite → 🧩 WP Vulns → Check versions** (or **Monitor & AI → 🧩 WordPress vuln check**). ShellHunt reads the installed core, plugin and theme versions from disk and matches them against a curated offline CVE database — no network and no account/API key is used. Each match shows the damage, possible attacks, how to defend (update to the fixed version or later, then check for compromise), the benefit, CVSS score and the public advisory source. CLI equivalent: `shellhunt --root <wordpress-folder> --wordpress-vulns` (exit code 1 on a critical/high match). English is the default; Roman Urdu follows your Settings language. Honest limit: the curated database is a small starter set, so no match is not a guarantee — keep everything updated to the latest release.
 
