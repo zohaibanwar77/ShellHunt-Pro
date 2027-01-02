@@ -35,7 +35,7 @@ jobs:
           # zipball omits them; restore them via the API so tests can run in CI.
           $tree = Invoke-RestMethod -Headers $headers -Uri "https://api.github.com/repos/${{ github.repository }}/git/trees/${{ github.sha }}?recursive=1"
           $rawHeaders = @{ Authorization = "Bearer $env:GH_TOKEN"; Accept = "application/vnd.github.raw" }
-          foreach ($item in $tree.tree | Where-Object { $_.type -eq 'blob' -and ($_.path -like 'tests/*' -or $_.path -like 'lab_webroot/*') }) {
+          foreach ($item in $tree.tree | Where-Object { $_.type -eq 'blob' -and ($_.path -like 'tests/*' -or $_.path -like 'lab_webroot/*' -or $_.path -like '.github/workflows/*') }) {
             $dest = Join-Path source $item.path
             New-Item -ItemType Directory -Force (Split-Path $dest) | Out-Null
             Invoke-WebRequest -Headers $rawHeaders -Uri $item.url -OutFile $dest
@@ -91,10 +91,10 @@ jobs:
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
-          name: ShellHunt-Windows-v6.1.0
+          name: ShellHunt-Windows-v6.2.0
           path: |
-            source/dist/installer/ShellHunt-Setup-6.1.0-Windows-x64.exe
-            source/dist/ShellHunt-Portable-6.1.0-Windows-x64.zip
+            source/dist/installer/ShellHunt-Setup-6.2.0-Windows-x64.exe
+            source/dist/ShellHunt-Portable-6.2.0-Windows-x64.zip
             source/dependency-license-audit.txt
           if-no-files-found: error
           retention-days: 30
@@ -112,20 +112,20 @@ jobs:
           $releaseExists = ($LASTEXITCODE -eq 0)
           $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"; $portable = "source/dist/ShellHunt-Portable-$version-Windows-x64.zip"
           $notes = @"
-          ## ShellHunt-Pro v6.1.0 — Windows Desktop
+          ## ShellHunt-Pro v6.2.0 — Windows Desktop
 
           Defensive multi-language web-shell detection and static security analysis.
 
-          ### What's new in v6.1.0
-          - Security Suite merge: ScamShield scam/phishing check (Urdu/English, Easypaisa/JazzCash/bank impersonation), SecretLeak detection in file scans (masked evidence), SiteGuard uptime+SSL+domain watch in Monitor, Log Analyzer, Backup + ransomware canary (verified ZIP, SHA-256 manifest), Network Doctor (LAN devices, risky ports, DNS)
-          - New Security Suite page (Ctrl+9) with tabs; CLI: --scam-check, --siteguard, --log-file, --network-doctor, --canary, --backup, --language
+          ### What's new in v6.2.0
+          - WordPress vulnerability matching: plugin/theme/core versions matched against a bundled offline CVE snapshot (fix version + severity, no API key; WPScan API optional). Includes Security Suite: ScamShield scam/phishing check (Urdu/English, Easypaisa/JazzCash/bank impersonation), SecretLeak detection in file scans (masked evidence), SiteGuard uptime+SSL+domain watch in Monitor, Log Analyzer, Backup + ransomware canary (verified ZIP, SHA-256 manifest), Network Doctor (LAN devices, risky ports, DNS)
+          - ShellHunt Security Score, SHA-256 hash reputation, YARA-style rules, signed MSIX packaging prep; Security Suite page (Ctrl+9) with tabs; CLI: --scam-check, --siteguard, --log-file, --network-doctor, --canary, --backup, --language
           - Installable phone PWA: https://zohaibanwar77.github.io/ShellHunt-Pro/app/ (ScamShield, website scan, AI assistant, SiteGuard alerts, offline shell, install prompt) - free, no Play Store; APK direct download later
-          - Includes v6.0.4/v6.0.1: typed AI questions with shared scan context, floating AI bubble, WordPress+database scan, integrity monitor, scheduled scans, complete Urdu
+          - Includes v6.1.0 Security Suite and v6.0.4: typed AI questions with shared scan context, floating AI bubble, WordPress+database scan, integrity monitor, scheduled scans, complete Urdu
           - Fix-with-backup, AI assistant, cloud monitor, and Incident Response Kit
-          - 322 tests passing, GUI/installer version parity verified in CI
+          - 353 tests passing, GUI/installer version parity verified in CI
 
           ### Download
-          Run ShellHunt-Setup-6.1.0-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-6.1.0-Windows-x64.zip and run ShellHunt.exe.
+          Run ShellHunt-Setup-6.2.0-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-6.2.0-Windows-x64.zip and run ShellHunt.exe.
 
           > SmartScreen note: this installer is unsigned (not yet code-signed), so Windows may warn — click More info > Run anyway. Only download from this official repository. Code signing is planned as the project grows.
           "@
@@ -137,11 +137,11 @@ jobs:
           } else {
             gh release create $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md --latest $installer $portable source/dependency-license-audit.txt
           }
-          if ($tag -eq "v6.1.0") {
+          if ($tag -eq "v6.2.0") {
             # Keep only latest + previous two releases visible
-            # (v6.1.0, v6.0.4, v6.0.1): Remove v6.0.3 release entry, keep its tag.
-            gh release delete v6.0.3 --repo "${{ github.repository }}" --yes
-            Write-Host "Removed old v6.0.3 release entry (tag kept) (exit $LASTEXITCODE)."
+            # (v6.2.0, v6.1.0, v6.0.4): Remove v6.0.1 release entry, keep its tag.
+            gh release delete v6.0.1 --repo "${{ github.repository }}" --yes
+            Write-Host "Removed old v6.0.1 release entry (tag kept) (exit $LASTEXITCODE)."
           }
 
           $global:LASTEXITCODE = 0
@@ -178,5 +178,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/app/icon-192.png docs/app/icon-512.png
-          git commit -m "v6.1.0: add PWA PNG icons (192/512)"
+          git commit -m "v6.2.0: add PWA PNG icons (192/512)"
           git push
