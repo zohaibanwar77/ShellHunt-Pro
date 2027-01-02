@@ -6,6 +6,15 @@
 <title>ShellHunt-Pro App — ScamShield, Website Scan, AI</title>
 <meta name="description" content="Free ShellHunt-Pro phone app: check scam messages/links, scan websites, ask the AI assistant, SiteGuard alerts. By Zohaib Anwar.">
 <meta name="theme-color" content="#0b1e3f">
+<link rel="canonical" href="https://zohaibanwar77.github.io/ShellHunt-Pro/app/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ShellHunt-Pro App — ScamShield, Website Scan, AI">
+<meta property="og:description" content="Free ShellHunt-Pro phone app: check scam messages/links, scan websites, ask the AI assistant, SiteGuard alerts. By Zohaib Anwar.">
+<meta property="og:url" content="https://zohaibanwar77.github.io/ShellHunt-Pro/app/">
+<meta property="og:image" content="https://zohaibanwar77.github.io/ShellHunt-Pro/app/icon-512.png">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="ShellHunt-Pro App — ScamShield, Website Scan, AI">
+<meta name="twitter:description" content="Free phone app: ScamShield, website scan, AI assistant and SiteGuard alerts.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -63,7 +72,7 @@ a{color:#25c7ff}footer{position:static;text-align:center;color:#64748b;font-size
 <section id="tab-scam" class="on"><div class="card">
 <h2 data-i="scamTitle">🛡️ ScamShield — scam or real?</h2>
 <p class="hint" data-i="scamHint">Paste any WhatsApp/SMS message or link. Never share OTP/PIN.</p>
-<textarea id="scam-text" placeholder="Easypaisa account blocked, send OTP http://…"></textarea>
+<textarea id="scam-text" aria-label="Message or link to check" placeholder="Easypaisa account blocked, send OTP http://…"></textarea>
 <button id="scam-btn">🔍 Check</button>
 <div id="scam-out"></div>
 </div></section>
@@ -71,7 +80,7 @@ a{color:#25c7ff}footer{position:static;text-align:center;color:#64748b;font-size
 <section id="tab-scan"><div class="card">
 <h2>🌐 Website Scan</h2>
 <p class="hint" data-i="scanHint">Check any website: headers, TLS/SSL, domain expiry, scripts.</p>
-<input id="scan-url" inputmode="url" placeholder="example.com">
+<input id="scan-url" inputmode="url" autocomplete="url" aria-label="Website to scan" placeholder="example.com">
 <button id="scan-btn">Scan website</button>
 <div id="scan-out" class="result"></div>
 </div></section>
@@ -95,7 +104,7 @@ a{color:#25c7ff}footer{position:static;text-align:center;color:#64748b;font-size
 <section id="tab-guard"><div class="card">
 <h2>🛰️ SiteGuard Alerts</h2>
 <p class="hint" data-i="guardHint">Save your website — check uptime, SSL and domain expiry any time.</p>
-<input id="guard-url" inputmode="url" placeholder="yourwebsite.com">
+<input id="guard-url" inputmode="url" autocomplete="url" aria-label="Your website for SiteGuard" placeholder="yourwebsite.com">
 <button id="guard-btn">Check now + save</button>
 <div id="guard-out" class="result"></div>
 </div></section>
@@ -110,7 +119,7 @@ a{color:#25c7ff}footer{position:static;text-align:center;color:#64748b;font-size
 <button id="log-btn">Analyze log</button><div id="log-out" class="result"></div></div>
 <div class="card"><h2>🩺 Network Doctor</h2>
 <p class="hint">Checks your connection type and DNS resolution for a domain, right from this device.</p>
-<input id="net-host" inputmode="url" placeholder="example.com">
+<input id="net-host" inputmode="url" autocomplete="off" aria-label="Domain to check" placeholder="example.com">
 <button id="net-btn">Run network check</button><div id="net-out" class="result"></div></div>
 <div class="card"><h2>💾 Backup + Canary</h2>
 <p class="hint">Download a canary file, keep it with important files, then verify any file's SHA-256 fingerprint here to detect tampering.</p>
