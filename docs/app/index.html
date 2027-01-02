@@ -46,7 +46,7 @@ nav button.on{color:#25c7ff}
 section{display:none}section.on{display:block}
 .lang{display:flex;gap:8px;justify-content:center;margin-top:10px}
 .lang button{width:auto;padding:7px 16px;font-size:13px;margin:0}
-a{color:#25c7ff}footer{position:static;text-align:center;color:#64748b;font-size:12px;padding:12px 12px 20px;padding-bottom:calc(64px + env(safe-area-inset-bottom));border-top:1px solid #26324d;background:#0f172acc}
+a{color:#25c7ff}footer{position:static;text-align:center;color:#64748b;font-size:12px;padding:12px 12px 20px;padding-bottom:calc(110px + env(safe-area-inset-bottom));border-top:1px solid #26324d;background:#0f172acc}
 @media(min-width:700px){h1{font-size:32px}.card{padding:20px}}
 </style>
 </head>
@@ -149,9 +149,9 @@ ur:{scamTitle:"🛡️ ScamShield — scam hai ya real?",scamHint:"WhatsApp/SMS 
 function setLang(l){lang=l;localStorage.setItem("sh-lang",l);document.documentElement.lang=l==="ur"?"ur":"en";
  document.querySelectorAll("[data-i]").forEach(function(el){var v=(I18N[l]||I18N.en)[el.dataset.i];if(v)el.textContent=v;});
  document.getElementById("lang-en").style.borderColor=l==="en"?"#25c7ff":"";document.getElementById("lang-ur").style.borderColor=l==="ur"?"#25c7ff":"";}
-document.getElementById("lang-en").onclick=function(){setLang("en");};
-document.getElementById("lang-ur").onclick=function(){setLang("ur");};
-setLang(lang);
+document.getElementById("lang-en").onclick=function(){window.__shMainSetLang("en");};
+document.getElementById("lang-ur").onclick=function(){window.__shMainSetLang("ur");};
+window.__shMainSetLang=function(l){setLang(l);if(window.__shAiSetLang)window.__shAiSetLang(l);};setLang(lang);
 
 /* --- ScamShield (mirrors desktop shellhunt/suite.py rules) --- */
 var BRANDS={easypaisa:"easypaisa.com.pk",jazzcash:"jazzcash.com.pk",meezan:"meezanbank.com",hbl:"hbl.com",ubl:"ubldigital.com",mcb:"mcb.com.pk",fbr:"fbr.gov.pk",nadra:"nadra.gov.pk",paypal:"paypal.com",binance:"binance.com",whatsapp:"whatsapp.com",facebook:"facebook.com",instagram:"instagram.com",google:"google.com",microsoft:"microsoft.com",amazon:"amazon.com",netflix:"netflix.com"};
@@ -167,10 +167,10 @@ var PHRASES=[[/\botp\b|one[- ]time (?:password|code)|verification code/i,30,"OTP
 function scamCheck(text){
  var score=0,reasons=[],ur=lang==="ur";
  PHRASES.forEach(function(p){if(p[0].test(text)){score+=p[1];reasons.push(ur?p[2]:p[3]);}});
- (text.match(/https?:\/\/[^\s<>"')]+|www\.[^\s<>"')]+/gi)||[]).slice(0,5).forEach(function(u){
+ (text.match(/https?:\/\/[^\s<>"')]+|www\.[^\s<>"')]+|\b[a-z0-9-]+\.(?:ly|me|gl|co|at|gd|gy|ae)\/[^\s<>"')]+/gi)||[]).slice(0,5).forEach(function(u){
   var host="";try{host=new URL(/^https?:\/\//i.test(u)?u:"http://"+u).hostname.toLowerCase();}catch(e){}
   if(/^\d+\.\d+\.\d+\.\d+$/.test(host)){score+=35;reasons.push(ur?"Link raw IP hai, company naam nahi.":"Link uses a raw IP, not a company name.");}
-  if(["bit.ly","tinyurl.com","t.co","rb.gy","cutt.ly"].indexOf(host)>=0){score+=20;reasons.push(ur?"Chhota link asal jagah chhupa raha hai.":"Shortened link hides the destination.");}
+  if(["bit.ly","tinyurl.com","t.co","rb.gy","cutt.ly","goo.gl","ow.ly","buff.ly","rebrand.ly","is.gd","v.gd","qr.ae","shorturl.at"].indexOf(host)>=0){score+=20;reasons.push(ur?"Chhota link asal jagah chhupa raha hai.":"Shortened link hides the destination.");}
   if(host.indexOf("xn--")>=0){score+=30;reasons.push(ur?"Punycode domain — brand ki nakal ho sakti hai.":"Punycode domain can imitate a brand.");}
   if(/\.(xyz|top|click|buzz|work|loan|win|gq|ml|cf|tk|zip|mov)$/.test(host)){score+=15;reasons.push(ur?"Domain ka ajeeb ending scam sites mein aam hai.":"Unusual domain ending used by scam sites.");}
   if(!/^https:\/\//i.test(u)){score+=10;reasons.push(ur?"Link HTTPS nahi — OTP/password mat dalo.":"Link is not HTTPS — never enter OTP/password.");}
@@ -195,7 +195,7 @@ document.getElementById("scam-btn").onclick=function(){
 
 /* --- Website scan + SiteGuard via free backend --- */
 async function apiScan(url){
- var r=await fetch(API+"/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:url})});
+ var ctl=new AbortController();var timer=setTimeout(function(){ctl.abort();},90000);var r;try{r=await fetch(API+"/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:url}),signal:ctl.signal});}catch(e){clearTimeout(timer);throw new Error(e&&e.name==="AbortError"?"Scan timed out — server waking up, try again in a minute.":(e.message||"Scan failed"));}clearTimeout(timer);
  var d=await r.json().catch(function(){return{};});
  if(!r.ok)throw new Error(d.detail||"Scan failed — server waking up, try again in a minute.");
  return d;
@@ -262,7 +262,7 @@ document.getElementById("ai-btn").onclick=function(){
 var SECRET_PATTERNS=[[/AKIA[0-9A-Z]{16}/g,"AWS access key"],[/gh[pousr]_[A-Za-z0-9_]{20,}/g,"GitHub token"],[/sk-[A-Za-z0-9_-]{20,}/g,"OpenAI-style API key"],[/AIza[0-9A-Za-z_-]{20,}/g,"Google API key"],[/xox[baprs]-[A-Za-z0-9-]{10,}/g,"Slack token"],[/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,"Private key"],[/(?:password|passwd|pwd)\s*[:=]\s*["'][^"']{4,}["']/gi,"Hard-coded password"],[/(?:api[_-]?key|secret|token)\s*[:=]\s*["'][A-Za-z0-9_\-]{12,}["']/gi,"Hard-coded secret/token"]];
 document.getElementById("secret-btn").onclick=function(){
  var t=document.getElementById("secret-text").value,out=document.getElementById("secret-out"),hits=[];
- SECRET_PATTERNS.forEach(function(p){var m=t.match(p[0]);if(m)m.slice(0,3).forEach(function(x){hits.push("🚨 "+p[1]+": "+x.slice(0,6)+"••••"+x.slice(-2));});});
+ SECRET_PATTERNS.forEach(function(p){var m=t.match(p[0]);if(m)m.slice(0,3).forEach(function(x){hits.push("🚨 "+p[1]+" found (hidden, rotate it)");});});
  out.textContent=!t.trim()?"Paste code/text first.":hits.length?hits.join("\n")+"\n→ Rotate/revoke these secrets now, remove them from code/history, and use environment variables.":"✅ No leaked secrets found in this text.";};
 document.getElementById("log-btn").onclick=function(){
  var t=document.getElementById("log-text").value,out=document.getElementById("log-out");
