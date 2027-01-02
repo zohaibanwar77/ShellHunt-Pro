@@ -28,7 +28,7 @@
 <circle cx="68" cy="555" r="6"/><text x="88" y="564">Settings</text>
 </g></g>
 <rect x="40" y="750" width="238" height="98" rx="14" fill="#0d1634" stroke="#264078" stroke-width="2"/>
-<text x="58" y="784" font-size="21" font-weight="700" fill="#08d69b">321 tests passing</text>
+<text x="58" y="784" font-size="21" font-weight="700" fill="#08d69b">322 tests passing</text>
 <text x="58" y="814" font-size="20" fill="#94a6cd">Backend + Frontend</text>
 <text x="58" y="840" font-size="20" fill="#94a6cd">ultra-strong security</text>
 <!-- header -->
