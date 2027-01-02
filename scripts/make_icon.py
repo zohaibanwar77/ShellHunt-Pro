@@ -54,7 +54,7 @@ def _wizard_image(width: int, height: int, with_text: bool) -> QPixmap:
         painter.setFont(QFont("Segoe UI", 10, QFont.Weight.Bold))
         painter.drawText(QRectF(0, height * 0.62 + 32, width, 22),
                          Qt.AlignmentFlag.AlignCenter, f"Desktop v{__version__}")
-        painter.setPen(QColor("#8294ad"))
+        painter.setPen(QColor("#8302ad"))
         painter.setFont(QFont("Segoe UI", 8))
         painter.drawText(QRectF(6, height - 44, width - 12, 36),
                          Qt.AlignmentFlag.AlignCenter | Qt.TextFlag.TextWordWrap,

@@ -1,4 +1,4 @@
-"""v6.0.3: AI language follows Settings, no API demand, cards."""
+"""v6.0.4: AI language follows Settings, no API demand, cards."""
 import unittest
 from pathlib import Path
 
