@@ -91,10 +91,10 @@ jobs:
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
-          name: ShellHunt-Windows-v6.0.3
+          name: ShellHunt-Windows-v6.0.4
           path: |
-            source/dist/installer/ShellHunt-Setup-6.0.3-Windows-x64.exe
-            source/dist/ShellHunt-Portable-6.0.3-Windows-x64.zip
+            source/dist/installer/ShellHunt-Setup-6.0.4-Windows-x64.exe
+            source/dist/ShellHunt-Portable-6.0.4-Windows-x64.zip
             source/dependency-license-audit.txt
           if-no-files-found: error
           retention-days: 30
@@ -112,20 +112,20 @@ jobs:
           $releaseExists = ($LASTEXITCODE -eq 0)
           $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"; $portable = "source/dist/ShellHunt-Portable-$version-Windows-x64.zip"
           $notes = @"
-          ## ShellHunt-Pro v6.0.3 — Windows Desktop
+          ## ShellHunt-Pro v6.0.4 — Windows Desktop
 
           Defensive multi-language web-shell detection and static security analysis.
 
-          ### What's new in v6.0.3
-          - Optional free OpenRouter API key in Settings AI Assistant (Save/Test/Remove, masked, local-only, never required; built-in fallback)
+          ### What's new in v6.0.4
+          - Typed AI questions are now answered with shared scan context and bubble UX polish; optional free OpenRouter API key in Settings AI Assistant (Save/Test/Remove, masked, local-only, never required; built-in fallback)
           - Cute shield+robot AI mascot in the floating bubble, chat panel and installer wizard
           - AI language follows Settings and beautiful result cards (from v6.0.2)
-          - Includes v6.0.1/v6.0.0: floating AI bubble, WordPress+database scan, integrity monitor, scheduled scans, complete Urdu
+          - Includes v6.0.3/v6.0.1: floating AI bubble, WordPress+database scan, integrity monitor, scheduled scans, complete Urdu
           - Fix-with-backup, AI assistant, cloud monitor, and Incident Response Kit
-          - 294 tests passing, GUI/installer version parity verified in CI
+          - 302 tests passing, GUI/installer version parity verified in CI
 
           ### Download
-          Run ShellHunt-Setup-6.0.3-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-6.0.3-Windows-x64.zip and run ShellHunt.exe.
+          Run ShellHunt-Setup-6.0.4-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-6.0.4-Windows-x64.zip and run ShellHunt.exe.
 
           > SmartScreen note: this installer is unsigned (not yet code-signed), so Windows may warn — click More info > Run anyway. Only download from this official repository. Code signing is planned as the project grows.
           "@
@@ -137,11 +137,11 @@ jobs:
           } else {
             gh release create $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md --latest $installer $portable source/dependency-license-audit.txt
           }
-          if ($tag -eq "v6.0.3") {
+          if ($tag -eq "v6.0.4") {
             # Keep only latest + previous two releases visible
-            # (v6.0.3, v6.0.1, v6.0.0): Remove v5.7.9 release, keep its tag.
-            gh release delete v5.7.9 --repo "${{ github.repository }}" --yes
-            Write-Host "Removed old v5.7.9 release (exit $LASTEXITCODE)."
+            # (v6.0.4, v6.0.3, v6.0.1): Remove v6.0.0 release, keep its tag.
+            gh release delete v6.0.0 --repo "${{ github.repository }}" --yes
+            Write-Host "Removed old v6.0.0 release (exit $LASTEXITCODE)."
           }
 
           $global:LASTEXITCODE = 0
