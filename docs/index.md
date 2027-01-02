@@ -513,32 +513,80 @@ html{overflow-anchor:none}
   <section id="phone-app" class="reveal">
     <p class="eyebrow">📱 Phone App — Free Install</p>
     <h2>ShellHunt-Pro on your phone</h2>
-    <p class="sub">ScamShield check, website scan, AI assistant aur SiteGuard alerts — seedha phone par. <strong>Play Store ke paisay nahi</strong>: browser se direct install karo, app jaisa chalega (offline shell ke saath). APK direct download baad mein ayega.</p>
+    <p class="sub">ScamShield check, website scan, AI assistant and SiteGuard alerts — right on your phone. <strong>No Play Store fee</strong>: install directly from the browser; it runs like an app with an offline shell. Direct APK download comes later.</p>
     <div class="cta">
       <a class="btn btn-primary" href="app/">📲 Install Phone App — Free</a>
       <a class="btn btn-ghost" href="app/">Open in browser</a>
     </div>
     <p class="hero-note">Android: Install button / browser menu → Install app · iPhone: Share → Add to Home Screen</p>
     <div class="cards v4-cards">
-      <article class="card"><h3>🛡️ ScamShield</h3><p>WhatsApp/SMS message ya link paste karo — scam hai ya real, wajah ke saath verdict. Easypaisa/JazzCash OTP fraud check.</p></article>
-      <article class="card"><h3>🌐 Website Scan</h3><p>Koi bhi website phone se scan: headers, SSL, domain expiry, scripts — damage / defend guidance ke saath.</p></article>
-      <article class="card"><h3>🛰️ SiteGuard Alerts</h3><p>Apni site save karo, uptime + SSL + domain expiry kabhi bhi check karo.</p></article>
+      <article class="card"><h3>🛡️ ScamShield</h3><p>Paste a WhatsApp/SMS message or link — get a scam-or-real verdict with reasons. Easypaisa/JazzCash OTP fraud check. Try it live below.</p></article>
+      <article class="card"><h3>🌐 Website Scan</h3><p>Scan any website from your phone: headers, SSL, domain expiry, scripts — with damage / defend guidance.</p></article>
+      <article class="card"><h3>🛰️ SiteGuard Alerts</h3><p>Save your site and check uptime + SSL + domain expiry any time.</p></article>
     </div>
   </section>
 
+  <section id="suite-tools" class="reveal">
+    <p class="eyebrow">🧰 Security Suite — working tools</p>
+    <h2>Try ScamShield right here</h2>
+    <p class="sub">Paste a suspicious WhatsApp/SMS message or link. The check runs in your browser — nothing is uploaded.</p>
+    <textarea id="web-scam-text" rows="3" style="width:100%;max-width:720px;background:#0d192b;color:#e7edf7;border:1px solid #2a3d58;border-radius:10px;padding:12px" placeholder="Easypaisa account blocked, send OTP http://…"></textarea>
+    <div class="cta" style="justify-content:flex-start"><button class="btn btn-primary" type="button" id="web-scam-btn">🔍 Check scam</button>
+    <a class="btn btn-ghost" href="app/">Open all suite tools in the phone app</a></div>
+    <div id="web-scam-out" class="sub" style="margin-top:12px;text-align:left" aria-live="polite"></div>
+    <div class="cards v4-cards">
+      <article class="card"><h3>🔑 SecretLeak</h3><p>Detects leaked API keys/tokens/passwords in code — in the phone app Tools tab and every desktop file scan.</p></article>
+      <article class="card"><h3>📜 Log Analyzer</h3><p>Flags brute-force IPs, success-after-fail logins and web probes — phone app Tools tab + desktop suite.</p></article>
+      <article class="card"><h3>🩺 Network Doctor</h3><p>Connection + DNS check in the app; full LAN device and risky-port scan in the desktop suite.</p></article>
+      <article class="card"><h3>💾 Backup + Canary</h3><p>Canary file download + SHA-256 file verification in the app; verified ZIP backup in the desktop suite.</p></article>
+    </div>
+  </section>
+<script>
+(function(){
+ var BRANDS={easypaisa:"easypaisa.com.pk",jazzcash:"jazzcash.com.pk",hbl:"hbl.com",paypal:"paypal.com",binance:"binance.com",whatsapp:"whatsapp.com",google:"google.com",microsoft:"microsoft.com"};
+ var PHRASES=[[/\botp\b|one[- ]time (?:password|code)/i,30,"Asks for OTP/code — banks/wallets never ask."],
+ [/account (?:will be |is )?(?:blocked|suspended|closed)/i,25,"Threatens account blocking to create panic."],
+ [/you (?:have )?won|prize|lottery|free (?:iphone|gift|money)/i,25,"Prize/free-money lure — classic scam."],
+ [/urgent|immediately|within \d+ (?:hours?|minutes?)/i,15,"False urgency so you act without thinking."],
+ [/send (?:money|payment)|advance (?:fee|payment)/i,25,"Asks you to send money / advance fee."],
+ [/pin\b|cvv|card number/i,30,"Asks for PIN/CVV — never share."],
+ [/verify your (?:account|identity)|kyc/i,15,"Fake verification — use the official app only."],
+ [/double your money|guaranteed profit/i,25,"Money-doubling promise."]];
+ document.getElementById("web-scam-btn").addEventListener("click",function(){
+  var t=document.getElementById("web-scam-text").value.trim(),out=document.getElementById("web-scam-out");
+  if(!t){out.textContent="Paste a message or link first.";return;}
+  var score=0,reasons=[];
+  PHRASES.forEach(function(p){if(p[0].test(t)){score+=p[1];reasons.push(p[2]);}});
+  (t.match(/https?:\/\/[^\s<>"')]+|www\.[^\s<>"')]+/gi)||[]).slice(0,5).forEach(function(u){
+   var host="";try{host=new URL(/^https?:\/\//i.test(u)?u:"http://"+u).hostname.toLowerCase();}catch(e){}
+   if(/^\d+\.\d+\.\d+\.\d+$/.test(host)){score+=35;reasons.push("Link uses a raw IP, not a company name.");}
+   if(["bit.ly","tinyurl.com","t.co","rb.gy","cutt.ly"].indexOf(host)>=0){score+=20;reasons.push("Shortened link hides the destination.");}
+   if(/\.(xyz|top|click|buzz|work|loan|win|tk|zip|mov)$/.test(host)){score+=15;reasons.push("Unusual domain ending used by scam sites.");}
+   if(!/^https:\/\//i.test(u)){score+=10;reasons.push("Link is not HTTPS — never enter OTP/password.");}
+   var flat=host.replace(/[-.]/g,"");
+   Object.keys(BRANDS).forEach(function(b){if(flat.indexOf(b)>=0&&host!==BRANDS[b]&&!host.endsWith("."+BRANDS[b])){score+=40;reasons.push("Imitates "+b+" but the real site is "+BRANDS[b]+" — fake!");}});
+  });
+  score=Math.min(100,score);
+  var head=score>=50?"🚨 This looks like a SCAM — do not click, never share OTP/PIN!":score>=25?"⚠️ Suspicious — confirm in the official app first.":"✅ No clear scam signs — still never share OTP/PIN.";
+  out.textContent=head+" Score: "+score+"/100"+(reasons.length?" — "+reasons.join(" "):"")+" Never share OTP/PIN/CVV. Open the official app yourself; block + report the sender.";
+ });
+})();
+</script>
+
   <section id="ask-ai" class="reveal">
     <p class="eyebrow">🤖 Ask AI — auto questions, direct reply</p>
-    <h2>Sawal tap karo, jawab foran</h2>
+    <h2>Tap a question, get an instant answer</h2>
+    <div class="cta" style="justify-content:flex-start"><button class="btn btn-ghost" type="button" id="web-ai-lang">Roman Urdu</button></div>
     <div class="cta" id="web-ai-chips" style="justify-content:flex-start">
-      <button class="btn btn-ghost" type="button" data-q="easypaisa">💳 Easypaisa scam se bachao</button>
-      <button class="btn btn-ghost" type="button" data-q="otp">🔐 OTP wala message?</button>
+      <button class="btn btn-ghost" type="button" data-q="easypaisa">💳 Avoid Easypaisa scams</button>
+      <button class="btn btn-ghost" type="button" data-q="otp">🔐 OTP message?</button>
       <button class="btn btn-ghost" type="button" data-q="password">🔑 Password + 2FA</button>
       <button class="btn btn-ghost" type="button" data-q="wifi">📶 Wi-Fi secure</button>
       <button class="btn btn-ghost" type="button" data-q="phishing">🎣 Phishing link</button>
-      <button class="btn btn-ghost" type="button" data-q="hack">🚨 Website hack ho gaya</button>
+      <button class="btn btn-ghost" type="button" data-q="hack">🚨 Website hacked</button>
     </div>
-    <div id="web-ai-out" class="sub" style="margin-top:14px;text-align:left" aria-live="polite">🤖 Upar koi sawal tap karo — direct jawab yahin ayega.</div>
-    <p class="sub" style="text-align:left">💬 Discuss / sawal poochna hai?
+    <div id="web-ai-out" class="sub" style="margin-top:14px;text-align:left" aria-live="polite">🤖 Tap a question above — the direct answer appears here.</div>
+    <p class="sub" style="text-align:left">💬 Want to discuss / ask a question?
       <a href="https://whatsapp.com/channel/0029VbEXpgODTkJww0M76i2w" target="_blank" rel="noopener"><strong>WhatsApp Channel</strong></a> ·
       <a href="https://t.me/ethicalhackingnetworkinghub" target="_blank" rel="noopener"><strong>Telegram Channel</strong></a> ·
       Direct: <a href="https://t.me/luffyempire77" target="_blank" rel="noopener">@luffyempire77</a>
@@ -546,18 +594,29 @@ html{overflow-anchor:none}
   </section>
 <script>
 (function(){
-  var answers={
-    easypaisa:"🤖 OTP/PIN kabhi kisi ko mat do — Easypaisa/JazzCash/bank kabhi call ya message par nahi mangta. Account-block wala message aye to link click mat karo, official app khud kholo. Message ko phone app ke ScamShield mein check karo.",
-    otp:"🤖 OTP mangne wala message 100% scam hai. Real company OTP sirf tumhare phone par bhejti hai, wapas kabhi nahi mangti. Number block + report karo.",
-    password:"🤖 Har account ka alag lamba password (12+ characters) rakho, password manager use karo, aur 2FA authenticator app har jagah on karo.",
-    wifi:"🤖 Router admin password change karo, WPA2/WPA3 rakho, WPS off karo, firmware update rakho. Ajnabi device dikhe to Wi-Fi password change kar do.",
-    phishing:"🤖 Brand naam ki spelling, domain ending (.xyz/.top mashkook) aur HTTPS dekho. Link ko ScamShield (phone app) mein paste karke check karo — shaq ho to official app khud kholo.",
-    hack:"🤖 Site offline/maintenance par rakho, passwords rotate karo, ShellHunt-Pro scan chalao, injected files quarantine karo, backup se clean restore karo, phir dobara scan karke confirm karo."
-  };
+  var lang=localStorage.getItem("sh-lang")==="ur"?"ur":"en";
+  var answers={en:{
+    easypaisa:"🤖 Never share OTP/PIN — Easypaisa/JazzCash/banks never ask by call or message. If a message says your account is blocked, do not click; open the official app yourself. Check the message in ScamShield (phone app).",
+    otp:"🤖 Any message asking for your OTP is 100% a scam. A real company sends the OTP only to your phone and never asks for it back. Block and report the number.",
+    password:"🤖 Use a different long password (12+ characters) for every account, a password manager, and turn on 2FA authenticator everywhere.",
+    wifi:"🤖 Change the router admin password, use WPA2/WPA3, turn WPS off, keep firmware updated. If an unknown device appears, change the Wi-Fi password.",
+    phishing:"🤖 Check brand spelling, domain ending (.xyz/.top are suspicious) and HTTPS. Paste the link into ScamShield (phone app) — if unsure, open the official app yourself.",
+    hack:"🤖 Put the site in maintenance mode, rotate passwords, run a ShellHunt-Pro scan, quarantine injected files, restore a clean backup, then rescan to confirm."},
+  ur:{
+    easypaisa:"🤖 OTP/PIN kabhi kisi ko mat do — Easypaisa/JazzCash/bank kabhi nahi mangta. Account-block message par link click mat karo, official app khud kholo. Message ScamShield mein check karo.",
+    otp:"🤖 OTP mangne wala message 100% scam hai. Real company OTP wapas kabhi nahi mangti. Number block + report karo.",
+    password:"🤖 Har account ka alag lamba password (12+), password manager, aur 2FA har jagah on karo.",
+    wifi:"🤖 Router admin password change karo, WPA2/WPA3 rakho, WPS off, firmware update rakho.",
+    phishing:"🤖 Brand spelling, domain ending aur HTTPS dekho. Link ScamShield mein check karo.",
+    hack:"🤖 Site maintenance par rakho, passwords rotate karo, ShellHunt-Pro scan chalao, clean backup restore karo."}};
   var out=document.getElementById("web-ai-out");
   document.querySelectorAll("#web-ai-chips button").forEach(function(b){
-    b.addEventListener("click",function(){out.textContent=answers[b.dataset.q]||"";});
+    b.addEventListener("click",function(){out.textContent=answers[lang][b.dataset.q]||"";});
   });
+var lb=document.getElementById("web-ai-lang");
+  function applyLang(){lb.textContent=lang==="ur"?"English":"Roman Urdu";}
+  lb.addEventListener("click",function(){lang=lang==="ur"?"en":"ur";localStorage.setItem("sh-lang",lang);applyLang();});
+  applyLang();
 })();
 </script>
 
@@ -932,85 +991,6 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
         err.message) + "</p>";
     }finally{ btn.disabled = false; }
   });
-})();
-</script>
-
-<style>
-/* Stable scroll + corner AI (research pattern: Intercom/WhatsApp-style bubble) */
-html{overflow-anchor:none!important;scrollbar-gutter:stable}
-.reveal,.reveal.in{opacity:1!important;transform:none!important;filter:none!important;transition:none!important;animation:none!important}
-.reveal .card,.reveal .step,.badges .badge{animation:none!important}
-body:before{animation:none!important}
-#particles{opacity:.55}
-#sh-ai-btn{position:fixed;right:18px;bottom:18px;z-index:9999;width:62px;height:62px;border-radius:50%;border:2px solid rgba(125,211,252,.8);background:radial-gradient(circle at 35% 30%,#1e3a8a,#0a0f26 70%);box-shadow:0 10px 30px rgba(0,0,0,.55),0 0 22px rgba(56,189,248,.45);cursor:pointer;display:grid;place-items:center;padding:0}
-#sh-ai-btn:hover{transform:scale(1.06)}
-#sh-ai-btn .dot{position:absolute;top:2px;right:2px;width:13px;height:13px;border-radius:50%;background:#fb2c5d;border:2px solid #0a0f26}
-#sh-ai-panel{position:fixed;right:18px;bottom:92px;z-index:9999;width:min(380px,calc(100vw - 24px));max-height:min(620px,calc(100dvh - 120px));display:none;flex-direction:column;background:linear-gradient(165deg,#101a3d,#0a0f26);border:1px solid rgba(96,140,255,.5);border-radius:20px;box-shadow:0 30px 80px rgba(0,0,0,.65);overflow:hidden;color:#e6eefc;font-family:inherit}
-#sh-ai-panel.open{display:flex}
-.sh-ai-head{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid rgba(96,140,255,.3)}
-.sh-ai-head b{font-size:1rem}.sh-ai-head small{display:block;color:#9db4d8}
-.sh-ai-x{margin-left:auto;background:none;border:0;color:#cfe3ff;font-size:22px;cursor:pointer;line-height:1}
-#sh-ai-log{padding:14px 16px;overflow-y:auto;display:flex;flex-direction:column;gap:10px}
-.sh-msg{background:rgba(56,189,248,.09);border:1px solid rgba(96,140,255,.3);border-radius:14px;padding:10px 12px;line-height:1.55;font-size:.95rem}
-.sh-msg.me{align-self:flex-end;background:linear-gradient(90deg,#2563eb,#7c3aed);color:#fff;border:0}
-.sh-chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 16px 10px}
-.sh-chips button{border:1px solid rgba(125,211,252,.5);background:rgba(56,189,248,.08);color:#e6eefc;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:.85rem}
-.sh-form{display:flex;gap:8px;padding:12px 16px;border-top:1px solid rgba(96,140,255,.3)}
-.sh-form input{flex:1;min-width:0;background:#0d1734;border:1px solid rgba(96,140,255,.45);border-radius:12px;color:#fff;padding:11px 12px;font:inherit}
-.sh-form button{background:linear-gradient(90deg,#2563eb,#e11d48);color:#fff;border:0;border-radius:12px;padding:0 16px;font-weight:700;cursor:pointer}
-.sh-discuss{padding:0 16px 14px;font-size:.9rem;color:#9db4d8}.sh-discuss a{color:#38bdf8;font-weight:700}
-@media(max-width:640px){#sh-ai-btn{right:14px;bottom:14px;width:58px;height:58px}#sh-ai-panel{right:12px;bottom:84px}}
-</style>
-<button id="sh-ai-btn" type="button" aria-label="Ask AI assistant" aria-expanded="false">
-<svg width="38" height="38" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l20 7v16c0 15-8.5 26-20 33C20.5 53 12 42 12 27V11z" fill="#12275c" stroke="#38bdf8" stroke-width="3"/><rect x="21" y="24" width="22" height="17" rx="6" fill="#0a0f26" stroke="#fb2c5d" stroke-width="2.5"/><circle cx="27" cy="32" r="2.6" fill="#7dd3fc"/><circle cx="37" cy="32" r="2.6" fill="#7dd3fc"/><path d="M27 38q5 3 10 0" stroke="#7dd3fc" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M32 24v-6" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round"/><circle cx="32" cy="15" r="3" fill="#fb2c5d"/></svg><span class="dot"></span></button>
-<div id="sh-ai-panel" role="dialog" aria-label="AI assistant">
-<div class="sh-ai-head"><svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 4l20 7v16c0 15-8.5 26-20 33C20.5 53 12 42 12 27V11z" fill="#12275c" stroke="#38bdf8" stroke-width="3"/><rect x="21" y="24" width="22" height="17" rx="6" fill="#0a0f26" stroke="#fb2c5d" stroke-width="2.5"/><circle cx="27" cy="32" r="2.6" fill="#7dd3fc"/><circle cx="37" cy="32" r="2.6" fill="#7dd3fc"/><path d="M27 38q5 3 10 0" stroke="#7dd3fc" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg>
-<div><b>ShellHunt AI</b><small>Online — sawal poochho, direct jawab</small></div>
-<button class="sh-ai-x" type="button" aria-label="Close">&times;</button></div>
-<div id="sh-ai-log"><div class="sh-msg">Assalam-o-Alaikum! Main ShellHunt AI hoon. Scam, phishing, password, Wi-Fi ya website security — jo poochna hai poochho, ya neeche wala sawal tap karo.</div></div>
-<div class="sh-chips">
-<button type="button" data-a="easypaisa">💳 Easypaisa scam?</button>
-<button type="button" data-a="otp">🔐 OTP wala message?</button>
-<button type="button" data-a="phishing">🎣 Phishing link check</button>
-<button type="button" data-a="password">🔑 Password + 2FA</button>
-<button type="button" data-a="wifi">📶 Wi-Fi secure</button>
-<button type="button" data-a="hack">🚨 Website hack ho gaya</button>
-<button type="button" data-a="course">🎓 CCNA course</button>
-<button type="button" data-a="tool">🛡️ ShellHunt-Pro tool</button>
-</div>
-<form class="sh-form" id="sh-ai-form"><input id="sh-ai-in" type="text" placeholder="Apna sawal likho…" autocomplete="off" aria-label="Your question"><button type="submit">Send</button></form>
-<div class="sh-discuss">Discuss karna hai? <a href="https://whatsapp.com/channel/0029VbEXpgODTkJww0M76i2w" target="_blank" rel="noopener">WhatsApp</a> · <a href="https://t.me/ethicalhackingnetworkinghub" target="_blank" rel="noopener">Telegram</a> · Direct <a href="https://t.me/luffyempire77" target="_blank" rel="noopener">@luffyempire77</a></div>
-</div>
-<script>
-(function(){
-var btn=document.getElementById('sh-ai-btn'),panel=document.getElementById('sh-ai-panel'),log=document.getElementById('sh-ai-log');
-var A={
-easypaisa:"Easypaisa/JazzCash scam se bachao: 1) OTP/PIN kabhi kisi ko mat do — company kabhi nahi mangti. 2) 'Account band ho jayega' wali call/message scam hai. 3) Sirf official app se check karo, link par click mat karo. 4) Shak ho to message yahan paste karo, main check kar dunga.",
-otp:"OTP wala message aye to: code kisi ko mat batao, chahe caller khud ko bank/Easypaisa ka banda kahe. OTP sirf tumhare liye hai — jo mangay, wo chor hai. Call kaat do aur official number par khud call karo.",
-phishing:"Phishing link check: link paste karo yahan ya phone app mein ScamShield use karo. Nishaniyan: ghalat spelling wala domain, short link, 'prize jeet gaye / account verify karo' ka pressure, aur login page par password mangna. Shak wala link kabhi mat kholo.",
-password:"Password + 2FA: har account ka alag lamba password (12+ characters), password manager use karo, aur har jagah 2FA on karo (authenticator app best hai). Ek password leak ho to baqi accounts bach jate hain.",
-wifi:"Wi-Fi secure karo: router ka default password badlo, WPA2/WPA3 on rakho, WPS band karo, firmware update karo, aur guest network alag banao. Unknown device dikhe to password change kar do.",
-hack:"Website hack ho gayi? 1) Site ko maintenance mode mein dalo. 2) Passwords/keys change karo. 3) ShellHunt-Pro se full scan karo — web shell aur infected files mil jayengi. 4) Saaf backup se restore karo, phir update + hardening. Madad chahiye to Telegram par message karo.",
-course:"CCNA Complete Course: Week 1-5, 15 classes, 29+ hours, $50 (live PKR rate portfolio par). Enroll ke liye Telegram channel se contact karo — payment ke baad student portal access milta hai.",
-tool:"ShellHunt-Pro free open-source security suite hai: frontend+backend scan, ScamShield, SecretLeak, SiteGuard, Log Analyzer, Backup, Network Doctor aur AI assistant. Download GitHub se free hai, phone app bhi hai."};
-function add(t,me){var d=document.createElement('div');d.className='sh-msg'+(me?' me':'');d.textContent=t;log.appendChild(d);log.scrollTop=log.scrollHeight}
-function answer(q){q=(q||'').toLowerCase();
- if(/easypaisa|jazzcash|scam|fraud/.test(q))return A.easypaisa;
- if(/otp|code/.test(q))return A.otp;
- if(/phish|link/.test(q))return A.phishing;
- if(/password|2fa|login/.test(q))return A.password;
- if(/wi-?fi|router|internet/.test(q))return A.wifi;
- if(/hack|website|site|shell/.test(q))return A.hack;
- if(/ccna|course|class|price|fees/.test(q))return A.course;
- if(/shellhunt|tool|download|app|install/.test(q))return A.tool;
- return "Samajh gaya! Is par tafseel ke liye neeche wala sawal tap karo, ya discuss karne ke liye WhatsApp/Telegram par message karo — Zohaib khud jawab dega. Scam, phishing, password, Wi-Fi, website hack aur course par main foran jawab de sakta hoon."}
-function toggle(open){panel.classList.toggle('open',open);btn.setAttribute('aria-expanded',open)}
-btn.addEventListener('click',function(e){e.stopPropagation();toggle(!panel.classList.contains('open'))});
-panel.querySelector('.sh-ai-x').addEventListener('click',function(){toggle(false)});
-document.addEventListener('click',function(e){if(panel.classList.contains('open')&&!panel.contains(e.target)&&e.target!==btn)toggle(false)});
-document.addEventListener('keydown',function(e){if(e.key==='Escape')toggle(false)});
-panel.querySelectorAll('.sh-chips button').forEach(function(b){b.addEventListener('click',function(){add(b.textContent.trim(),true);add(A[b.dataset.a])})});
-document.getElementById('sh-ai-form').addEventListener('submit',function(e){e.preventDefault();var i=document.getElementById('sh-ai-in'),v=i.value.trim();if(!v)return;add(v,true);i.value='';add(answer(v))});
 })();
 </script>
 </body>

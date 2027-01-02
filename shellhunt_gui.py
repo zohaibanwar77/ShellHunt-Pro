@@ -1621,17 +1621,22 @@ class ShellHuntWindow(QMainWindow):
             "border:1px solid #24405f;border-radius:8px;margin-right:4px;}"
             "QTabBar::tab:selected{background:#087fca;color:#fff;}")
         # ScamShield tab
+        ur = getattr(self, "language", "en") == "ur"
         scam_panel, scam_box = self._suite_panel(
-            "🛡️ ScamShield — scam hai ya real?",
-            "Paste any WhatsApp/SMS message or link. Verdict with reasons "
-            "and what to do — OTP/PIN kabhi share mat karo.")
+            "🛡️ ScamShield — scam hai ya real?" if ur else
+            "🛡️ ScamShield — scam or real?",
+            ("WhatsApp/SMS message ya link paste karo. Wajah ke saath "
+             "verdict — OTP/PIN kabhi share mat karo.") if ur else
+            ("Paste any WhatsApp/SMS message or link. Verdict with "
+             "reasons and what to do — never share OTP/PIN."))
         self.scam_input = QPlainTextEdit()
         self.scam_input.setPlaceholderText(
-            "Message ya link yahan paste karo… e.g. Easypaisa account "
-            "blocked, OTP bhejo http://…")
+            "Message ya link yahan paste karo…" if ur else
+            "Paste the message or link here… e.g. Easypaisa account "
+            "blocked, send OTP http://…")
         self.scam_input.setMinimumHeight(90)
         scam_box.addWidget(self.scam_input)
-        scam_btn = QPushButton("🔍 Check — scam hai ya real?")
+        scam_btn = QPushButton("🔍 Check — scam hai ya real?" if ur else "🔍 Check — scam or real?")
         scam_btn.setObjectName("Primary")
         scam_btn.clicked.connect(self._suite_scam)
         scam_box.addWidget(scam_btn)
@@ -1700,7 +1705,9 @@ class ShellHuntWindow(QMainWindow):
         result = scam_check(self.scam_input.toPlainText(), self.language)
         if result["verdict"] == "empty":
             self.scam_result.setPlainText(
-                "Pehle message ya link paste karo, phir Check dabao.")
+                "Pehle message ya link paste karo, phir Check dabao."
+                if self.language == "ur" else
+                "Paste a message or link first, then press Check.")
             return
         lines = [result["headline"],
                  f"Score: {result['score']}/100"]
@@ -1718,7 +1725,7 @@ class ShellHuntWindow(QMainWindow):
     def _suite_log(self):
         path = self.log_path.text().strip()
         if not path:
-            self.log_result.setPlainText("Pehle log file select karo.")
+            self.log_result.setPlainText("Pehle log file select karo." if self.language == "ur" else "Select a log file first.")
             return
         try:
             from shellhunt.suite import analyze_log, log_report_text
@@ -1737,7 +1744,7 @@ class ShellHuntWindow(QMainWindow):
         folder = self.backup_folder.text().strip() or str(
             getattr(self, "scan_root", "") or "")
         if not folder:
-            self.backup_result.setPlainText("Pehle folder select karo.")
+            self.backup_result.setPlainText("Pehle folder select karo." if self.language == "ur" else "Select a folder first.")
         return folder
 
     def _suite_canary_plant(self):
@@ -2112,8 +2119,10 @@ class ShellHuntWindow(QMainWindow):
         self.system_detail.setText(
             f"Last scan: {stamp}\n{total_findings} frontend finding(s)")
         self._ai_bubble_notify(
-            f"Frontend scan done ({total_findings} findings). "
-            "Tap me — sab se pehle ye karo, main batata hoon.")
+            f"Frontend scan done ({total_findings} findings). " +
+            ("Tap karo — sab se pehle ye karo, main batata hoon."
+             if self.language == "ur" else
+             "Tap me — I will tell you what to do first."))
 
     def _frontend_failed(self, message):
         self.frontend_scan_button.setEnabled(True)
@@ -3984,7 +3993,9 @@ class ShellHuntWindow(QMainWindow):
         self._refresh_scan_report(flagged, risk_counts)
         if self.last_scan_at is not None and hasattr(self, "ai_bubble"):
             self._ai_bubble_notify(
-                "Scan done. Tap me — sab se pehle ye karo, main batata hoon.")
+                "Scan done. Tap karo — sab se pehle ye karo."
+                if self.language == "ur" else
+                "Scan done. Tap me — I will tell you what to do first.")
 
     def populate_table(self):
         if not hasattr(self, "findings_table"):
