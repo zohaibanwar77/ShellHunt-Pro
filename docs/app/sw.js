@@ -1,5 +1,5 @@
-/* ShellHunt-Pro PWA service worker — offline app shell (v6.1.0) */
-var CACHE = "shellhunt-app-v6.1.0";
+/* ShellHunt-Pro PWA service worker — offline app shell (v6.2.0) */
+var CACHE = "shellhunt-app-v6.2.0";
 var ASSETS = ["./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })

@@ -1,5 +1,11 @@
 # Changelog
 
+## v6.2.0 — WordPress vulnerability matching + signing prep
+- WordPress known-vulnerable version matching: installed core/plugin/theme versions matched against a curated offline CVE database (11 sourced entries; no network, no WPScan/commercial API — see docs/WORDPRESS_VULNS.md). CLI `--wordpress-vulns` (exit 1 on critical/high, JSON report), Security Suite **WP Vulns** tab, Monitor **WordPress vuln check** button, and included in the WordPress deep scan. Every match: damage, possible attacks, how to defend, benefit, CVSS, advisory source. English default, Roman Urdu only on selection.
+- Signing prep: SignPath Foundation reapplication pack updated to v6.2.0; Microsoft Store / MSIX prep added (`packaging/msix/AppxManifest.xml`, `store-listing.json`, `docs/MSIX_MICROSOFT_STORE.md`, `scripts/check_msix_prep.py`). Releases remain unsigned until approval; SHA256SUMS verification unchanged.
+- Fixes: English-default test now strips Roman Urdu `ur:{...}` dictionaries correctly (site default was already English); website AI-chips marker updated to the current `sh-chips` class; GUI smoke test page count corrected to 7 (Security Suite page). Test-count honesty: v6.1.0 claimed 334 while 337 tests were discoverable with GUI dependencies (309 without, 4 GUI modules skipped) and 3 were failing — v6.2.0 count below is the full discoverable suite.
+- GUI + installer parity v6.2.0, 353 tests passing.
+
 ## Unreleased — rules feed, SiteGuard cloud, trust, APK prep
 - Versioned signature/rule feed (`docs/rules-feed.json`): daily background auto-check in GUI (Settings toggle + status), CLI `--update-rules`/`--rules-status`, SHA-256 verified atomic apply to `~/.shellhunt`, offline-safe.
 - SiteGuard: GUI check now runs in background; backend uptime+SSL+domain endpoints with scheduled run-due + alert text + honest free-tier limits (docs/SITEGUARD.md).

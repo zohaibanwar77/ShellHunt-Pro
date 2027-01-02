@@ -117,8 +117,8 @@ class ChecksumsTests(unittest.TestCase):
 class TrustDocsTests(unittest.TestCase):
     def test_signpath_pack_current_and_honest(self):
         pack = (ROOT / "docs/SIGNPATH_REAPPLY.md").read_text(encoding="utf-8")
-        self.assertIn("v6.1.0", pack)
-        self.assertIn("334", pack)
+        self.assertIn("v6.2.0", pack)
+        self.assertIn("353", pack)
         self.assertNotIn("v3.3.0", pack)
         signing = (ROOT / "docs/CODE_SIGNING.md").read_text(encoding="utf-8")
         self.assertIn("SHA256SUMS", signing)

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  ShellHunt-Pro MSIX / Microsoft Store preparation manifest (v6.2.0).
+
+  STATUS: PREP ONLY — not yet submitted. Before packaging, replace:
+    1. Identity/@Name and Identity/@Publisher with the exact values
+       Microsoft Partner Center assigns after the app name
+       "ShellHunt-Pro" is reserved (Product identity page).
+    2. Identity/@Version with the release version + ".0"
+       (keep in sync with shellhunt/_version.py; CI parity tests
+       cover the Inno installer, this file is checked by
+       scripts/check_msix_prep.py).
+    3. Properties/PublisherDisplayName with the Partner Center
+       publisher display name.
+  The Store re-signs the package with a Microsoft certificate, so
+  Store installs get a trusted publisher without a paid code-signing
+  certificate. The GitHub Inno Setup installer stays the direct
+  download channel (SignPath route: docs/CODE_SIGNING.md).
+  Full steps: docs/MSIX_MICROSOFT_STORE.md
+-->
+<Package
+  xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+  xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities"
+  IgnorableNamespaces="uap rescap">
+
+  <Identity
+    Name="REPLACE_WITH_PARTNER_CENTER_IDENTITY"
+    Publisher="CN=REPLACE_WITH_PARTNER_CENTER_PUBLISHER"
+    Version="6.2.0.0"
+    ProcessorArchitecture="x64" />
+
+  <Properties>
+    <DisplayName>ShellHunt-Pro</DisplayName>
+    <PublisherDisplayName>Zohaib Anwar</PublisherDisplayName>
+    <Logo>Assets\StoreLogo.png</Logo>
+  </Properties>
+
+  <Dependencies>
+    <TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.17763.0" MaxVersionTested="10.0.26100.0" />
+  </Dependencies>
+
+  <Resources>
+    <Resource Language="en-us" />
+  </Resources>
+
+  <Applications>
+    <Application Id="ShellHunt" Executable="ShellHunt.exe" EntryPoint="Windows.FullTrustApplication">
+      <uap:VisualElements
+        DisplayName="ShellHunt-Pro"
+        Description="Defensive web-shell scanner and security suite for website owners"
+        BackgroundColor="#050a18"
+        Square150x150Logo="Assets\Square150x150Logo.png"
+        Square44x44Logo="Assets\Square44x44Logo.png">
+        <uap:DefaultTile Wide310x150Logo="Assets\Wide310x150Logo.png" />
+        <uap:SplashScreen Image="Assets\SplashScreen.png" />
+      </uap:VisualElements>
+    </Application>
+  </Applications>
+
+  <Capabilities>
+    <!-- Full-trust desktop app converted from the PyInstaller build.
+         No network capability is declared for scanning: scans are
+         local; the optional frontend/URL scan and update check use
+         outbound HTTPS at runtime under the full-trust model. -->
+    <rescap:Capability Name="runFullTrust" />
+  </Capabilities>
+</Package>

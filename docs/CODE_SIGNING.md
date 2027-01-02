@@ -6,7 +6,12 @@ Code signing is planned through [SignPath.io](https://about.signpath.io/), certi
 show an "unknown publisher" warning on first run (More info → Run anyway).
 Only download ShellHunt-Pro from the official GitHub repository. Once
 signing is approved, Windows binaries will be code-signed so users can
-verify the publisher.
+verify the publisher. In parallel, Microsoft Store / MSIX preparation
+files live in `packaging/msix/` (see `docs/MSIX_MICROSOFT_STORE.md`):
+Store packages are re-signed by Microsoft, giving Store installs a
+trusted publisher; the GitHub installer remains unsigned until
+SignPath approval. Neither route is live yet — this page will say so
+plainly when that changes.
 
 ## What will be signed
 
