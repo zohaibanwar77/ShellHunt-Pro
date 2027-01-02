@@ -154,11 +154,20 @@ class FalsePositiveCorpusTests(unittest.TestCase):
 
 class PrepAssetsTests(unittest.TestCase):
     def test_msix_assets_and_agency_page_exist(self):
-        assets = ROOT / "packaging/msix/Assets"
-        for name in ("StoreLogo.png", "Square44x44Logo.png",
-                     "Square150x150Logo.png", "Wide310x150Logo.png",
-                     "SplashScreen.png"):
-            self.assertTrue((assets / name).is_file(), name)
+        # Assets are generated from the brand icon (binary files are not
+        # pushed through the text snapshot route); verify the generator.
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "make_msix_assets", ROOT / "scripts/make_msix_assets.py")
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        with tempfile.TemporaryDirectory() as tmp:
+            written = module.make_assets(tmp)
+            for name in ("StoreLogo.png", "Square44x44Logo.png",
+                         "Square150x150Logo.png", "Wide310x150Logo.png",
+                         "SplashScreen.png"):
+                self.assertIn(name, written)
+                self.assertTrue((Path(tmp) / name).is_file(), name)
         agency = (ROOT / "docs/agency.html").read_text(encoding="utf-8")
         self.assertIn("Agency Dashboard", agency)
         self.assertIn("price on request", agency.lower())
