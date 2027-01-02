@@ -256,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         return 0
     if args.schedule:
-        from .monitor import schedule_config; import json; import sys as _j; print(_j.dumps(schedule_config(args.root or '.',args.schedule,args.out),indent=2)); return 0
+        from .monitor import schedule_config; import json as _j; print(_j.dumps(schedule_config(args.root or '.',args.schedule,args.out),indent=2)); return 0
     if args.restore:
         from .quarantine import restore_file; print(restore_file(args.quarantine,args.restore,args.root)); return 0
     if args.update_signatures:
