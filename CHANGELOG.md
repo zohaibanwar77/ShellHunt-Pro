@@ -1,5 +1,12 @@
 # Changelog
 
+## v6.0.4 — Typed AI questions answered, bubble UX
+- Typed questions get specific answers: "how i defend" / "how to protect" give ordered defend/protect steps; damage/attacks/benefit questions answered directly.
+- Shared scan context: bubble and Monitor Ask both use the frontend scan — "Fix first?" no longer says "No scan yet" after a frontend scan (clean scans included).
+- Quick chips jump straight to their result card (highlighted); clicking empty area outside the AI panel closes it.
+- Same cute mascot logo on bubble, panel, Ask buttons and Ask search inputs.
+- 302 tests passing.
+
 ## v6.0.3 — Optional free API key, cute AI mascot, AI cards
 - Settings → AI Assistant: step-by-step free API key (openrouter.ai), Save/Test/Remove, masked display, key stays only on this computer; never required, built-in offline AI is the fallback.
 - Cute professional shield+robot AI mascot logo on the floating bubble, chat panel and installer wizard artwork (one shared drawing).

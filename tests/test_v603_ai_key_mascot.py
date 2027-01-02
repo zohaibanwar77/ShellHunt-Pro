@@ -1,4 +1,4 @@
-"""v6.0.3: optional API key Settings, cute mascot, secure local storage."""
+"""v6.0.4: optional API key Settings, cute mascot, secure local storage."""
 import json, tempfile, unittest
 from pathlib import Path
 from shellhunt.assistant import API_KEY_HOWTO, mask_api_key, test_api_key, answer

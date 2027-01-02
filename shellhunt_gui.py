@@ -97,13 +97,13 @@ QMenu::item:selected { background:#1c3555; }
 QFrame#Sidebar { background:#080f20; border-right:1px solid #182c4b; }
 QLabel#Brand { color:#f7faff; font-size:22px; font-weight:800; padding:2px 3px; }
 QLabel#BrandAccent { color:#25c7ff; font-size:11px; font-weight:700; }
-QLabel#Muted { color:#8294ad; }
+QLabel#Muted { color:#8302ad; }
 QLabel#PageTitle { color:#f4f7fc; font-size:27px; font-weight:700; }
 QLabel#Metric { color:#f5f8ff; font-size:26px; font-weight:750; }
 QLabel#Eyebrow { color:#8ea2bd; font-size:10px; font-weight:700; }
 QPushButton#HistoryButton { background:#101c31; border:1px solid #24405f; border-radius:8px; padding:6px 14px; font-size:16px; font-weight:800; color:#cfe6ff; }
 QPushButton#HistoryButton:hover:enabled { background:#1b2b45; color:#fff; }
-QPushButton#HistoryButton:disabled { color:#43536b; border-color:#1a2942; background:#0b1425; }
+QPushButton#HistoryButton:disabled { color:#43536b; border-color:#1a3022; background:#0b1425; }
 QLabel#Badge { color:#fff; background:#e8264a; border-radius:9px; padding:1px 7px; font-size:11px; font-weight:800; }
 QFrame#SystemCard { background:#07231f; border:1px solid #0d7a5c; border-radius:13px; }
 QLabel#SystemTitle { color:#19e39a; font-size:14px; font-weight:800; }
@@ -115,7 +115,7 @@ QFrame#TopBar { background:#0d1729; border:1px solid #1e2d45; border-radius:13px
 QFrame#Panel, QFrame#MetricCard { background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #0b1d3a,stop:0.55 #09172e,stop:1 #120f2e); border:1px solid #1d4e8a; border-radius:14px; }
 QFrame#Panel:hover, QFrame#MetricCard:hover { border-color:#27aaff; }
 QFrame#MetricCard { padding:3px; }
-QPushButton { background:#182941; color:#dce7f5; border:1px solid #2a405d; border-radius:9px; padding:7px 10px; font-weight:650; }
+QPushButton { background:#183021; color:#dce7f5; border:1px solid #2a405d; border-radius:9px; padding:7px 10px; font-weight:650; }
 QPushButton#CompactButton { padding:6px 8px; font-size:12px; }
 QPushButton:hover { background:#203653; border-color:#3b587b; }
 QPushButton:pressed { background:#142238; }
@@ -126,7 +126,7 @@ QPushButton#StopButton { background:#3a1220; color:#ff8fa8; border:1px solid #8a
 QPushButton#StopButton:hover { background:#4d1629; border-color:#e8264a; }
 QLabel#Verdict { font-size:13px; font-weight:800; padding:5px 12px; border-radius:9px; }
 QLabel#StatValue { color:#f5f8ff; font-size:15px; font-weight:800; }
-QLabel#StatLabel { color:#8294ad; font-size:10px; font-weight:700; }
+QLabel#StatLabel { color:#8302ad; font-size:10px; font-weight:700; }
 QTableWidget#ReportTable { background:#081426; border:1px solid #1c3559; border-radius:9px; }
 QTableWidget#ReportTable::item { padding:4px 8px; }
 QScrollArea { border:0; background:transparent; }
@@ -588,7 +588,7 @@ def make_brand_pixmap(size: int = 256) -> QPixmap:
 
 
 def draw_ai_mascot(painter: QPainter, rect: QRectF, notify: bool = False) -> None:
-    """Cute professional AI mascot (v6.0.3): shield body + robot face.
+    """Cute professional AI mascot (v6.0.4): shield body + robot face.
 
     One shared vector drawing for the floating bubble, chat panel and
     installer wizard artwork (scripts/make_icon.py), so they never drift.
@@ -1341,12 +1341,19 @@ class ShellHuntWindow(QMainWindow):
         row = QHBoxLayout(); row.setSpacing(8)
         self.ai_chat_input = QLineEdit()
         self.ai_chat_input.setPlaceholderText("Ask about your scan…")
+        self.ai_chat_input.addAction(
+            QIcon(make_ai_mascot_pixmap(36)),
+            QLineEdit.ActionPosition.LeadingPosition)
         self.ai_chat_input.returnPressed.connect(self._ai_chat_ask)
         row.addWidget(self.ai_chat_input, 1)
         ask = QPushButton("Ask"); ask.setObjectName("Primary")
+        ask.setIcon(QIcon(make_ai_mascot_pixmap(36)))
+        ask.setIconSize(QSize(22, 22))
         ask.clicked.connect(self._ai_chat_ask); row.addWidget(ask)
         box.addLayout(row)
         self.ai_chat_panel = panel; panel.hide()
+        from PySide6.QtWidgets import QApplication as _QA
+        _QA.instance().installEventFilter(self)
         self._position_ai_bubble(); self.ai_bubble.raise_()
 
     def _position_ai_bubble(self):
@@ -1396,7 +1403,7 @@ class ShellHuntWindow(QMainWindow):
                    ("Backend?", "Backend mein kya masla hai?")]
                   if ur else
                   [("Fix first?", "What should I fix first?"),
-                   ("Explain frontend", "Explain my frontend scan"),
+                   ("Frontend", "Explain my frontend scan"),
                    ("Backend?", "What is wrong in the backend?")])
         for chip, (label, q) in zip(getattr(self, "ai_chips", []), labels):
             chip.setText(label); chip.setProperty("q", q)
@@ -1407,26 +1414,29 @@ class ShellHuntWindow(QMainWindow):
             self.ai_key_howto.setText(API_KEY_HOWTO["ur" if ur else "en"])
         if hasattr(self, "ai_label"):
             self.ai_label.setText(
-                "🤖 AI Assistant — sab se pehle ye karo. Backend file scan "
+                "AI Assistant — sab se pehle ye karo. Backend file scan "
                 "aur frontend website scan dono direct parhta hai; API key "
                 "ki zaroorat nahi, offline mukammal jawab deta hai."
                 if ur else
-                "🤖 AI Assistant — do this first. Reads your backend file "
+                "AI Assistant — do this first. Reads your backend file "
                 "scan AND frontend website scan directly; no API key "
                 "needed, answers fully offline. Language follows Settings.")
 
     @staticmethod
-    def _ai_cards_html(reply):
+    def _ai_cards_html(reply, anchor=None, highlight=False):
         import html as _h
         from shellhunt.assistant import STRINGS
         s = STRINGS[reply.get("language", "en")]
         colors = {"critical": "#ff365e", "high": "#ff365e",
                   "medium": "#ffa51f", "low": "#08d69b"}
-        out = [f"<div style='color:#9fb3c8'>{_h.escape(reply.get('context',''))}</div>",
+        out = [(f"<a name='{anchor}'></a>" if anchor else ""),
+               f"<div style='color:#9fb3c8'>{_h.escape(reply.get('context',''))}</div>",
                f"<p><b>{_h.escape(reply.get('heading','')).replace(chr(10),'<br>')}</b></p>"]
+        for i, step in enumerate(reply.get("steps") or [], 1):
+            out.append(f"<div><b>Step {i}:</b> {_h.escape(str(step))}</div>")
         if reply.get("source") == "ai":
             out.append(f"<p>{_h.escape(reply['text']).replace(chr(10),'<br>')}</p>")
-        for c in reply.get("cards", []):
+        for _ci, c in enumerate(reply.get("cards", [])):
             col = colors.get(c["severity"], "#20c8ff")
             rows = ""
             for key, label in (("damage", s["damage"]),
@@ -1441,7 +1451,7 @@ class ShellHuntWindow(QMainWindow):
             out.append(
                 f"<table width='100%' cellspacing='0' cellpadding='10' "
                 f"style='margin:8px 0'><tr><td bgcolor='#16233d' "
-                f"style='border:1px solid {col}'>"
+                f"style='border:{3 if (highlight and _ci == 0) else 1}px solid {col}'>"
                 f"<b style='color:{col}'>● {c['severity'].upper()}</b> "
                 f"<b>{_h.escape(str(c['title']))}</b>{rows}"
                 f"</td></tr></table>")
@@ -1452,14 +1462,37 @@ class ShellHuntWindow(QMainWindow):
         question = (preset or self.ai_chat_input.text().strip()
                     or "What should I fix first?")
         self.ai_chat_input.clear()
+        self._ai_answer_seq = getattr(self, "_ai_answer_seq", 0) + 1
+        anchor = f"ai-answer-{self._ai_answer_seq}"
         self.ai_chat_log.append(f"<b>You:</b> {_h.escape(question)}")
         try:
             reply = self._ask_ai(question)
             self.ai_chat_log.append(
-                "<b>🤖 AI:</b>" + self._ai_cards_html(reply))
+                "<b>AI:</b>" + self._ai_cards_html(
+                    reply, anchor=anchor, highlight=True))
+            # Chip/typed ask jumps straight to its result card.
+            self.ai_chat_log.scrollToAnchor(anchor)
         except Exception as exc:
             self.ai_chat_log.append(
-                f"<b>🤖 AI:</b> Assistant failed: {_h.escape(str(exc))}")
+                f"<b>AI:</b> Assistant failed: {_h.escape(str(exc))}")
+
+    def eventFilter(self, watched, event):  # noqa: N802 - Qt API name
+        # Click on empty area (outside panel + bubble) closes AI chat.
+        try:
+            from PySide6.QtCore import QEvent as _QE
+            if (event.type() == _QE.Type.MouseButtonPress
+                    and hasattr(self, "ai_chat_panel")
+                    and self.ai_chat_panel.isVisible()):
+                pos = event.globalPosition().toPoint()
+                inside = (self.ai_chat_panel.rect().contains(
+                    self.ai_chat_panel.mapFromGlobal(pos))
+                    or self.ai_bubble.rect().contains(
+                        self.ai_bubble.mapFromGlobal(pos)))
+                if not inside:
+                    self.ai_chat_panel.hide()
+        except Exception:
+            pass
+        return super().eventFilter(watched, event)
 
     def resizeEvent(self, event):  # noqa: N802 - Qt API name
         super().resizeEvent(event)
@@ -1539,7 +1572,11 @@ class ShellHuntWindow(QMainWindow):
         """v6.0 Monitor & AI: integrity, schedule, cloud, assistant, IR kit."""
         page = QWidget(); layout = QVBoxLayout(page)
         layout.setContentsMargins(2, 2, 2, 2); layout.setSpacing(8)
-        layout.addWidget(GradientLabel("🛡️🤖  Monitor & AI Assistant", 24))
+        _mtitle = QHBoxLayout()
+        _mmascot = QLabel(); _mmascot.setPixmap(make_ai_mascot_pixmap(44))
+        _mtitle.addWidget(_mmascot)
+        _mtitle.addWidget(GradientLabel("Monitor & AI Assistant", 24))
+        _mtitle.addStretch(); layout.addLayout(_mtitle)
         sub = QLabel("Integrity monitor with multi-channel alerts (Telegram / email / "
                      "webhook), scheduled scans, free 24/7 cloud monitor, WordPress "
                      "deep + database scan, fix-with-backup, Incident Response Kit — "
@@ -1576,9 +1613,15 @@ class ShellHuntWindow(QMainWindow):
         ask_row = QHBoxLayout(); ask_row.setSpacing(8)
         self.ai_input = QLineEdit()
         self.ai_input.setPlaceholderText("Ask about your scan… e.g. what should I fix first?")
+        self.ai_input.addAction(
+            QIcon(make_ai_mascot_pixmap(36)),
+            QLineEdit.ActionPosition.LeadingPosition)
         self.ai_input.returnPressed.connect(self._monitor_ask)
         ask_row.addWidget(self.ai_input, 1)
-        ask_btn = QPushButton("🛡️🤖 Ask"); ask_btn.setObjectName("Primary")
+        ask_btn = QPushButton("Ask"); ask_btn.setObjectName("Primary")
+        ask_btn.setIcon(QIcon(make_ai_mascot_pixmap(36)))
+        from PySide6.QtCore import QSize as _QS
+        ask_btn.setIconSize(_QS(24, 24))
         ask_btn.clicked.connect(self._monitor_ask); ask_row.addWidget(ask_btn)
         ai_box.addLayout(ask_row)
         layout.addWidget(ai_panel)
@@ -1695,14 +1738,14 @@ class ShellHuntWindow(QMainWindow):
         return answer(question, self._ai_backend_findings(),
                       api_key=self.settings.get("ai_api_key", ""),
                       frontend_report=getattr(self, "_last_frontend_report", None),
-                      language=self.language)
+                      language=self.language, backend_scanned=bool(getattr(self, 'last_scan_at', None) or self.results))
 
     def _monitor_ask(self):
         question = self.ai_input.text().strip() or "What should I fix first?"
         try:
             reply = self._ask_ai(question)
             self.monitor_report.setHtml(
-                "<b>🤖 AI Assistant</b>" + self._ai_cards_html(reply))
+                "<b>AI Assistant</b>" + self._ai_cards_html(reply))
         except Exception as exc:
             self.monitor_status.setText(f"Assistant failed: {exc}")
 
@@ -3086,7 +3129,7 @@ class ShellHuntWindow(QMainWindow):
                 label.setStyleSheet("color:#dce7f5;")
             else:
                 label.setText("•  No scan activity yet" if not self.activity_events else "")
-                label.setStyleSheet("color:#8294ad;")
+                label.setStyleSheet("color:#8302ad;")
 
     def show_changelog(self):
         QMessageBox.information(

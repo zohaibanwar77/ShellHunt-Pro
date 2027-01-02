@@ -1,4 +1,4 @@
-"""In-tool AI assistant — scan-aware, free-first, offline-safe (v6.0.3).
+"""In-tool AI assistant — scan-aware, free-first, offline-safe (v6.0.4).
 
 Rules (Zohaib, 2027-01-02):
 - Language follows Settings: English by default; Roman Urdu ONLY when
@@ -50,6 +50,14 @@ STRINGS = {
                          "to check your live website.",
         "none_backend": "No backend file findings. Run a File Scanner "
                         "scan to check your website files.",
+        "defend_head": "How to defend — do these steps in order:",
+        "protect_head": "How to protect your website — step by step:",
+        "damage_head": "The damage these findings can cause:",
+        "attacks_head": "Attacks these findings make possible:",
+        "benefit_head": "What you gain by fixing these:",
+        "clean_scan": "Your scan is done and nothing risky was found. "
+                      "Keep the integrity monitor on, keep everything "
+                      "updated, and re-scan after every change.",
     },
     "ur": {  # Roman Urdu — only when Urdu is selected in Settings
         "first": "Sab se pehle ye karo",
@@ -85,6 +93,14 @@ STRINGS = {
                          "check karne ke liye Frontend Scan chalao.",
         "none_backend": "Backend file findings nahi hain. Website "
                         "files check karne ke liye File Scanner chalao.",
+        "defend_head": "Bachao kaisay karna hai — ye steps tartib se karo:",
+        "protect_head": "Website protect kaisay karni hai — step by step:",
+        "damage_head": "In findings se ye nuqsan ho sakta hai:",
+        "attacks_head": "In findings se ye hamlay mumkin hain:",
+        "benefit_head": "Fix karne se ye faida hoga:",
+        "clean_scan": "Scan ho gaya hai aur risky kuch nahi mila. "
+                      "Integrity monitor on rakho, sab update rakho, "
+                      "har change ke baad dobara scan karo.",
     },
 }
 
@@ -221,22 +237,41 @@ def _cards(findings, limit=6):
 
 def _intent(question: str) -> str:
     q = question.lower()
-    if re.search(r"api|key|how (do|to) (i )?(use|ask)|kaisay|kaise "
+    if re.search(r"api|key|how (do|to) (i )?(use|ask)|kaise "
                  r"(istemal|use)|madad|help", q):
         return "howto"
+    if re.search(r"first|pehle", q):
+        return "first"
+    if re.search(r"protect|hifazat|secure (my|the|this)|hardening|"
+                 r"mehfooz", q):
+        return "protect"
+    if re.search(r"benefit|faida|gain|why fix", q):
+        return "benefit"
+    if re.search(r"damage|harm|nuqsan", q):
+        return "damage"
+    if re.search(r"defend|defense|defence|bachao|fix|remov|clean|"
+                 r"theek kar|hal\b|solution|steps?", q):
+        return "defend"
+    if re.search(r"damage|harm|nuqsan|khatra|what.*happen", q):
+        return "damage"
+    if re.search(r"attack|hamla|exploit|hack.*(kaise|how)", q):
+        return "attacks"
+    if re.search(r"benefit|faida|gain|why fix", q):
+        return "benefit"
     if re.search(r"frontend|website|url|header|csp|tls|ssl", q):
         return "frontend"
     if re.search(r"backend|file|shell|php|server", q):
         return "backend"
-    if re.search(r"safe|secure|theek|thik|khatra|risk", q):
+    if re.search(r"safe|secure|theek|thik|risk", q):
         return "safe"
-    if re.search(r"first|pehle|fix|kya kar|what.*do", q):
+    if re.search(r"first|pehle|kya kar|what.*do", q):
         return "first"
     return "summary"
 
 
 def answer(question, findings=None, api_key=None, endpoint=None,
-           opener=None, frontend_report=None, language="en") -> dict:
+           opener=None, frontend_report=None, language="en",
+           backend_scanned=False) -> dict:
     """Answer the actual question. Never raises, never demands a key."""
     lang = _lang(language)
     s = STRINGS[lang]
@@ -250,10 +285,22 @@ def answer(question, findings=None, api_key=None, endpoint=None,
         w in (question or "").lower()
         for w in re.findall(r"[a-z]{4,}", (f.get("title") or "").lower())
         if w not in ("frontend", "backend", "finding"))]
+    has_scan = bool(all_f or frontend_report or backend_scanned)
+    steps: list[str] = []
     if intent == "howto":
         heading, cards = s["howto"], []
-    elif not all_f:
+    elif not has_scan:
         heading, cards = s["no_scan"] + "\n\n" + s["howto"], []
+    elif not all_f:
+        heading, cards = s["clean_scan"], []
+    elif intent in ("defend", "protect"):
+        pool = named or all_f
+        heading = s["protect_head"] if intent == "protect" else s["defend_head"]
+        cards = _cards(pool)
+        steps = prioritised_actions(pool, lang)
+    elif intent in ("damage", "attacks", "benefit"):
+        heading = s[intent + "_head"]
+        cards = _cards(named or all_f)
     elif intent == "frontend":
         heading = s["frontend_only"] if front else s["none_frontend"]
         cards = _cards(front)
@@ -265,12 +312,14 @@ def answer(question, findings=None, api_key=None, endpoint=None,
         heading = (s["safe_no"] if worst["severity"] in
                    ("critical", "high", "medium") else s["safe_yes"])
         cards = _cards(all_f, 3)
-    elif named and intent == "summary":
+    elif named and intent in ("summary", "frontend", "backend"):
         heading, cards = s["summary"], _cards(named, 3)
     else:  # first / summary
         heading = f"{s['first']}:" if intent == "first" else s["summary"]
         cards = _cards(all_f)
     lines = [context, "", heading]
+    for i, step in enumerate(steps, 1):
+        lines.append(f"Step {i}: {step}")
     for i, c in enumerate(cards, 1):
         lines.append(f"\n{i}. [{c['severity'].upper()}] {c['title']}")
         if c["damage"]:
@@ -283,7 +332,8 @@ def answer(question, findings=None, api_key=None, endpoint=None,
             lines.append(f"   {s['benefit']}: {c['benefit']}")
     local = "\n".join(lines)
     result = {"source": "built-in", "text": local, "cards": cards,
-              "heading": heading, "context": context, "language": lang}
+              "heading": heading, "context": context, "language": lang,
+              "intent": intent, "steps": steps}
     key = api_key or os.environ.get("SHELLHUNT_AI_API_KEY", "")
     if not key:
         return result  # complete offline answer; no key demanded
