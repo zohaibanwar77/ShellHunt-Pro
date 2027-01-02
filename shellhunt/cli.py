@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import argparse
-import json
+import json; import sys
 from pathlib import Path
 
 from . import __version__
@@ -167,7 +167,7 @@ def make_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = make_parser()
+    _out = sys.stdout; _out and getattr(_out, 'reconfigure', lambda **kw: None)(encoding='utf-8', errors='replace'); parser = make_parser()  # utf-8 stdout: emoji/Urdu on Windows cp1252
     args = parser.parse_args(argv)
     if args.recent_days < 0 or args.max_file_size <= 0:
         parser.error(
@@ -256,7 +256,7 @@ def main(argv: list[str] | None = None) -> int:
             return 1
         return 0
     if args.schedule:
-        from .monitor import schedule_config; import json as _j; print(_j.dumps(schedule_config(args.root or '.',args.schedule,args.out),indent=2)); return 0
+        from .monitor import schedule_config; import json; import sys as _j; print(_j.dumps(schedule_config(args.root or '.',args.schedule,args.out),indent=2)); return 0
     if args.restore:
         from .quarantine import restore_file; print(restore_file(args.quarantine,args.restore,args.root)); return 0
     if args.update_signatures:
