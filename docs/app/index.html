@@ -29,7 +29,7 @@ header{padding:22px 16px 6px;text-align:center}
 @media(min-width:1024px){main{max-width:860px}}
 h1{margin:6px 0 2px;font-size:26px;background:linear-gradient(90deg,#25c7ff,#7b4dff,#ff2d55);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:#9aabc2;font-size:13px;margin:0 12px}
-main{max-width:640px;margin:0 auto;padding:14px 14px 190px}
+main{padding:16px 16px 96px;max-width:640px;margin:0 auto}
 .card{background:linear-gradient(135deg,#0b1d3a,#09172e 55%,#120f2e);border:1px solid #1d4e8a;border-radius:16px;padding:16px;margin:14px 0}
 .card h2{margin:0 0 6px;font-size:18px}.hint{color:#9aabc2;font-size:13px;margin:0 0 10px}
 textarea,input{width:100%;background:#0d192b;color:#e7edf7;border:1px solid #2a3d58;border-radius:10px;padding:12px;font-size:15px}
@@ -46,7 +46,7 @@ nav button.on{color:#25c7ff}
 section{display:none}section.on{display:block}
 .lang{display:flex;gap:8px;justify-content:center;margin-top:10px}
 .lang button{width:auto;padding:7px 16px;font-size:13px;margin:0}
-a{color:#25c7ff}footer{text-align:center;color:#64748b;font-size:12px;padding:0 16px 20px}
+a{color:#25c7ff}footer{position:static;text-align:center;color:#64748b;font-size:12px;padding:12px 12px 20px;padding-bottom:calc(64px + env(safe-area-inset-bottom));border-top:1px solid #26324d;background:#0f172acc}
 @media(min-width:700px){h1{font-size:32px}.card{padding:20px}}
 </style>
 </head>
@@ -57,7 +57,7 @@ a{color:#25c7ff}footer{text-align:center;color:#64748b;font-size:12px;padding:0 
 <p class="sub">🛡️ Security Suite — ScamShield • Website Scan • AI • SiteGuard<br>Free phone app by <b>Zohaib Anwar</b> · Ethical Hacking &amp; Networking Hub</p>
 <span class="pill">v6.3.1 · Free · No Play Store needed</span>
 <div class="lang"><button id="lang-en" class="ghost">English</button><button id="lang-ur" class="ghost">Roman Urdu</button></div>
-<button id="install" style="display:none;max-width:340px;margin:12px auto 0">📲 Install app on phone</button>
+<button id="installBtn" style="display:none;max-width:340px;margin:12px auto 0">📲 Install app on phone</button>
 </header>
 <main>
 <section id="tab-scam" class="on"><div class="card">
@@ -127,7 +127,7 @@ a{color:#25c7ff}footer{text-align:center;color:#64748b;font-size:12px;padding:0 
 <p class="hint" style="margin-top:10px;text-align:center">Direct contact: <a href="https://t.me/luffyempire77" target="_blank" rel="noopener">@luffyempire77</a></p>
 </div>
 </main>
-<footer>ShellHunt-Pro v6.3.1 · Defensive &amp; educational · <a href="../">Website</a> · <a href="https://github.com/zohaibanwar77/ShellHunt-Pro">GitHub</a><br>APK direct download coming later — this installable app is free, no Play Store needed.</footer>
+<footer><div class="credit">ShellHunt-Pro <span id="appVersion">v6.3.1</span></div><div class="legal"> · Defensive &amp; educational · <a href="../">Website</a> · <a href="https://github.com/zohaibanwar77/ShellHunt-Pro">GitHub</a><br>APK direct download coming later — this installable app is free, no Play Store needed.</div></footer>
 <nav>
 <button data-tab="scam" class="on">🛡️<br>ScamShield</button>
 <button data-tab="scan">🌐<br>Scan</button>
@@ -301,12 +301,12 @@ document.getElementById("hash-btn").onclick=async function(){
  out.textContent="📄 "+f.name+" ("+f.size+" bytes)\nSHA-256: "+hex+"\n→ Save this fingerprint; if it changes later, the file was modified.";};
 
 /* --- Install prompt + service worker --- */
-var deferred=null;
-window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;
- document.getElementById("install").style.display="block";});
-document.getElementById("install").style.display="block";
-document.getElementById("install").onclick=function(){
- if(deferred){deferred.prompt();deferred=null;}
+var deferredPrompt=null;
+window.addEventListener("appinstalled",function(){document.getElementById("installBtn").style.display="none";});if(window.matchMedia("(display-mode: standalone)").matches){document.getElementById("installBtn").style.display="none";}window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferredPrompt=e;
+ document.getElementById("installBtn").style.display="block";});
+document.getElementById("installBtn").style.display="block";
+document.getElementById("installBtn").onclick=function(){
+ if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}
  else alert(lang==="ur"?"Install: browser menu (⋮) kholo → 'Add to Home screen' dabao. iPhone: Share → Add to Home Screen.":"Install: open the browser menu (⋮) → 'Add to Home screen' / 'Install app'. iPhone: Share → Add to Home Screen.");};
 /* --- PWA auto-update: installed app updates itself, no reinstall --- */
 (function(){
