@@ -400,13 +400,25 @@ h2{text-shadow:0 0 26px rgba(32,200,255,.32)}
 </style>
 <noscript><style>.reveal{opacity:1!important;transform:none!important;filter:none!important}</style></noscript>
 <style>
-/* Glitch fix v2 2027-01-02: slide transform bilkul band, sirf halka fade
-   ek dafa. Replay toggle nahi, page khud upar-neechay nahi hoga. */
+/* Scroll slide RESTORED stable 2027-01-02 (Zohaib): slide wapas, lekin
+   transform+opacity ONLY, reveal sirf EK dafa (observer unobserve, replay
+   toggle nahi), koi blur/rotate/scale nahi (ghost/double-text wahi tha),
+   transform layout nahi hilata is liye page khud upar-neechay nahi hoga.
+   Terminal height reserved hai, overflow-anchor band hai. */
 html{overflow-anchor:none}
-.reveal,.reveal[data-slide="left"],.reveal[data-slide="right"],.reveal[data-slide="zoom"]{
-  transform:none;filter:none;opacity:0;transition:opacity .5s ease}
-.reveal.in{opacity:1;transform:none;filter:none;transition:opacity .55s ease var(--d,0ms)}
+html,body{overflow-x:clip}
+.reveal{opacity:0;filter:none;transform:translateY(36px);
+  transition:opacity .6s ease,transform .8s cubic-bezier(.16,1,.3,1)}
+.reveal[data-slide="left"]{transform:translateX(-44px) translateY(10px)}
+.reveal[data-slide="right"]{transform:translateX(44px) translateY(10px)}
+.reveal[data-slide="zoom"]{transform:translateY(28px)}
+.reveal.in{opacity:1;transform:none;filter:none;
+  transition:opacity .65s ease var(--d,0ms),transform .85s cubic-bezier(.16,1,.3,1) var(--d,0ms)}
 .reveal.in .card,.reveal.in .step{animation:none}
+@media(max-width:640px){
+  .reveal,.reveal[data-slide="left"],.reveal[data-slide="right"],.reveal[data-slide="zoom"]{
+    transform:translateY(24px)}
+  .reveal.in{transform:none}}
 @media(prefers-reduced-motion:reduce){.reveal{opacity:1!important;transform:none!important;transition:none!important}}
 </style>
 </head>
@@ -773,7 +785,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
         if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
       });
     }, {threshold: 0, rootMargin: "0px 0px -4% 0px"});
-    els.forEach(function(e){ io.observe(e); }); setTimeout(function(){ els.forEach(function(e){ e.classList.add("in"); }); }, 2500);
+    els.forEach(function(e){ io.observe(e); }); setTimeout(function(){ els.forEach(function(e){ if(e.getBoundingClientRect().top<window.innerHeight) e.classList.add("in"); }); }, 2500);
       }
 
   /* particle field — mouse-interactive, same as portfolio */
