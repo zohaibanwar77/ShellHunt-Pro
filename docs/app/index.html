@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ShellHunt-Pro App — ScamShield, Website Scan, AI</title>
+<meta name="description" content="Free ShellHunt-Pro phone app: check scam messages/links, scan websites, ask the AI assistant, SiteGuard alerts. By Zohaib Anwar.">
+<meta name="theme-color" content="#0b1e3f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,'Segoe UI',Arial,sans-serif;background:radial-gradient(900px 500px at 15% -10%,#123a7a,transparent),radial-gradient(800px 500px at 110% 10%,#5b1030,transparent),#050a18;color:#e7edf7;min-height:100vh}
+header{padding:22px 16px 6px;text-align:center}
+.logo-wrap{width:118px;height:118px;margin:0 auto;border-radius:34px;padding:5px;background:conic-gradient(from 210deg,#25c7ff,#7b4dff,#ff2d55,#25c7ff);box-shadow:0 0 42px rgba(37,199,255,.45),0 0 80px rgba(255,45,85,.25);animation:glow 3.2s ease-in-out infinite}
+.logo-wrap img{width:100%;height:100%;display:block;border-radius:29px}
+@keyframes glow{0%,100%{box-shadow:0 0 30px rgba(37,199,255,.35),0 0 60px rgba(255,45,85,.18)}50%{box-shadow:0 0 52px rgba(37,199,255,.6),0 0 96px rgba(255,45,85,.35)}}
+@media(prefers-reduced-motion:reduce){.logo-wrap{animation:none}}
+.pill{display:inline-block;margin-top:8px;padding:4px 12px;border:1px solid #1d7a5c;border-radius:999px;color:#19e39a;font-size:12px;font-weight:700;background:rgba(7,35,31,.7)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips button{width:auto;margin:0;padding:9px 13px;font-size:13px;background:#101c31;border:1px solid #2a4a73}
+.chips button:hover{border-color:#25c7ff}
+.discuss{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.discuss a{display:block;text-align:center;padding:14px 8px;border-radius:12px;font-weight:800;color:#fff;text-decoration:none}
+.discuss .wa{background:linear-gradient(135deg,#128c4a,#25d366)}
+.discuss .tg{background:linear-gradient(135deg,#1477b8,#2aabee)}
+@media(max-width:380px){.discuss{grid-template-columns:1fr}h1{font-size:23px}.logo-wrap{width:96px;height:96px}main{padding:10px 10px 96px}.card{padding:14px}}
+@media(min-width:700px){main{max-width:760px}.logo-wrap{width:138px;height:138px}nav button{font-size:14px}}
+@media(min-width:1024px){main{max-width:860px}}
+h1{margin:6px 0 2px;font-size:26px;background:linear-gradient(90deg,#25c7ff,#7b4dff,#ff2d55);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#9aabc2;font-size:13px;margin:0 12px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 96px}
+.card{background:linear-gradient(135deg,#0b1d3a,#09172e 55%,#120f2e);border:1px solid #1d4e8a;border-radius:16px;padding:16px;margin:14px 0}
+.card h2{margin:0 0 6px;font-size:18px}.hint{color:#9aabc2;font-size:13px;margin:0 0 10px}
+textarea,input{width:100%;background:#0d192b;color:#e7edf7;border:1px solid #2a3d58;border-radius:10px;padding:12px;font-size:15px}
+textarea{min-height:96px;resize:vertical}
+button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:11px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(90deg,#087fca,#5228b8);cursor:pointer}
+button:disabled{opacity:.55}.ghost{background:#101c31;border:1px solid #24405f}
+.result{margin-top:12px;font-size:14px;line-height:1.55;white-space:pre-wrap;word-break:break-word}
+.verdict{font-size:17px;font-weight:800;padding:10px 12px;border-radius:10px;margin-top:12px}
+.scam{background:#3a1220;border:1px solid #e8264a}.suspicious{background:#3a2a10;border:1px solid #ffa51f}
+.ok{background:#07231f;border:1px solid #0d7a5c}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:rgba(8,15,32,.96);border-top:1px solid #1c2b43;padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;border:0;color:#9aabc2;font-size:12px;padding:10px 2px;margin:0;border-radius:0}
+nav button.on{color:#25c7ff}
+section{display:none}section.on{display:block}
+.lang{display:flex;gap:8px;justify-content:center;margin-top:10px}
+.lang button{width:auto;padding:7px 16px;font-size:13px;margin:0}
+a{color:#25c7ff}footer{text-align:center;color:#64748b;font-size:12px;padding:0 16px 20px}
+@media(min-width:700px){h1{font-size:32px}.card{padding:20px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo-wrap"><img src="icon.svg" alt="ShellHunt-Pro logo"></div>
+<h1>ShellHunt-Pro</h1>
+<p class="sub">🛡️ Security Suite — ScamShield • Website Scan • AI • SiteGuard<br>Free phone app by <b>Zohaib Anwar</b> · Ethical Hacking &amp; Networking Hub</p>
+<span class="pill">v6.1.0 · Free · No Play Store needed</span>
+<div class="lang"><button id="lang-en" class="ghost">English</button><button id="lang-ur" class="ghost">Roman Urdu</button></div>
+<button id="install" style="display:none;max-width:340px;margin:12px auto 0">📲 Install app on phone</button>
+</header>
+<main>
+<section id="tab-scam" class="on"><div class="card">
+<h2>🛡️ ScamShield — scam hai ya real?</h2>
+<p class="hint" data-i="scamHint">Paste any WhatsApp/SMS message or link. OTP/PIN kabhi share mat karo.</p>
+<textarea id="scam-text" placeholder="Easypaisa account blocked, OTP bhejo http://…"></textarea>
+<button id="scam-btn">🔍 Check</button>
+<div id="scam-out"></div>
+</div></section>
+
+<section id="tab-scan"><div class="card">
+<h2>🌐 Website Scan</h2>
+<p class="hint" data-i="scanHint">Check any website: headers, TLS/SSL, domain expiry, scripts.</p>
+<input id="scan-url" inputmode="url" placeholder="example.com">
+<button id="scan-btn">Scan website</button>
+<div id="scan-out" class="result"></div>
+</div></section>
+
+<section id="tab-ai"><div class="card">
+<h2>🤖 AI Assistant</h2>
+<p class="hint" data-i="aiHint">Ask about scams, passwords, Wi-Fi, websites — simple jawab milega.</p>
+<input id="ai-q" placeholder="How do I protect my Easypaisa account?">
+<div class="chips" id="ai-chips">
+<button data-q="How do I protect my Easypaisa / JazzCash account from scam?">💳 Easypaisa scam se bachao</button>
+<button data-q="OTP mangne wala message scam hai ya real?">🔐 OTP wala message?</button>
+<button data-q="Strong password and 2FA kaise lagaoon?">🔑 Password + 2FA</button>
+<button data-q="Wi-Fi router secure kaise karoon?">📶 Wi-Fi secure</button>
+<button data-q="Phishing link kaise pehchanoon?">🎣 Phishing link</button>
+<button data-q="Website hack ho jaye to kya karoon?">🚨 Website hack ho gaya</button>
+</div>
+<button id="ai-btn">Ask</button>
+<div id="ai-out" class="result"></div>
+</div></section>
+
+<section id="tab-guard"><div class="card">
+<h2>🛰️ SiteGuard Alerts</h2>
+<p class="hint" data-i="guardHint">Save your website — check uptime, SSL and domain expiry any time.</p>
+<input id="guard-url" inputmode="url" placeholder="yourwebsite.com">
+<button id="guard-btn">Check now + save</button>
+<div id="guard-out" class="result"></div>
+</div></section>
+<div class="card"><h2>💬 Discuss / Sawal poochho</h2>
+<p class="hint">Community se connect karo — sawal, feedback aur course info ke liye.</p>
+<div class="discuss">
+<a class="wa" href="https://whatsapp.com/channel/0029VbEXpgODTkJww0M76i2w" target="_blank" rel="noopener">💬 WhatsApp Channel</a>
+<a class="tg" href="https://t.me/ethicalhackingnetworkinghub" target="_blank" rel="noopener">✈️ Telegram Channel</a>
+</div>
+<p class="hint" style="margin-top:10px;text-align:center">Direct contact: <a href="https://t.me/luffyempire77" target="_blank" rel="noopener">@luffyempire77</a></p>
+</div>
+</main>
+<footer>ShellHunt-Pro v6.1.0 · Defensive &amp; educational · <a href="../">Website</a> · <a href="https://github.com/zohaibanwar77/ShellHunt-Pro">GitHub</a><br>APK direct download coming later — this installable app is free, no Play Store needed.</footer>
+<nav>
+<button data-tab="scam" class="on">🛡️<br>ScamShield</button>
+<button data-tab="scan">🌐<br>Scan</button>
+<button data-tab="ai">🤖<br>AI</button>
+<button data-tab="guard">🛰️<br>SiteGuard</button>
+</nav>
+<script>
+"use strict";
+var API="https://zohaib-anwar-backend.onrender.com";
+var lang=localStorage.getItem("sh-lang")||"en";
+function esc(v){return String(v==null?"":v).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];});}
+document.querySelectorAll("nav button").forEach(function(b){b.onclick=function(){
+ document.querySelectorAll("nav button").forEach(function(x){x.classList.remove("on");});
+ document.querySelectorAll("section").forEach(function(x){x.classList.remove("on");});
+ b.classList.add("on");document.getElementById("tab-"+b.dataset.tab).classList.add("on");};});
+function setLang(l){lang=l;localStorage.setItem("sh-lang",l);}
+document.getElementById("lang-en").onclick=function(){setLang("en");};
+document.getElementById("lang-ur").onclick=function(){setLang("ur");};
+
+/* --- ScamShield (mirrors desktop shellhunt/suite.py rules) --- */
+var BRANDS={easypaisa:"easypaisa.com.pk",jazzcash:"jazzcash.com.pk",meezan:"meezanbank.com",hbl:"hbl.com",ubl:"ubldigital.com",mcb:"mcb.com.pk",fbr:"fbr.gov.pk",nadra:"nadra.gov.pk",paypal:"paypal.com",binance:"binance.com",whatsapp:"whatsapp.com",facebook:"facebook.com",instagram:"instagram.com",google:"google.com",microsoft:"microsoft.com",amazon:"amazon.com",netflix:"netflix.com"};
+var PHRASES=[[/\botp\b|one[- ]time (?:password|code)|verification code/i,30,"OTP/code mang raha hai — bank/wallet kabhi nahi mangta.","Asks for OTP/code — banks/wallets never ask."],
+[/account (?:will be |is )?(?:blocked|suspended|closed|frozen)|band ho jaye|block ho jaye/i,25,"Account band ki dhamki de kar daraya ja raha hai.","Threatens account blocking to create panic."],
+[/you (?:have )?won|prize|lottery|inaam|free (?:iphone|gift|money)/i,25,"Inaam/muft paisay ka lalach — classic scam.","Prize/free-money lure — classic scam."],
+[/urgent|immediately|within \d+ (?:hours?|minutes?)|foran|abhi (?:click|karo|bhejo)/i,15,"Jaldi macha raha hai taake socho mat.","False urgency so you act without thinking."],
+[/send (?:money|payment|rs\.?|pkr)|paisay bhejo|payment karo|advance (?:fee|payment)/i,25,"Paisay/advance fee mang raha hai.","Asks you to send money / advance fee."],
+[/pin (?:code|number)?\b|cvv|card number|password (?:batao|share|send)/i,30,"PIN/CVV/password mang raha hai — kabhi share mat karo.","Asks for PIN/CVV/password — never share."],
+[/verify your (?:account|identity)|account verify|kyc (?:update|verify)/i,15,"Jhooti verification — sirf official app mein check karo.","Fake verification — use the official app only."],
+[/double your money|guaranteed profit|paisa double/i,25,"Paisa double ka jhoota wada hai.","Money-doubling / guaranteed-profit promise."],
+[/click (?:here|the link)|link par click/i,10,"Link par click karne par zor de raha hai.","Pushes you to click a link."]];
+function scamCheck(text){
+ var score=0,reasons=[],ur=lang==="ur";
+ PHRASES.forEach(function(p){if(p[0].test(text)){score+=p[1];reasons.push(ur?p[2]:p[3]);}});
+ (text.match(/https?:\/\/[^\s<>"')]+|www\.[^\s<>"')]+/gi)||[]).slice(0,5).forEach(function(u){
+  var host="";try{host=new URL(/^https?:\/\//i.test(u)?u:"http://"+u).hostname.toLowerCase();}catch(e){}
+  if(/^\d+\.\d+\.\d+\.\d+$/.test(host)){score+=35;reasons.push(ur?"Link raw IP hai, company naam nahi.":"Link uses a raw IP, not a company name.");}
+  if(["bit.ly","tinyurl.com","t.co","rb.gy","cutt.ly"].indexOf(host)>=0){score+=20;reasons.push(ur?"Chhota link asal jagah chhupa raha hai.":"Shortened link hides the destination.");}
+  if(host.indexOf("xn--")>=0){score+=30;reasons.push(ur?"Punycode domain — brand ki nakal ho sakti hai.":"Punycode domain can imitate a brand.");}
+  if(/\.(xyz|top|click|buzz|work|loan|win|gq|ml|cf|tk|zip|mov)$/.test(host)){score+=15;reasons.push(ur?"Domain ka ajeeb ending scam sites mein aam hai.":"Unusual domain ending used by scam sites.");}
+  if(!/^https:\/\//i.test(u)){score+=10;reasons.push(ur?"Link HTTPS nahi — OTP/password mat dalo.":"Link is not HTTPS — never enter OTP/password.");}
+  var flat=host.replace(/[-.]/g,"");
+  Object.keys(BRANDS).forEach(function(b){if(flat.indexOf(b)>=0&&host!==BRANDS[b]&&!host.endsWith("."+BRANDS[b])){score+=40;reasons.push((ur?"Ye ":"Imitates ")+b+(ur?" ki nakal hai, asal site ":" but real site is ")+BRANDS[b]+" — fake!");}});
+ });
+ score=Math.min(100,score);
+ var verdict=score>=50?"scam":score>=25?"suspicious":"ok";
+ var head=ur?{scam:"🚨 Ye SCAM lag raha hai — click mat karo, OTP/PIN mat do!",suspicious:"⚠️ Mashkook hai — official app se confirm karo.",ok:"✅ Wazeh scam nishani nahi mili — phir bhi OTP/PIN kabhi share mat karo."}[verdict]
+           :{scam:"🚨 This looks like a SCAM — do not click, never share OTP/PIN!",suspicious:"⚠️ Suspicious — confirm in the official app first.",ok:"✅ No clear scam signs — still never share OTP/PIN."}[verdict];
+ return{score:score,verdict:verdict,head:head,reasons:reasons};
+}
+document.getElementById("scam-btn").onclick=function(){
+ var t=document.getElementById("scam-text").value.trim(),out=document.getElementById("scam-out");
+ if(!t){out.innerHTML='<div class="result">Pehle message ya link paste karo.</div>';return;}
+ var r=scamCheck(t);
+ out.innerHTML='<div class="verdict '+(r.verdict==="ok"?"ok":r.verdict)+'">'+esc(r.head)+"<br>Score: "+r.score+"/100</div>"+
+  '<div class="result">'+r.reasons.map(function(x){return"• "+esc(x);}).join("\n")+
+  "\n→ "+(lang==="ur"?"OTP/PIN/CVV kisi ko mat do. Link click mat karo, official app khud kholo. Number block + report karo."
+                     :"Never share OTP/PIN/CVV. Don't click — open the official app yourself. Block + report the sender.")+"</div>";
+};
+
+/* --- Website scan + SiteGuard via free backend --- */
+async function apiScan(url){
+ var r=await fetch(API+"/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:url})});
+ var d=await r.json().catch(function(){return{};});
+ if(!r.ok)throw new Error(d.detail||"Scan failed — server waking up, try again in a minute.");
+ return d;
+}
+function scanSummary(d){
+ var s=d.summary||{},lines=["Report: "+(d.final_url||d.url),
+  "HTTP "+d.status+(d.server?" · "+d.server:"")];
+ if(d.tls)lines.push("🔒 SSL expires "+d.tls.expires+" ("+d.tls.days_left+" days left)");
+ if(d.domain)lines.push("📅 Domain expires "+d.domain.expires+" ("+d.domain.days_left+" days left)");
+ lines.push("Critical "+(s.critical||0)+" · High "+(s.high||0)+" · Medium "+(s.medium||0)+" · Low "+(s.low||0));
+ (d.findings||[]).slice(0,8).forEach(function(f){
+  lines.push("\n["+f.severity+"] "+f.title+"\n🔥 "+(f.impact||f.why||"")+"\n🛡️ "+(f.defense||f.fix||""));});
+ if(!(d.findings||[]).length)lines.push("\n✅ No findings — headers/TLS/scripts looked clean.");
+ return lines.join("\n");
+}
+document.getElementById("scan-btn").onclick=async function(){
+ var btn=this,out=document.getElementById("scan-out"),url=document.getElementById("scan-url").value.trim();
+ if(!url){out.textContent="Website URL likho.";return;}
+ btn.disabled=true;out.textContent="🛡️ Scanning… free server wake hone mein 1 minute lag sakta hai.";
+ try{out.textContent=scanSummary(await apiScan(url));}
+ catch(e){out.textContent="⚠️ "+e.message;}
+ btn.disabled=false;
+};
+document.getElementById("guard-btn").onclick=async function(){
+ var btn=this,out=document.getElementById("guard-out"),url=document.getElementById("guard-url").value.trim();
+ if(!url){out.textContent="Apni website URL likho.";return;}
+ localStorage.setItem("sh-guard-url",url);
+ btn.disabled=true;out.textContent="🛰️ SiteGuard checking uptime + SSL + domain…";
+ try{var d=await apiScan(url),alerts=[];
+  if(d.tls&&d.tls.days_left<=14)alerts.push("🚨 SSL sirf "+d.tls.days_left+" din baqi — renew karo!");
+  if(d.domain&&d.domain.days_left<=30)alerts.push("🚨 Domain "+d.domain.days_left+" din mein expire — renew karo!");
+  out.textContent=(alerts.length?alerts.join("\n")+"\n\n":"✅ Site UP hai, SSL/domain theek hai.\n\n")+scanSummary(d);}
+ catch(e){out.textContent="🚨 Site DOWN ya unreachable: "+e.message;}
+ btn.disabled=false;
+};
+var saved=localStorage.getItem("sh-guard-url");
+if(saved)document.getElementById("guard-url").value=saved;
+
+/* --- AI assistant (offline smart answers) --- */
+var AI=[[/(otp|pin|easypaisa|jazzcash|bank|wallet)/i,"OTP/PIN kabhi kisi ko mat do — bank, Easypaisa, JazzCash kabhi call/message par nahi mangta. Account lock ka message aye to link click mat karo, official app khud kholo ya helpline par khud call karo. 2FA on rakho."],
+[/(password|2fa|two.factor)/i,"Har account ka alag lamba password rakho (12+ characters), password manager use karo, aur 2FA (authenticator app) har jagah on karo."],
+[/(wifi|wi-fi|router)/i,"Router ka admin password change karo, WPA2/WPA3 rakho, WPS off karo, firmware update rakho. Ajnabi devices dikhen to Wi-Fi password change kar do."],
+[/(phishing|link|scam|fraud)/i,"Link check karne ke liye ScamShield tab mein paste karo. Brand naam ki spelling, domain ending aur HTTPS dekho. Shaq ho to official app/website khud type karke kholo."],
+[/(website|wordpress|site).*(hack|secure|protect)/i,"WordPress/plugins update rakho, strong admin password + 2FA, roz backup, aur ShellHunt-Pro se scan karo. SSL aur domain expiry SiteGuard tab se check karo."],
+[/(virus|malware|hack ho gaya)/i,"Internet disconnect karo, passwords dusray device se change karo, ShellHunt-Pro scan chalao, aur backup se restore karo. OTP/PIN kisi ko mat batao."]];
+document.querySelectorAll("#ai-chips button").forEach(function(b){
+ b.onclick=function(){document.getElementById("ai-q").value=b.dataset.q;
+  document.getElementById("ai-btn").click();};});
+document.getElementById("ai-btn").onclick=function(){
+ var q=document.getElementById("ai-q").value,out=document.getElementById("ai-out");
+ for(var i=0;i<AI.length;i++)if(AI[i][0].test(q)){out.textContent="🤖 "+AI[i][1];return;}
+ out.textContent="🤖 "+(lang==="ur"?"Sawal samajh gaya. Asaan usool: OTP/PIN kabhi share mat karo, link ScamShield mein check karo, har account par 2FA on rakho, aur shaq ho to official app khud kholo. Mazeed tafseel desktop ShellHunt-Pro AI bubble mein milegi."
+ :"Simple rules: never share OTP/PIN, check links in ScamShield, turn on 2FA everywhere, and open official apps yourself when unsure. The desktop ShellHunt-Pro AI bubble gives scan-aware detail.");
+};
+
+/* --- Install prompt + service worker --- */
+var deferred=null;
+window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;
+ document.getElementById("install").style.display="block";});
+document.getElementById("install").style.display="block";
+document.getElementById("install").onclick=function(){
+ if(deferred){deferred.prompt();deferred=null;}
+ else alert("Install: browser menu (⋮) kholo → 'Add to Home screen' / 'Install app' dabao. iPhone: Share → Add to Home Screen.");};
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+</script>
+</body>
+</html>

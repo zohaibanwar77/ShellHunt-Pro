@@ -135,10 +135,10 @@ class InAppUpdateTests(unittest.TestCase):
         self.assertIn("UsePreviousTasks=yes", iss)
 
     def test_version_parity_576(self):
-        self.assertEqual(__version__, "6.0.4")
+        self.assertEqual(__version__, "6.1.0")
         iss = (ROOT / "installer" / "ShellHunt.iss").read_text(
             encoding="utf-8")
-        self.assertIn('#define AppVersion "6.0.4"', iss)
+        self.assertIn('#define AppVersion "6.1.0"', iss)
 
 
 if __name__ == "__main__":
