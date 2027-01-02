@@ -174,3 +174,9 @@ ENTRIES = [
         "source": "https://nvd.nist.gov/vuln/detail/cve-2021-25036",
     },
 ]
+
+
+def export_db() -> dict:
+    """JSON-serialisable DB for the signed rules feed (auto-fresh)."""
+    return {"version": DB_VERSION, "curated": DB_CURATED,
+            "entries": ENTRIES}

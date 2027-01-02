@@ -15,6 +15,14 @@
       "url": "https://raw.githubusercontent.com/zohaibanwar77/ShellHunt-Pro/main/rules.json",
       "sha256": "b04f393425ee7c7335df46c3a9883311f93067b6a5a7626d001405d29a4d688d",
       "size": 6118
+    },
+    {
+      "name": "wp-vuln-db.json",
+      "version": "2027.01.02",
+      "url": "https://raw.githubusercontent.com/zohaibanwar77/ShellHunt-Pro/main/docs/wp-vuln-db.json",
+      "sha256": "01a5205b7aaa263b57150579a3ae444adc0087d2e0d2ee0aa34f427c37e23354",
+      "size": 7931
     }
-  ]
+  ],
+  "manifest_sha256": "d571c40702a48bb5170d5f452dd7a6dd531b9401348035d2febcc49c9bbba509"
 }

@@ -16,10 +16,23 @@ SOURCES = [
     ("signatures.json", ROOT / "shellhunt" / "signatures.json",
      f"{RAW}/shellhunt/signatures.json"),
     ("rules.json", ROOT / "rules.json", f"{RAW}/rules.json"),
+    ("wp-vuln-db.json", ROOT / "docs" / "wp-vuln-db.json",
+     f"{RAW}/docs/wp-vuln-db.json"),
 ]
 
 
+def export_wp_db() -> None:
+    """Write docs/wp-vuln-db.json from the curated DB (auto-fresh feed)."""
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from shellhunt.wp_vuln_db import export_db
+    out = ROOT / "docs" / "wp-vuln-db.json"
+    out.write_text(json.dumps(export_db(), indent=2) + "\n",
+                   encoding="utf-8")
+
+
 def main() -> int:
+    export_wp_db()
     files = []
     for name, path, url in SOURCES:
         data = path.read_bytes()
@@ -29,8 +42,11 @@ def main() -> int:
         files.append({"name": name, "version": version, "url": url,
                       "sha256": hashlib.sha256(data).hexdigest(),
                       "size": len(data)})
+    canonical = json.dumps(files, sort_keys=True,
+                           separators=(",", ":")).encode()
     manifest = {"feed_version": date.today().isoformat(),
-                "generated": date.today().isoformat(), "files": files}
+                "generated": date.today().isoformat(), "files": files,
+                "manifest_sha256": hashlib.sha256(canonical).hexdigest()}
     out = ROOT / "docs" / "rules-feed.json"
     out.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
     print(f"wrote {out}")

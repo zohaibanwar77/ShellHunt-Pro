@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ShellHunt-Pro Agency Dashboard — many sites, one board</title>
+<meta name="description" content="Free agency dashboard: add client websites and check them all from one board, worst first. By Zohaib Anwar.">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Arial,sans-serif;background:#08101e;color:#e8f1fc}
+main{max-width:880px;margin:0 auto;padding:24px 16px 80px}
+h1{font-size:30px;margin:8px 0}.sub{color:#9aabc2}
+.card{background:#101c31;border:1px solid #24405f;border-radius:14px;padding:16px;margin:14px 0}
+input,button{font:inherit;border-radius:10px;padding:11px 14px}
+input{background:#0b1626;color:#e8f1fc;border:1px solid #24405f;width:100%}
+button{background:linear-gradient(90deg,#087fca,#7b2ff7);color:#fff;border:0;cursor:pointer;font-weight:700}
+.row{display:grid;grid-template-columns:1fr 2fr auto;gap:8px}
+@media(max-width:640px){.row{grid-template-columns:1fr}}
+.site{display:flex;justify-content:space-between;gap:10px;padding:12px 4px;border-bottom:1px solid #1d3352;flex-wrap:wrap}
+.ok{color:#08d69b}.warning{color:#ffb020}.critical{color:#ff4d6d}
+a{color:#4cc3ff}.note{color:#9aabc2;font-size:14px}
+</style></head><body><main>
+<p><a href="./">← ShellHunt-Pro</a> · <a href="app/">Phone app</a></p>
+<h1>🏢 Agency Dashboard</h1>
+<p class="sub">Many client sites, one board — worst first. Sites are saved
+only in this browser (localStorage), nothing is uploaded.</p>
+<div class="card"><div class="row">
+<input id="name" placeholder="Client name" aria-label="Client name">
+<input id="url" placeholder="https://client-site.com" aria-label="Site URL">
+<button id="add">Add site</button></div>
+<p><button id="check">Check all sites</button></p>
+<p class="note">Browser check = reachability + response time. For full
+uptime + SSL + domain-expiry alerts use SiteGuard in the
+<a href="app/">phone app</a> or the desktop suite
+(<code>shellhunt --agency sites.json</code>).</p></div>
+<div class="card" id="board"><p class="sub">No sites yet — add your first client site above.</p></div>
+<p class="note">Need a hacked site cleaned? Website Hack Cleanup Service —
+price on request after assessment, contact before paying:
+<a href="https://zohaibanwar77.github.io/#cleanup">zohaibanwar77.github.io</a> ·
+<a href="https://t.me/luffyempire77">Telegram @luffyempire77</a></p>
+</main><script>
+const KEY='shellhunt-agency-sites';
+const load=()=>{try{return JSON.parse(localStorage.getItem(KEY))||[]}catch(e){return[]}};
+const save=s=>localStorage.setItem(KEY,JSON.stringify(s));
+let sites=load();
+function render(){
+  const board=document.getElementById('board');
+  if(!sites.length){board.innerHTML='<p class="sub">No sites yet — add your first client site above.</p>';return;}
+  const rank={critical:0,warning:1,ok:2,unknown:3};
+  const rows=[...sites].sort((a,b)=>(rank[a.level]??3)-(rank[b.level]??3));
+  board.innerHTML=rows.map(s=>`<div class="site"><span><b>${s.name}</b><br><a href="${s.url}">${s.url}</a></span>
+  <span class="${s.level||''}">${s.status||'not checked yet'}</span>
+  <button data-del="${s.url}">Remove</button></div>`).join('');
+  board.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{sites=sites.filter(s=>s.url!==b.dataset.del);save(sites);render();});
+}
+document.getElementById('add').onclick=()=>{
+  let url=document.getElementById('url').value.trim();
+  const name=document.getElementById('name').value.trim()||url;
+  if(!url)return; if(!/^https?:\/\//i.test(url))url='https://'+url;
+  if(!sites.some(s=>s.url===url))sites.push({name,url});
+  save(sites);render();
+};
+document.getElementById('check').onclick=async()=>{
+  for(const s of sites){
+    const t0=performance.now();
+    try{await fetch(s.url,{mode:'no-cors',cache:'no-store'});
+      const ms=Math.round(performance.now()-t0);
+      s.level=ms>4000?'warning':'ok';s.status=(ms>4000?'⚠️ slow ':'✅ up ')+ms+' ms';
+    }catch(e){s.level='critical';s.status='🚨 unreachable';}
+    render();
+  }
+  save(sites);
+};
+render();
+</script></body></html>

@@ -1,5 +1,17 @@
 # Changelog
 
+## v6.3.0 — Pro-level 1-10 (trust, real-time, agency)
+- Microsoft Store: MSIX assets generated (StoreLogo, Square44/150/310, Wide310x150, SplashScreen), listing v6.3.0, prep check passes; Partner Center account + name reservation remain the maintainer step (Microsoft signs Store packages, no SmartScreen warning for Store installs).
+- WordPress vuln DB auto-fresh: `wp-vuln-db.json` now travels in the signed rules feed and is preferred over the bundled DB after SHA-256 verification.
+- False-positive corpus CI: 16 clean real-world patterns (validated upload, prepared statements, safe DOM, frameworks) must never score >= 30; fixed a validated-upload false positive (variable allow-list) the corpus exposed, 72 -> 22, malicious upload still 72.
+- Real-time on-write watch: CLI `--watch-realtime`, GUI Real-time Watch tab — changed script files scanned immediately with alerts.
+- Persistence audit: CLI `--persistence-audit`, GUI Persistence tab — cron/systemd/startup/.htaccess auto-prepend backdoors, read-only, damage/attacks/defend/benefit.
+- Signed rules feed + SBOM: manifest integrity digest (`manifest_sha256`) verified before applying updates; CycloneDX SBOM at `docs/sbom.cdx.json` (`scripts/make_sbom.py`).
+- Agency dashboard: GUI Agency tab, CLI `--agency sites.json`, web board `docs/agency.html` — many client sites, worst first.
+- Independent benchmark prep: protocol `docs/INDEPENDENT_BENCHMARK.md` + `scripts/independent_benchmark.py` for reviewer-supplied corpora (no invented numbers).
+- Search Console prep complete (sitemap/robots/canonical/JSON-LD; submit needs maintainer Google login) and Hack Cleanup Service price-on-request page (no invented price).
+- GUI + installer parity v6.3.0, 364 tests passing.
+
 ## Unreleased — detection benchmark + gap fixes
 - Detection benchmark (`scripts/benchmark.py`): labelled synthetic inert corpus (39 malicious-like + 36 clean), honest recall/precision/false-positive/speed numbers, public page `docs/benchmark.html` + raw `docs/benchmark-results.json`, limitations stated. First run: 82.0% recall, 1 false positive; after fixes below: 100% recall, 0 false positives at score >= 30 on this synthetic corpus (not an independent real-world evaluation).
 - Fixes the benchmark exposed: ASPX `Process.Start` + `Request[...]` and Python `pickle.loads(request.data)` were undetected; PHP backtick execution and `eval(curl_exec(...))` scored too low; ASP `Eval(Request(...))`, JS `eval(location.hash)` and external `document.write` script injection were weak; `.jsx`/`.tsx`/`.html`/`.htm` were not scanned. All now detected at Suspicious or above.

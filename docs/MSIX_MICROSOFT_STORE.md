@@ -1,4 +1,4 @@
-# MSIX / Microsoft Store preparation (v6.2.0)
+# MSIX / Microsoft Store preparation (v6.3.0)
 
 Status: **prep files ready, not yet submitted.** Nothing here claims
 the app is in the Store. The goal is a trusted-publisher Windows
@@ -29,10 +29,7 @@ SignPath signing is approved (see `docs/CODE_SIGNING.md` and
    identity, copy *Package/Identity/Name*, *Package/Identity/Publisher*
    and *Publisher display name* into `packaging/msix/AppxManifest.xml`,
    replacing the `REPLACE_WITH_PARTNER_CENTER_*` placeholders.
-4. **Generate assets** — export the brand mark
-   (`assets/shellhunt-pro-mark.svg`, same artwork as
-   `scripts/make_icon.py`) at the sizes listed in
-   `store-listing.json` (`assets_needed`) into `packaging/msix/Assets/`.
+4. **Assets — done (v6.3.0):** `packaging/msix/Assets/` contains StoreLogo, Square44x44, Square150x150, Square310x310, Wide310x150 and SplashScreen generated from the brand icon. Re-export only if branding changes.
 5. **Build the package** — from the same PyInstaller output the Inno
    installer uses (`dist/ShellHunt/`), with the Windows SDK tools:
    `makeappx pack /d <staging-dir> /p ShellHunt-Pro.msix`, where the

@@ -20,6 +20,34 @@ from pathlib import Path
 
 from .wp_vuln_db import DB_CURATED, DB_VERSION, ENTRIES
 
+
+def load_db(base=None):
+    """Return (version, curated, entries, source).
+
+    Prefers the SHA-256-verified auto-updated copy installed by the
+    rules feed (~/.shellhunt/wp-vuln-db.json) so the vulnerability
+    database stays fresh without a full app update; falls back to the
+    bundled curated DB on any problem. Data only, never executed.
+    """
+    import json as _json
+    from pathlib import Path as _Path
+    candidate = (_Path(base) if base else _Path.home() / ".shellhunt") / "wp-vuln-db.json"
+    try:
+        data = _json.loads(candidate.read_text(encoding="utf-8"))
+        entries = data["entries"]
+        if not isinstance(entries, list) or not entries:
+            raise ValueError("empty db")
+        for entry in entries:
+            if not all(k in entry for k in
+                       ("kind", "slug", "cve", "severity", "fixed_in",
+                        "source")):
+                raise ValueError("bad entry")
+        return (str(data.get("version", DB_VERSION)),
+                str(data.get("curated", DB_CURATED)), entries,
+                "auto-updated feed")
+    except Exception:
+        return DB_VERSION, DB_CURATED, ENTRIES, "bundled"
+
 _SEVERITY_RANK = {"critical": 0, "high": 1, "medium": 2, "low": 3}
 _PRERELEASE = {"dev": 0, "alpha": 1, "a": 1, "beta": 2, "b": 2,
                "rc": 3, "pre": 3, "preview": 3}
@@ -108,12 +136,12 @@ def validate_db(entries=None) -> list[str]:
 
 
 def match_component(kind: str, slug: str, version, name: str = "",
-                    path: str = "") -> list[dict]:
+                    path: str = "", entries=None) -> list[dict]:
     """Match one installed component against the curated DB."""
     findings = []
     if not version or parse_version(version) is None:
         return findings
-    for entry in ENTRIES:
+    for entry in (ENTRIES if entries is None else entries):
         if entry["kind"] != kind or entry["slug"] != slug:
             continue
         if not version_in_range(version, entry["affected_from"],
@@ -147,42 +175,43 @@ def match_component(kind: str, slug: str, version, name: str = "",
     return findings
 
 
-def scan_wordpress_vulns(root) -> dict:
+def scan_wordpress_vulns(root, base=None) -> dict:
     """Inventory *root* and match core/plugins/themes against the DB."""
     from .wordpress import detect_wordpress_version
     from .wordpress_deep import _PLUGIN_HEADER, _THEME_HEADER, _inventory
 
+    db_version, db_curated, entries, db_source = load_db(base)
     root = Path(root)
     content = root / "wp-content"
     core_version = detect_wordpress_version(root)
     if core_version is None and not content.is_dir():
         return {"status": "not_wordpress", "core_version": None,
                 "plugins": [], "themes": [], "findings": [],
-                "db_version": DB_VERSION, "db_curated": DB_CURATED,
-                "entries_checked": len(ENTRIES)}
+                "db_version": db_version, "db_curated": db_curated,
+                "db_source": db_source, "entries_checked": len(entries)}
     plugins = _inventory(content / "plugins", _PLUGIN_HEADER, ())
     themes = _inventory(content / "themes", _THEME_HEADER, ("style.css",))
     findings = []
     if core_version:
         findings += match_component("core", "wordpress", core_version,
                                     "WordPress core",
-                                    "wp-includes/version.php")
+                                    "wp-includes/version.php", entries)
     for item in plugins:
         findings += match_component("plugin", item["slug"], item["version"],
                                     item["name"],
-                                    f"wp-content/plugins/{item['slug']}")
+                                    f"wp-content/plugins/{item['slug']}", entries)
     for item in themes:
         findings += match_component("theme", item["slug"], item["version"],
                                     item["name"],
-                                    f"wp-content/themes/{item['slug']}")
+                                    f"wp-content/themes/{item['slug']}", entries)
     findings.sort(key=lambda f: (_SEVERITY_RANK.get(f["severity"], 9),
                                  f["slug"], f["cve"]))
     unknown = [i["slug"] for i in plugins + themes if not i["version"]]
     return {"status": "ok", "core_version": core_version,
             "plugins": plugins, "themes": themes, "findings": findings,
             "unknown_version": unknown,
-            "db_version": DB_VERSION, "db_curated": DB_CURATED,
-            "entries_checked": len(ENTRIES)}
+            "db_version": db_version, "db_curated": db_curated,
+            "db_source": db_source, "entries_checked": len(entries)}
 
 
 def format_wp_vuln_text(result: dict, language: str = "en") -> str:

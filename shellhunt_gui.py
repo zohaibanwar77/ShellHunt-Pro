@@ -1635,7 +1635,8 @@ class ShellHuntWindow(QMainWindow):
         sub = QLabel("All-in-one suite: ScamShield message/link check, "
                      "SecretLeak (inside File Scanner), SiteGuard watch "
                      "(Monitor page), Log Analyzer, Backup + ransomware "
-                     "canary, Network Doctor. Free-first, Urdu/English "
+                     "canary, real-time watch, persistence audit, agency dashboard, "
+                     "Network Doctor. Free-first, Urdu/English "
                      "follows Settings language.")
         sub.setObjectName("Muted"); sub.setWordWrap(True); layout.addWidget(sub)
         tabs = QTabWidget(); self.suite_tabs = tabs
@@ -1733,6 +1734,66 @@ class ShellHuntWindow(QMainWindow):
         self.wp_vuln_result.setStyleSheet("font-size:14px;padding:10px;")
         wp_box.addWidget(self.wp_vuln_result, 1)
         tabs.addTab(wp_panel, "🧩 WP Vulns")
+
+        # Real-time Watch tab (v6.3.0)
+        watch_panel, watch_box = self._suite_panel(
+            "👁️ Real-time Watch — on-write alerts",
+            "Select a website folder and watch it for 60 seconds: every "
+            "created or changed script file is scanned immediately and "
+            "alerted here, instead of waiting for the next scan.")
+        watch_row = QHBoxLayout(); watch_row.setSpacing(8)
+        self.watch_folder = QLineEdit()
+        self.watch_folder.setPlaceholderText("Website folder to watch…")
+        watch_row.addWidget(self.watch_folder, 1)
+        wb = QPushButton("Browse…")
+        wb.clicked.connect(lambda: self._suite_browse_into(self.watch_folder))
+        watch_row.addWidget(wb)
+        watch_btn = QPushButton("👁️ Watch 60 seconds")
+        watch_btn.setObjectName("Primary")
+        watch_btn.clicked.connect(self._suite_watch); watch_row.addWidget(watch_btn)
+        watch_box.addLayout(watch_row)
+        self.watch_result = QTextBrowser(); self.watch_result.setMinimumHeight(220)
+        self.watch_result.setStyleSheet("font-size:14px;padding:10px;")
+        watch_box.addWidget(self.watch_result, 1)
+        tabs.addTab(watch_panel, "👁️ Real-time Watch")
+        # Persistence Audit tab (v6.3.0)
+        pers_panel, pers_box = self._suite_panel(
+            "🪤 Persistence Audit — backdoors that survive a restart",
+            "Read-only check of cron, systemd, startup files and web-root "
+            ".htaccess handlers. Optional: select the website folder too.")
+        pers_row = QHBoxLayout(); pers_row.setSpacing(8)
+        self.pers_folder = QLineEdit()
+        self.pers_folder.setPlaceholderText("Website folder (optional)…")
+        pers_row.addWidget(self.pers_folder, 1)
+        pb = QPushButton("Browse…")
+        pb.clicked.connect(lambda: self._suite_browse_into(self.pers_folder))
+        pers_row.addWidget(pb)
+        pers_btn = QPushButton("🪤 Run persistence audit")
+        pers_btn.setObjectName("Primary")
+        pers_btn.clicked.connect(self._suite_persistence); pers_row.addWidget(pers_btn)
+        pers_box.addLayout(pers_row)
+        self.pers_result = QTextBrowser(); self.pers_result.setMinimumHeight(220)
+        self.pers_result.setStyleSheet("font-size:14px;padding:10px;")
+        pers_box.addWidget(self.pers_result, 1)
+        tabs.addTab(pers_panel, "🪤 Persistence")
+        # Agency Dashboard tab (v6.3.0)
+        agency_panel, agency_box = self._suite_panel(
+            "🏢 Agency Dashboard — many sites, one board",
+            "One client website per line (name | https://site). Every site "
+            "gets a SiteGuard uptime/SSL/domain check, worst first.")
+        self.agency_input = QPlainTextEdit()
+        self.agency_input.setPlaceholderText(
+            "Client Shop | https://example.com\nBlog | https://example.org")
+        self.agency_input.setMinimumHeight(90)
+        agency_box.addWidget(self.agency_input)
+        agency_btn = QPushButton("🏢 Check all sites")
+        agency_btn.setObjectName("Primary")
+        agency_btn.clicked.connect(self._suite_agency)
+        agency_box.addWidget(agency_btn)
+        self.agency_result = QTextBrowser(); self.agency_result.setMinimumHeight(200)
+        self.agency_result.setStyleSheet("font-size:14px;padding:10px;")
+        agency_box.addWidget(self.agency_result, 1)
+        tabs.addTab(agency_panel, "🏢 Agency")
         # Network Doctor tab
         net_panel, net_box = self._suite_panel(
             "🩺 Network Doctor",
@@ -1873,6 +1934,60 @@ class ShellHuntWindow(QMainWindow):
         def done(text):
             self.wp_vuln_result.setPlainText(text)
         self._run_background(work, done)
+
+
+    def _suite_browse_into(self, field):
+        path = QFileDialog.getExistingDirectory(self, "Select folder")
+        if path:
+            field.setText(path)
+
+    def _suite_watch(self):
+        folder = self.watch_folder.text().strip()
+        if not folder:
+            self.watch_result.setPlainText("Select a folder to watch first.")
+            return
+        self.watch_result.setPlainText(
+            "Watching for 60 seconds — changed script files will be "
+            "scanned and alerted immediately…")
+        language = self.language
+        def work():
+            from shellhunt.watch import format_watch_text, watch_realtime
+            events = watch_realtime(folder, seconds=60, interval=1.0)
+            return format_watch_text(events, language)
+        self._run_background(work, self.watch_result.setPlainText)
+
+    def _suite_persistence(self):
+        folder = self.pers_folder.text().strip() or None
+        self.pers_result.setPlainText("Auditing persistence locations…")
+        language = self.language
+        def work():
+            from shellhunt.persistence import (audit_persistence,
+                                               format_persistence_text)
+            return format_persistence_text(
+                audit_persistence(web_root=folder), language)
+        self._run_background(work, self.pers_result.setPlainText)
+
+    def _suite_agency(self):
+        sites = []
+        for line in self.agency_input.toPlainText().splitlines():
+            line = line.strip()
+            if not line:
+                continue
+            if "|" in line:
+                name, url = [part.strip() for part in line.split("|", 1)]
+            else:
+                name, url = line, line
+            sites.append({"name": name, "url": url})
+        if not sites:
+            self.agency_result.setPlainText(
+                "Add one client site per line first.")
+            return
+        self.agency_result.setPlainText(f"Checking {len(sites)} site(s)…")
+        language = self.language
+        def work():
+            from shellhunt.agency import agency_report, format_agency_text
+            return format_agency_text(agency_report(sites), language)
+        self._run_background(work, self.agency_result.setPlainText)
 
     def _suite_network(self):
         try:

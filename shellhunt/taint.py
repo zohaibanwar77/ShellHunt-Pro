@@ -209,7 +209,8 @@ def _detect_language(text: str, filename: str = "") -> str:
 _UPLOAD_VALIDATION = re.compile(
     r"\bin_array\s*\([^)]*(?:pathinfo|PATHINFO_EXTENSION|extension)"
     r"|\b(?:mime_content_type|getimagesize|finfo_file|wp_check_filetype)\s*\("
-    r"|\bin_array\s*\(\s*\$\w+\s*,\s*\[\s*['\"]",
+    r"|\bin_array\s*\(\s*\$\w+\s*,\s*\[\s*['\"]"
+    r"|PATHINFO_EXTENSION[\s\S]{0,400}?\bin_array\s*\(\s*\$\w+\s*,\s*\$\w+",
     re.I)
 
 

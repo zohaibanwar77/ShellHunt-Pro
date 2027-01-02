@@ -6,7 +6,7 @@ ShellHunt-Pro keeps its detection data fresh without a full app update:
   GitHub) lists each data file with its **version, HTTPS URL, size and
   SHA-256**.
 - **Files:** `signatures.json` (signature/hash database) and
-  `rules.json` (detection weights/patterns). Data only — nothing
+  `rules.json` (detection weights/patterns) and `wp-vuln-db.json` (WordPress vulnerability database, auto-fresh). Data only — nothing
   downloaded is ever executed.
 - **Verification:** a file is applied only when the downloaded bytes
   hash to the manifest SHA-256 and parse as a JSON object. Writes are
@@ -29,3 +29,5 @@ ShellHunt-Pro keeps its detection data fresh without a full app update:
    with fresh SHA-256 pins.
 4. Commit all three files together. Installed copies pick the update up
    on their next daily check — no new release needed.
+
+The manifest carries a `manifest_sha256` integrity digest over the file list; the app verifies it before applying anything, so a tampered manifest is rejected whole. A CycloneDX SBOM (`docs/sbom.cdx.json`, regenerate with `scripts/make_sbom.py`) lists components and data-file hashes for supply-chain review.
