@@ -4,11 +4,11 @@
 
 **Defensive multi-language web shell scanner (PHP, ASP/ASPX, JSP, Node.js, Python, PowerShell, Ruby, Go) — static security analysis for Windows, Linux and macOS.**
 
-ShellHunt-Pro is a free, open-source defensive security tool that recursively inspects supported files for suspicious indicators, with a Windows desktop GUI (English/Urdu), a CLI with CI `--fail-on` exit codes, PDF/HTML/JSON/TXT/SARIF reports, signature database with verified auto-update, and optional quarantine with restore. Scanning is read-only: scanned content is read as data and never executed; files are only moved if you explicitly run quarantine.
+ShellHunt-Pro is a free, open-source defensive security tool that recursively inspects supported files for suspicious indicators, with a Windows & Linux/Kali desktop GUI (English/Urdu), a CLI with CI `--fail-on` exit codes, PDF/HTML/JSON/TXT/SARIF reports, signature database with verified auto-update, and optional quarantine with restore. Scanning is read-only: scanned content is read as data and never executed; files are only moved if you explicitly run quarantine.
 
 🌐 **Website:** https://zohaibanwar77.github.io/ShellHunt-Pro/
 
-[![Download](https://img.shields.io/badge/Download-v6.3.0%20Windows%20Installer-blue?logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.0/ShellHunt-Setup-6.3.0-Windows-x64.exe)
+[![Download](https://img.shields.io/badge/Download-v6.3.1%20Windows%20Installer-blue?logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.1/ShellHunt-Setup-6.3.1-Windows-x64.exe)
 [![Latest Release](https://img.shields.io/github/v/release/zohaibanwar77/ShellHunt-Pro?label=release&color=2563eb)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/zohaibanwar77/ShellHunt-Pro/total?color=16a34a)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases)
 [![Stars](https://img.shields.io/github/stars/zohaibanwar77/ShellHunt-Pro?style=social)](https://github.com/zohaibanwar77/ShellHunt-Pro/stargazers)
@@ -16,14 +16,15 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 [![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
 [![Tests](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml/badge.svg)](https://github.com/zohaibanwar77/ShellHunt-Pro/actions/workflows/tests.yml)
 
-> **Current version: v6.3.0** — the latest published release, with the Windows installer on the
-> [v6.3.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.0)
-> (**364 tests passing**). Only the latest release and the previous two versions are kept on the
+> **Current version: v6.3.1** — the latest published release, with the Windows installer on the
+> [v6.3.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.1)
+> (**371 tests passing**). Only the latest release and the previous two versions are kept on the
 > [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases).
 > Full version history: [CHANGELOG.md](CHANGELOG.md).
 
-## Current release — v6.3.0 highlights
+## Current release — v6.3.1 highlights
 - **Pro-level 1-10:** Microsoft Store MSIX assets ready, WordPress vuln DB auto-fresh via the signed rules feed, false-positive clean corpus in CI, **Real-time Watch** (on-write scan + alert), **Persistence Audit** (cron/systemd/startup/.htaccess backdoors), signed feed manifest + CycloneDX SBOM, **Agency Dashboard** (many sites, worst first), independent benchmark protocol, Search Console prep, Hack Cleanup Service (price on request).
+- **Linux/Kali GUI:** `bash install-linux.sh` creates a **ShellHunt-Pro desktop icon + app-menu entry** and opens the GUI when it finishes — no command line needed after install. Later, just click the icon (or run `shellhunt-gui`, or `python3 shellhunt.py --gui`).
 - CLI: `--watch-realtime`, `--persistence-audit`, `--agency sites.json`. Web agency board: https://zohaibanwar77.github.io/ShellHunt-Pro/agency.html
 
 - **🧩 WordPress vulnerability matching (NEW):** installed core,
@@ -77,7 +78,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - **Fix inside the tool:** remove injected lines with your permission
   only, verified backup + manifest first, one-click undo (`--fix`).
 - **Complete Urdu** interface strings, GUI + installer parity,
-  364 tests passing. Backend + frontend scanning stays ultra strong:
+  371 tests passing. Backend + frontend scanning stays ultra strong:
   AST/taint, YARA-style rules, deobfuscation, frontend URL/JS scan,
   card reports (damage / attacks / defend / benefit), in-app update.
 
@@ -105,7 +106,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - Plus the responsive GUI/installer layout for any screen/DPI, and
   also included: command palette, themes, quarantine,
   signature database, AST + taint, YARA-style rules, deobfuscation,
-  WordPress checks, PDF/SARIF reports. 364 tests passing.
+  WordPress checks, PDF/SARIF reports. 371 tests passing.
 
 ## Features
 
@@ -129,17 +130,17 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - Allowlist suppression by relative path or SHA-256, and CI exit codes with `--fail-on`.
 - Read-only scanning; files are never executed, and only moved on explicit quarantine.
 
-## Download ShellHunt Desktop (v6.3.0)
+## Download ShellHunt Desktop (v6.3.1)
 
-**Windows users:** download [`ShellHunt-Setup-6.3.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.0/ShellHunt-Setup-6.3.0-Windows-x64.exe) from the [v6.3.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.0), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
+**Windows users:** download [`ShellHunt-Setup-6.3.1-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.1/ShellHunt-Setup-6.3.1-Windows-x64.exe) from the [v6.3.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.1), or visit the [professional Download page](DOWNLOAD.md). Download the `.exe` asset from the release Assets section; source-code ZIPs and Actions artifacts are not the installed application.
 
 [![Get Windows Installer](https://img.shields.io/badge/Get%20Windows%20Installer-GitHub%20Releases-2563eb?style=for-the-badge&logo=windows)](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/latest)
 
 ## Desktop preview
 
-![ShellHunt-Pro v6.3.0 dashboard — populated sample scan, backend + frontend findings](docs/images/shellhunt-dashboard-v6.3.0.svg)
+![ShellHunt-Pro v6.3.1 dashboard — populated sample scan, backend + frontend findings](docs/images/shellhunt-dashboard-v6.3.1.svg)
 
-*ShellHunt-Pro v6.3.0 dashboard preview with a populated sample scan
+*ShellHunt-Pro v6.3.1 dashboard preview with a populated sample scan
 (sample data shown for illustration): backend web-shell findings and frontend
 URL/JS findings together, with every finding explained — damage, attacks,
 defense, benefit. The Windows installer EXE bundles the identical GUI source,
@@ -159,7 +160,7 @@ Use a 64-bit Python installation where available. On Windows, install Python fro
 
 ## Quick installation — Windows
 
-**Recommended — Windows installer:** Download [`ShellHunt-Setup-6.3.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.0/ShellHunt-Setup-6.3.0-Windows-x64.exe) from the [v6.3.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.0). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
+**Recommended — Windows installer:** Download [`ShellHunt-Setup-6.3.1-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.1/ShellHunt-Setup-6.3.1-Windows-x64.exe) from the [v6.3.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.1). Run the setup wizard; it installs for the current user, adds a Start Menu entry, offers an optional Desktop shortcut, and registers an uninstaller. The bundled desktop application does not require a separate Python installation.
 
 **Run from source instead:**
 1. Download or clone this repository and extract it to a normal folder, for example `C:\Tools\ShellHunt-Pro`.
@@ -193,6 +194,13 @@ To update a Linux/Kali source install later: `git pull` in the
 ShellHunt-Pro folder, then restart — in-app update never downloads the
 Windows installer on Linux. For CLI-only use, skip PySide6 entirely:
 `python3 shellhunt.py --help` (standard library only).
+
+The installer creates a **ShellHunt-Pro desktop icon + app-menu entry**
+and opens the GUI when it finishes — no command line needed after
+install. Later, just click the icon (or run `shellhunt-gui`, or
+`python3 shellhunt.py --gui`). Note: on Kali/Debian, pip is
+"externally managed" — use `install-linux.sh` (it creates a venv)
+instead of a system-wide `pip install`.
 
 
 

@@ -604,8 +604,8 @@ html,body{overflow-x:clip}
       </article>
       <article class="card">
         <div class="icon"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 9h18M7 21h10M12 17v4"/></svg></div>
-        <h3>Windows Desktop GUI</h3>
-        <p>Neon Security Overview with Quick Scan, a full Scan Report panel — verdict, complete statistics, top findings — risk charts and per-file evidence.</p>
+        <h3>Windows &amp; Linux Desktop GUI</h3>
+        <p>Neon Security Overview with Quick Scan, a full Scan Report panel — verdict, complete statistics, top findings — risk charts and per-file evidence. On Linux/Kali, <code>bash install-linux.sh</code> creates a desktop icon and opens the GUI — no command line after install.</p>
       </article>
       <article class="card">
         <div class="icon"><svg viewBox="0 0 24 24"><path d="M4 17l6-5-6-5M12 19h8"/></svg></div>
@@ -643,15 +643,15 @@ html,body{overflow-x:clip}
   <section id="cli" class="reveal">
     <p class="eyebrow">Command line</p>
     <h2>CLI usage</h2>
-    <p class="lead">Install from source with <code>pip install .</code> for the <code>shellhunt</code> console command, or <code>pip install ".[gui]"</code> for the desktop interface.</p>
+    <p class="lead">Linux/Kali GUI install: <code>sudo apt install -y git python3 python3-venv python3-pip libegl1 libgl1 libxkbcommon-x11-0 libxcb-cursor0</code>, then <code>git clone https://github.com/zohaibanwar77/ShellHunt-Pro.git &amp;&amp; cd ShellHunt-Pro &amp;&amp; bash install-linux.sh</code> — creates a desktop icon and opens the GUI automatically — after that, just click the icon. CLI examples:</p>
     <pre class="cli"><span class="cm"># Scan a web root and write reports</span>
-python shellhunt.py /path/to/webroot --out report
+python3 shellhunt.py --root /path/to/webroot --out report
 
 <span class="cm"># Fail CI on Medium/High findings, with SARIF export</span>
-python shellhunt.py /path/to/webroot --out report --sarif --fail-on medium
+python3 shellhunt.py --root /path/to/webroot --out report --sarif --fail-on medium
 
 <span class="cm"># Suppress known-good files with an allowlist</span>
-python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre>
+python3 shellhunt.py --root /path/to/webroot --out report --allowlist allowlist.txt</pre>
   </section>
 
   <section id="faq" class="reveal">
@@ -663,7 +663,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     </details>
     <details>
       <summary>How do I scan my website for web shells?</summary>
-      <div class="ans">Download the Windows installer, open ShellHunt Desktop, choose the folder containing your website files on the Overview Quick Scan panel, and press <strong>Start Scan</strong>. Review the Scan Report and Findings, then export a report. On Linux/macOS or in CI, use the CLI shown above.</div>
+      <div class="ans">Download the Windows installer — or on Linux/Kali run <code>bash install-linux.sh</code> once and click the ShellHunt-Pro desktop icon — open ShellHunt Desktop, choose the folder containing your website files on the Overview Quick Scan panel, and press <strong>Start Scan</strong>. Review the Scan Report and Findings, then export a report. In CI, use the CLI shown above.</div>
     </details>
     <details>
       <summary>Is ShellHunt-Pro free and open source?</summary>
@@ -671,7 +671,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     </details>
     <details>
       <summary>Does it support Windows?</summary>
-      <div class="ans">Yes — v6.3.1 ships a Windows 10/11 x64 installer with the full desktop GUI. The CLI also runs on Linux and macOS with Python 3.10+. The Windows EXE bundles the identical desktop GUI source, so the installed interface always matches the source GUI.</div>
+      <div class="ans">Yes — v6.3.1 ships a Windows 10/11 x64 installer with the full desktop GUI, and Linux/Kali gets the full GUI too via <code>bash install-linux.sh</code> (desktop icon, GUI opens automatically, no command line after install). The CLI also runs on macOS with Python 3.10+. The Windows EXE bundles the identical desktop GUI source, so the installed interface always matches the source GUI.</div>
     </details>
     <details>
       <summary>Does it execute or delete suspicious files?</summary>
@@ -705,6 +705,7 @@ python shellhunt.py /path/to/webroot --out report --allowlist allowlist.txt</pre
     <p class="eyebrow">Download</p>
     <h2>Get ShellHunt-Pro v6.3.1</h2>
     <p>Windows installer with the full neon desktop GUI — Quick Scan, full Scan Report, risk charts and findings evidence. Free and open source under the MIT license.</p>
+    <p><strong>Linux/Kali:</strong> <code>git clone https://github.com/zohaibanwar77/ShellHunt-Pro.git &amp;&amp; cd ShellHunt-Pro &amp;&amp; bash install-linux.sh</code> — desktop icon + GUI opens automatically, no command line after install.</p>
     <div class="cta">
       <a class="btn btn-primary" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.1/ShellHunt-Setup-6.3.1-Windows-x64.exe">⬇ ShellHunt-Setup-6.3.1-Windows-x64.exe</a>
       <a class="btn btn-ghost" href="https://github.com/zohaibanwar77/ShellHunt-Pro/releases">All releases</a>

@@ -8,8 +8,8 @@
 - Internet access for first-time GUI dependency installation.
 
 ## Windows — recommended installer
-1. Download [`ShellHunt-Setup-6.3.0-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.0/ShellHunt-Setup-6.3.0-Windows-x64.exe) from the [v6.3.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.0).
-2. Optionally verify the SHA-256 checksum published with the v6.3.0 release assets.
+1. Download [`ShellHunt-Setup-6.3.1-Windows-x64.exe`](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/download/v6.3.1/ShellHunt-Setup-6.3.1-Windows-x64.exe) from the [v6.3.1 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.3.1).
+2. Optionally verify the SHA-256 checksum published with the v6.3.1 release assets.
 3. Run the installer and follow the setup wizard. It installs for the current user, creates a Start Menu entry, and offers an optional Desktop shortcut.
 4. Launch **ShellHunt Desktop** from the Start Menu or Desktop. The bundled application does not require a separate Python installation.
 5. To uninstall, open **Windows Settings → Apps → Installed apps**.
@@ -52,7 +52,7 @@ ShellHunt-Pro folder, then restart — in-app update never downloads the
 Windows installer on Linux. For CLI-only use, skip PySide6 entirely:
 `python3 shellhunt.py --help` (standard library only).
 
-The installer creates a **ShellHunt-Pro desktop icon + app-menu entry** and opens the GUI when it finishes — no command line needed after install. Later, just click the icon (or run `shellhunt-gui`, or `python shellhunt.py --gui`).
+The installer creates a **ShellHunt-Pro desktop icon + app-menu entry** and opens the GUI when it finishes — no command line needed after install. Later, just click the icon (or run `shellhunt-gui`, or `python3 shellhunt.py --gui`).
 
 ## CLI-only installation
 No third-party packages are required:
