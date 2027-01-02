@@ -24,12 +24,13 @@ header{padding:22px 16px 6px;text-align:center}
 .discuss a{display:block;text-align:center;padding:14px 8px;border-radius:12px;font-weight:800;color:#fff;text-decoration:none}
 .discuss .wa{background:linear-gradient(135deg,#128c4a,#25d366)}
 .discuss .tg{background:linear-gradient(135deg,#1477b8,#2aabee)}
-@media(max-width:380px){.discuss{grid-template-columns:1fr}h1{font-size:23px}.logo-wrap{width:96px;height:96px}main{padding:10px 10px 96px}.card{padding:14px}}
+@media(max-width:480px){.logo-wrap{width:84px;height:84px;border-radius:26px}header{padding-top:14px}h1{font-size:24px}}
+@media(max-width:380px){.discuss{grid-template-columns:1fr}main{padding:10px}.card{padding:14px}}
 @media(min-width:700px){main{max-width:760px}.logo-wrap{width:138px;height:138px}nav button{font-size:14px}}
 @media(min-width:1024px){main{max-width:860px}}
 h1{margin:6px 0 2px;font-size:26px;background:linear-gradient(90deg,#25c7ff,#7b4dff,#ff2d55);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{color:#9aabc2;font-size:13px;margin:0 12px}
-main{max-width:640px;margin:0 auto;padding:14px 14px 190px}
+main{max-width:640px;margin:0 auto;padding:14px 14px 24px}
 .card{background:linear-gradient(135deg,#0b1d3a,#09172e 55%,#120f2e);border:1px solid #1d4e8a;border-radius:16px;padding:16px;margin:14px 0}
 .card h2{margin:0 0 6px;font-size:18px}.hint{color:#9aabc2;font-size:13px;margin:0 0 10px}
 textarea,input{width:100%;background:#0d192b;color:#e7edf7;border:1px solid #2a3d58;border-radius:10px;padding:12px;font-size:15px}
@@ -46,7 +47,7 @@ nav button.on{color:#25c7ff}
 section{display:none}section.on{display:block}
 .lang{display:flex;gap:8px;justify-content:center;margin-top:10px}
 .lang button{width:auto;padding:7px 16px;font-size:13px;margin:0}
-a{color:#25c7ff}footer{text-align:center;color:#64748b;font-size:12px;padding:0 16px 20px}
+a{color:#25c7ff}footer{text-align:center;color:#64748b;font-size:12px;padding:0 16px calc(110px + env(safe-area-inset-bottom))}
 @media(min-width:700px){h1{font-size:32px}.card{padding:20px}}
 </style>
 </head>
@@ -57,27 +58,27 @@ a{color:#25c7ff}footer{text-align:center;color:#64748b;font-size:12px;padding:0 
 <p class="sub">🛡️ Security Suite — ScamShield • Website Scan • AI • SiteGuard<br>Free phone app by <b>Zohaib Anwar</b> · Ethical Hacking &amp; Networking Hub</p>
 <span class="pill">v6.3.0 · Free · No Play Store needed</span>
 <div class="lang"><button id="lang-en" class="ghost">English</button><button id="lang-ur" class="ghost">Roman Urdu</button></div>
-<button id="install" style="display:none;max-width:340px;margin:12px auto 0">📲 Install app on phone</button>
+<button id="install" style="display:none;max-width:340px;margin:12px auto 0">📲 Install app on phone</button><p id="install-help" class="hint" style="display:none;max-width:420px;margin:8px auto 0"></p>
 </header>
 <main>
 <section id="tab-scam" class="on"><div class="card">
 <h2 data-i="scamTitle">🛡️ ScamShield — scam or real?</h2>
 <p class="hint" data-i="scamHint">Paste any WhatsApp/SMS message or link. Never share OTP/PIN.</p>
 <textarea id="scam-text" placeholder="Easypaisa account blocked, send OTP http://…"></textarea>
-<button id="scam-btn">🔍 Check</button>
+<button id="scam-btn" data-i="scamBtn">🔍 Check</button>
 <div id="scam-out"></div>
 </div></section>
 
 <section id="tab-scan"><div class="card">
-<h2>🌐 Website Scan</h2>
+<h2 data-i="scanTitle">🌐 Website Scan</h2>
 <p class="hint" data-i="scanHint">Check any website: headers, TLS/SSL, domain expiry, scripts.</p>
 <input id="scan-url" inputmode="url" placeholder="example.com">
-<button id="scan-btn">Scan website</button>
+<button id="scan-btn" data-i="scanBtn">Scan website</button>
 <div id="scan-out" class="result"></div>
 </div></section>
 
 <section id="tab-ai"><div class="card">
-<h2>🤖 AI Assistant</h2>
+<h2 data-i="aiTitle">🤖 AI Assistant</h2>
 <p class="hint" data-i="aiHint">Ask about scams, passwords, Wi-Fi, websites — get a simple direct answer.</p>
 <input id="ai-q" placeholder="How do I protect my Easypaisa account?">
 <div class="chips" id="ai-chips">
@@ -88,15 +89,15 @@ a{color:#25c7ff}footer{text-align:center;color:#64748b;font-size:12px;padding:0 
 <button data-q="How do I spot a phishing link?">🎣 Phishing link</button>
 <button data-q="What if my website gets hacked?">🚨 Website hacked</button>
 </div>
-<button id="ai-btn">Ask</button>
+<button id="ai-btn" data-i="aiBtn">Ask</button>
 <div id="ai-out" class="result"></div>
 </div></section>
 
 <section id="tab-guard"><div class="card">
-<h2>🛰️ SiteGuard Alerts</h2>
+<h2 data-i="guardTitle">🛰️ SiteGuard Check</h2>
 <p class="hint" data-i="guardHint">Save your website — check uptime, SSL and domain expiry any time.</p>
 <input id="guard-url" inputmode="url" placeholder="yourwebsite.com">
-<button id="guard-btn">Check now + save</button>
+<button id="guard-btn" data-i="guardBtn">Check now + save</button>
 <div id="guard-out" class="result"></div>
 </div></section>
 <section id="tab-tools">
@@ -144,11 +145,12 @@ document.querySelectorAll("nav button").forEach(function(b){b.onclick=function()
  document.querySelectorAll("nav button").forEach(function(x){x.classList.remove("on");});
  document.querySelectorAll("section").forEach(function(x){x.classList.remove("on");});
  b.classList.add("on");document.getElementById("tab-"+b.dataset.tab).classList.add("on");};});
-var I18N={en:{scamTitle:"🛡️ ScamShield — scam or real?",scamHint:"Paste any WhatsApp/SMS message or link. Never share OTP/PIN.",scanHint:"Check any website: headers, TLS/SSL, domain expiry, scripts.",aiHint:"Ask about scams, passwords, Wi-Fi, websites — get a simple direct answer.",guardHint:"Save your website — check uptime, SSL and domain expiry any time.",discussTitle:"💬 Discuss / Ask a question"},
-ur:{scamTitle:"🛡️ ScamShield — scam hai ya real?",scamHint:"WhatsApp/SMS message ya link paste karo. OTP/PIN kabhi share mat karo.",scanHint:"Koi bhi website check karo: headers, SSL, domain expiry, scripts.",aiHint:"Scam, password, Wi-Fi, website — sawal poochho, asaan jawab milega.",guardHint:"Apni website save karo — uptime, SSL, domain expiry kabhi bhi check karo.",discussTitle:"💬 Discuss / Sawal poochho"}};
+var I18N={en:{scamTitle:"🛡️ ScamShield — scam or real?",scamHint:"Paste any WhatsApp/SMS message or link. Never share OTP/PIN.",scanHint:"Check any website: headers, TLS/SSL, domain expiry, scripts.",aiHint:"Ask about scams, passwords, Wi-Fi, websites — get a simple direct answer.",guardHint:"Save your website — check uptime, SSL and domain expiry any time you open this tab.",discussTitle:"💬 Discuss / Ask a question",scamBtn:"🔍 Check",scanTitle:"🌐 Website Scan",scanBtn:"Scan website",aiTitle:"🤖 AI Assistant",aiBtn:"Ask",guardTitle:"🛰️ SiteGuard Check",guardBtn:"Check now + save"},
+ur:{scamTitle:"🛡️ ScamShield — scam hai ya real?",scamHint:"WhatsApp/SMS message ya link paste karo. OTP/PIN kabhi share mat karo.",scanHint:"Koi bhi website check karo: headers, SSL, domain expiry, scripts.",aiHint:"Scam, password, Wi-Fi, website — sawal poochho, asaan jawab milega.",guardHint:"Apni website save karo — jab ye tab kholo, uptime, SSL, domain expiry check ho jayega.",discussTitle:"💬 Discuss / Sawal poochho",scamBtn:"🔍 Check karo",scanTitle:"🌐 Website Scan",scanBtn:"Website scan karo",aiTitle:"🤖 AI Assistant",aiBtn:"Poochho",guardTitle:"🛰️ SiteGuard Check",guardBtn:"Abhi check + save karo"}};
 function setLang(l){lang=l;localStorage.setItem("sh-lang",l);document.documentElement.lang=l==="ur"?"ur":"en";
  document.querySelectorAll("[data-i]").forEach(function(el){var v=(I18N[l]||I18N.en)[el.dataset.i];if(v)el.textContent=v;});
- document.getElementById("lang-en").style.borderColor=l==="en"?"#25c7ff":"";document.getElementById("lang-ur").style.borderColor=l==="ur"?"#25c7ff":"";}
+ document.getElementById("lang-en").style.borderColor=l==="en"?"#25c7ff":"";document.getElementById("lang-ur").style.borderColor=l==="ur"?"#25c7ff":"";if(window.__shAiSetLang)window.__shAiSetLang(l);}
+window.__shMainSetLang=setLang;
 document.getElementById("lang-en").onclick=function(){setLang("en");};
 document.getElementById("lang-ur").onclick=function(){setLang("ur");};
 setLang(lang);
@@ -163,17 +165,18 @@ var PHRASES=[[/\botp\b|one[- ]time (?:password|code)|verification code/i,30,"OTP
 [/pin (?:code|number)?\b|cvv|card number|password (?:batao|share|send)/i,30,"PIN/CVV/password mang raha hai — kabhi share mat karo.","Asks for PIN/CVV/password — never share."],
 [/verify your (?:account|identity)|account verify|kyc (?:update|verify)/i,15,"Jhooti verification — sirf official app mein check karo.","Fake verification — use the official app only."],
 [/double your money|guaranteed profit|paisa double/i,25,"Paisa double ka jhoota wada hai.","Money-doubling / guaranteed-profit promise."],
+[/(?:parcel|package|delivery).{0,40}(?:held|fee|pay|customs)|customs fee|delivery fee/i,20,"Parcel/delivery fee ka bahana aam scam hai.","Parcel/delivery-fee story is a common scam."],
 [/click (?:here|the link)|link par click/i,10,"Link par click karne par zor de raha hai.","Pushes you to click a link."]];
 function scamCheck(text){
  var score=0,reasons=[],ur=lang==="ur";
  PHRASES.forEach(function(p){if(p[0].test(text)){score+=p[1];reasons.push(ur?p[2]:p[3]);}});
- (text.match(/https?:\/\/[^\s<>"')]+|www\.[^\s<>"')]+/gi)||[]).slice(0,5).forEach(function(u){
+ (text.match(/https?:\/\/[^\s<>"')]+|www\.[^\s<>"')]+|\b(?:[a-z0-9-]+\.)+(?:com|net|org|pk|xyz|top|click|buzz|work|loan|win|gq|ml|cf|tk|zip|mov|info|site|online|live|app|io|co|ly|me|gl|gd|cc|sh)(?:\/[^\s<>"')]+)?/gi)||[]).slice(0,5).forEach(function(u){
   var host="";try{host=new URL(/^https?:\/\//i.test(u)?u:"http://"+u).hostname.toLowerCase();}catch(e){}
   if(/^\d+\.\d+\.\d+\.\d+$/.test(host)){score+=35;reasons.push(ur?"Link raw IP hai, company naam nahi.":"Link uses a raw IP, not a company name.");}
   if(["bit.ly","tinyurl.com","t.co","rb.gy","cutt.ly"].indexOf(host)>=0){score+=20;reasons.push(ur?"Chhota link asal jagah chhupa raha hai.":"Shortened link hides the destination.");}
   if(host.indexOf("xn--")>=0){score+=30;reasons.push(ur?"Punycode domain — brand ki nakal ho sakti hai.":"Punycode domain can imitate a brand.");}
   if(/\.(xyz|top|click|buzz|work|loan|win|gq|ml|cf|tk|zip|mov)$/.test(host)){score+=15;reasons.push(ur?"Domain ka ajeeb ending scam sites mein aam hai.":"Unusual domain ending used by scam sites.");}
-  if(!/^https:\/\//i.test(u)){score+=10;reasons.push(ur?"Link HTTPS nahi — OTP/password mat dalo.":"Link is not HTTPS — never enter OTP/password.");}
+  if(/^http:\/\//i.test(u)){score+=10;reasons.push(ur?"Link HTTPS nahi — OTP/password mat dalo.":"Link is not HTTPS — never enter OTP/password.");}
   var flat=host.replace(/[-.]/g,"");
   Object.keys(BRANDS).forEach(function(b){if(flat.indexOf(b)>=0&&host!==BRANDS[b]&&!host.endsWith("."+BRANDS[b])){score+=40;reasons.push((ur?"Ye ":"Imitates ")+b+(ur?" ki nakal hai, asal site ":" but real site is ")+BRANDS[b]+" — fake!");}});
  });
@@ -195,10 +198,17 @@ document.getElementById("scam-btn").onclick=function(){
 
 /* --- Website scan + SiteGuard via free backend --- */
 async function apiScan(url){
- var r=await fetch(API+"/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:url})});
- var d=await r.json().catch(function(){return{};});
- if(!r.ok)throw new Error(d.detail||"Scan failed — server waking up, try again in a minute.");
- return d;
+ var ctl=("AbortController" in window)?new AbortController():null;
+ var timer=ctl?setTimeout(function(){ctl.abort();},75000):null;
+ try{
+  var r=await fetch(API+"/api/scan",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({url:url}),signal:ctl?ctl.signal:undefined});
+  var d=await r.json().catch(function(){return{};});
+  if(!r.ok)throw new Error(typeof d.detail==="string"?d.detail:"Scan failed — server waking up, try again in a minute.");
+  return d;
+ }catch(e){
+  if(e&&e.name==="AbortError")throw new Error(lang==="ur"?"Server jawab nahi de raha — 1 minute baad phir try karo.":"Server is not responding — try again in a minute.");
+  throw e;
+ }finally{if(timer)clearTimeout(timer);}
 }
 function scanSummary(d){
  var s=d.summary||{},lines=["Report: "+(d.final_url||d.url),
@@ -240,13 +250,19 @@ var AI={en:[[/(otp|pin|easypaisa|jazzcash|bank|wallet)/i,"Never share OTP/PIN �
 [/(wifi|wi-fi|router)/i,"Change the router admin password, use WPA2/WPA3, turn WPS off, keep firmware updated. If unknown devices appear, change the Wi-Fi password."],
 [/(phishing|link|scam|fraud)/i,"Paste the link in the ScamShield tab to check it. Look at brand spelling, domain ending and HTTPS. If unsure, type the official app/website yourself."],
 [/(website|wordpress|site).*(hack|secure|protect)/i,"Keep WordPress/plugins updated, strong admin password + 2FA, daily backups, and scan with ShellHunt-Pro. Check SSL and domain expiry in the SiteGuard tab."],
-[/(virus|malware|hacked)/i,"Disconnect from the internet, change passwords from another device, run a ShellHunt-Pro scan, and restore from backup. Never share OTP/PIN."]],
+[/(virus|malware|hacked|phone hack)/i,"Disconnect from the internet, change passwords from another device, run a ShellHunt-Pro scan, and restore from backup. Never share OTP/PIN."],
+[/(ccna|course|class|fees|price)/i,"CCNA Complete Course: Week 1-5, 15 classes, 29+ hours, $50 (live PKR rate on the portfolio). Enroll via the Telegram channel below."],
+[/(shellhunt|tool|download|install)/i,"ShellHunt-Pro is a free security suite: website/file scan, ScamShield, SecretLeak, SiteGuard, Log Analyzer, Backup, Network Doctor and AI. Download free from GitHub (footer link); this phone app is already installed in your browser."],
+[/(subnet|ip address|networking|vlan|ospf)/i,"Networking basics: IP address identifies a device, subnet mask splits network/host parts, VLAN separates traffic logically, OSPF shares routes between routers. Full easy-Urdu lessons are on the HackNet Hub TikTok/YouTube and in the CCNA course."]],
 ur:[[/(otp|pin|easypaisa|jazzcash|bank|wallet)/i,"OTP/PIN kabhi kisi ko mat do — bank, Easypaisa, JazzCash kabhi call/message par nahi mangta. Account lock ka message aye to link click mat karo, official app khud kholo. 2FA on rakho."],
 [/(password|2fa|two.factor)/i,"Har account ka alag lamba password rakho (12+), password manager use karo, 2FA har jagah on karo."],
 [/(wifi|wi-fi|router)/i,"Router admin password change karo, WPA2/WPA3 rakho, WPS off, firmware update. Ajnabi device dikhe to Wi-Fi password change kar do."],
 [/(phishing|link|scam|fraud)/i,"Link ScamShield tab mein paste karke check karo. Brand spelling, domain ending aur HTTPS dekho."],
 [/(website|wordpress|site).*(hack|secure|protect)/i,"WordPress/plugins update, strong password + 2FA, roz backup, ShellHunt-Pro scan. SSL/domain SiteGuard tab se check karo."],
-[/(virus|malware|hack ho gaya)/i,"Internet disconnect karo, dusray device se passwords change karo, ShellHunt-Pro scan chalao, backup restore karo."]]};
+[/(virus|malware|hack ho gaya|phone hack)/i,"Internet disconnect karo, dusray device se passwords change karo, ShellHunt-Pro scan chalao, backup restore karo."],
+[/(ccna|course|class|fees|price)/i,"CCNA Complete Course: Week 1-5, 15 classes, 29+ hours, $50. Enroll ke liye neeche Telegram channel se contact karo."],
+[/(shellhunt|tool|download|install)/i,"ShellHunt-Pro free security suite hai: scan, ScamShield, SecretLeak, SiteGuard, Log Analyzer, Backup, Network Doctor aur AI. GitHub se free download karo."],
+[/(subnet|ip address|networking|vlan|ospf)/i,"IP address device ki pehchan hai, subnet mask network/host hissa alag karta hai, VLAN traffic alag karta hai, OSPF routers ke darmiyan routes share karta hai. Asaan Urdu lessons HackNet Hub TikTok/YouTube aur CCNA course mein hain."]]};
 document.querySelectorAll("#ai-chips button").forEach(function(b){
  b.onclick=function(){document.getElementById("ai-q").value=b.dataset.q;
   document.getElementById("ai-btn").click();};});
@@ -262,7 +278,7 @@ document.getElementById("ai-btn").onclick=function(){
 var SECRET_PATTERNS=[[/AKIA[0-9A-Z]{16}/g,"AWS access key"],[/gh[pousr]_[A-Za-z0-9_]{20,}/g,"GitHub token"],[/sk-[A-Za-z0-9_-]{20,}/g,"OpenAI-style API key"],[/AIza[0-9A-Za-z_-]{20,}/g,"Google API key"],[/xox[baprs]-[A-Za-z0-9-]{10,}/g,"Slack token"],[/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/g,"Private key"],[/(?:password|passwd|pwd)\s*[:=]\s*["'][^"']{4,}["']/gi,"Hard-coded password"],[/(?:api[_-]?key|secret|token)\s*[:=]\s*["'][A-Za-z0-9_\-]{12,}["']/gi,"Hard-coded secret/token"]];
 document.getElementById("secret-btn").onclick=function(){
  var t=document.getElementById("secret-text").value,out=document.getElementById("secret-out"),hits=[];
- SECRET_PATTERNS.forEach(function(p){var m=t.match(p[0]);if(m)m.slice(0,3).forEach(function(x){hits.push("🚨 "+p[1]+": "+x.slice(0,6)+"••••"+x.slice(-2));});});
+ SECRET_PATTERNS.forEach(function(p){var m=t.match(p[0]);if(m)m.slice(0,3).forEach(function(x){hits.push("🚨 "+p[1]+" found (hidden, "+x.length+" chars)");});});
  out.textContent=!t.trim()?"Paste code/text first.":hits.length?hits.join("\n")+"\n→ Rotate/revoke these secrets now, remove them from code/history, and use environment variables.":"✅ No leaked secrets found in this text.";};
 document.getElementById("log-btn").onclick=function(){
  var t=document.getElementById("log-text").value,out=document.getElementById("log-out");
@@ -284,7 +300,7 @@ document.getElementById("net-btn").onclick=async function(){
  var out=document.getElementById("net-out"),host=document.getElementById("net-host").value.trim().replace(/^https?:\/\//,"").split("/")[0]||"example.com";
  var c=navigator.connection||{},lines=["Connection: "+(navigator.onLine?"online":"offline")+(c.effectiveType?" · "+c.effectiveType:"")+(c.downlink?" · ~"+c.downlink+" Mbps":"")];
  out.textContent="🩺 Checking DNS for "+host+"…";
- try{var t0=performance.now(),r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(host)+"&type=A"),d=await r.json();
+ try{var t0=performance.now(),ctl=("AbortController" in window)?new AbortController():null,timer=ctl?setTimeout(function(){ctl.abort();},15000):null,r=await fetch("https://dns.google/resolve?name="+encodeURIComponent(host)+"&type=A",{signal:ctl?ctl.signal:undefined}),d=await r.json();if(timer)clearTimeout(timer);
   var ans=(d.Answer||[]).map(function(a){return a.data;});
   lines.push("DNS "+host+": "+(ans.length?ans.join(", "):"no A record")+" ("+Math.round(performance.now()-t0)+" ms)");}
  catch(e){lines.push("DNS check failed: "+e.message);}
@@ -292,10 +308,11 @@ document.getElementById("net-btn").onclick=async function(){
  out.textContent=lines.join("\n");};
 document.getElementById("canary-btn").onclick=function(){
  var blob=new Blob(["ShellHunt-Pro canary — if this file changes or disappears, investigate ransomware/tampering.\nCreated: "+new Date().toISOString()+"\n"],{type:"text/plain"});
- var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="shellhunt-canary.txt";a.click();URL.revokeObjectURL(a.href);};
+ var a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="shellhunt-canary.txt";a.click();setTimeout(function(){URL.revokeObjectURL(a.href);},4000);};
 document.getElementById("hash-btn").onclick=async function(){
  var f=document.getElementById("hash-file").files[0],out=document.getElementById("hash-out");
  if(!f){out.textContent="Choose a file first.";return;}
+ if(f.size>50*1024*1024){out.textContent="File is over 50 MB — use the desktop ShellHunt-Pro for large files.";return;}
  var buf=await f.arrayBuffer(),h=await crypto.subtle.digest("SHA-256",buf);
  var hex=Array.from(new Uint8Array(h)).map(function(b){return b.toString(16).padStart(2,"0");}).join("");
  out.textContent="📄 "+f.name+" ("+f.size+" bytes)\nSHA-256: "+hex+"\n→ Save this fingerprint; if it changes later, the file was modified.";};
@@ -304,10 +321,14 @@ document.getElementById("hash-btn").onclick=async function(){
 var deferred=null;
 window.addEventListener("beforeinstallprompt",function(e){e.preventDefault();deferred=e;
  document.getElementById("install").style.display="block";});
-document.getElementById("install").style.display="block";
+var installedApp=(window.matchMedia&&window.matchMedia("(display-mode: standalone)").matches)||window.navigator.standalone===true;
+if(!installedApp)document.getElementById("install").style.display="block";
+window.addEventListener("appinstalled",function(){document.getElementById("install").style.display="none";document.getElementById("install-help").style.display="none";});
 document.getElementById("install").onclick=function(){
- if(deferred){deferred.prompt();deferred=null;}
- else alert(lang==="ur"?"Install: browser menu (⋮) kholo → 'Add to Home screen' dabao. iPhone: Share → Add to Home Screen.":"Install: open the browser menu (⋮) → 'Add to Home screen' / 'Install app'. iPhone: Share → Add to Home Screen.");};
+ if(deferred){deferred.prompt();deferred=null;return;}
+ var h=document.getElementById("install-help");h.style.display="block";
+ h.textContent=lang==="ur"?"Install: browser menu (⋮) kholo → 'Add to Home screen' / 'Install app' dabao. iPhone: Share → Add to Home Screen."
+ :"Install: open the browser menu (⋮) → 'Add to Home screen' / 'Install app'. iPhone: Share → Add to Home Screen.";};
 /* --- PWA auto-update: installed app updates itself, no reinstall --- */
 (function(){
  if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
@@ -444,7 +465,8 @@ document.addEventListener('click',function(e){if(panel.classList.contains('open'
 document.addEventListener('keydown',function(e){if(e.key==='Escape')toggle(false)});
 panel.querySelectorAll('.sh-chips button').forEach(function(b){b.addEventListener('click',function(){add(b.textContent.trim(),true);add(A[lang][b.dataset.a])})});
 document.getElementById('sh-ai-form').addEventListener('submit',function(e){e.preventDefault();var i=document.getElementById('sh-ai-in'),v=i.value.trim();if(!v)return;add(v,true);i.value='';add(answer(v))});
-document.getElementById('sh-ai-lang').addEventListener('click',function(){lang=lang==='ur'?'en':'ur';localStorage.setItem('sh-lang',lang);applyLang()});applyLang();
+window.__shAiSetLang=function(l){if(l!==lang){lang=l;applyLang();}};
+document.getElementById('sh-ai-lang').addEventListener('click',function(){var nl=lang==='ur'?'en':'ur';if(window.__shMainSetLang)window.__shMainSetLang(nl);else{lang=nl;localStorage.setItem('sh-lang',lang);applyLang();}});applyLang();
 })();
 </script>
 </body>
