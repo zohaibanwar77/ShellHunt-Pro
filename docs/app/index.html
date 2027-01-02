@@ -307,7 +307,7 @@ window.addEventListener("appinstalled",function(){document.getElementById("insta
 document.getElementById("installBtn").style.display="block";
 document.getElementById("installBtn").onclick=function(){
  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt=null;}
- else alert(lang==="ur"?"Install: browser menu (⋮) kholo → 'Add to Home screen' dabao. iPhone: Share → Add to Home Screen.":"Install: open the browser menu (⋮) → 'Add to Home screen' / 'Install app'. iPhone: Share → Add to Home Screen.");};
+ else document.getElementById("installBtn").textContent=(lang==="ur"?"Install: browser menu (⋮) kholo → 'Add to Home screen' dabao. iPhone: Share → Add to Home Screen.":"Install: open the browser menu (⋮) → 'Add to Home screen' / 'Install app'. iPhone: Share → Add to Home Screen.");};
 /* --- PWA auto-update: installed app updates itself, no reinstall --- */
 (function(){
  if(!('serviceWorker' in navigator)||location.protocol!=='https:')return;
