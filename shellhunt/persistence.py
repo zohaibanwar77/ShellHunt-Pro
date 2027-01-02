@@ -13,9 +13,9 @@ import re
 from pathlib import Path
 
 _SUSPICIOUS = re.compile(
-    r"(curl|wget|powershell|base64|/tmp/|appdata|temp\\|eval|nc\s+-|"
-    r"bash\s+-i|python\s+-c|php\s+-r|certutil|bitsadmin|mshta|rundll32|"
-    r"https?://\d+\.\d+\.\d+\.\d+)", re.I)
+    r"(\bcurl\b|\bwget\b|powershell|base64\s+-d|/tmp/|appdata|temp\\|"
+    r"\beval\s*\(\s*\$|\bnc\s+-|bash\s+-i|python\s+-c|php\s+-r|certutil|"
+    r"bitsadmin|mshta|rundll32|https?://\d+\.\d+\.\d+\.\d+)", re.I)
 _CRON_DIRS = ("etc/cron.d", "etc/cron.daily", "etc/cron.hourly",
               "var/spool/cron/crontabs", "var/spool/cron")
 _SYSTEMD_DIRS = ("etc/systemd/system", "lib/systemd/system",
@@ -112,7 +112,13 @@ def audit_persistence(root=None, home=None, web_root=None) -> dict:
                     for match in re.finditer(pattern, text, re.I):
                         findings.append(_finding(
                             f"{name}: {label}", match.group(0), "high"))
-    return {"checked": checked, "findings": findings,
+    seen, unique = set(), []
+    for finding in findings:
+        key = (finding["location"].rsplit("/", 1)[-1], finding["evidence"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(finding)
+    return {"checked": checked, "findings": unique,
             "status": "alert" if findings else "clean"}
 
 
