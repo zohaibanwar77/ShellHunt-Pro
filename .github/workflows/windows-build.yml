@@ -91,10 +91,10 @@ jobs:
       - name: Upload Windows installer and portable application
         uses: actions/upload-artifact@v7
         with:
-          name: ShellHunt-Windows-v6.3.0
+          name: ShellHunt-Windows-v6.3.1
           path: |
-            source/dist/installer/ShellHunt-Setup-6.3.0-Windows-x64.exe
-            source/dist/ShellHunt-Portable-6.3.0-Windows-x64.zip
+            source/dist/installer/ShellHunt-Setup-6.3.1-Windows-x64.exe
+            source/dist/ShellHunt-Portable-6.3.1-Windows-x64.zip
             source/dependency-license-audit.txt
           if-no-files-found: error
           retention-days: 30
@@ -112,20 +112,20 @@ jobs:
           $releaseExists = ($LASTEXITCODE -eq 0)
           $installer = "source/dist/installer/ShellHunt-Setup-$version-Windows-x64.exe"; $portable = "source/dist/ShellHunt-Portable-$version-Windows-x64.zip"
           $notes = @"
-          ## ShellHunt-Pro v6.3.0 — Windows Desktop
+          ## ShellHunt-Pro v6.3.1 — Windows Desktop
 
           Defensive multi-language web-shell detection and static security analysis.
 
-          ### What's new in v6.3.0
-          - Real-time on-write watch (CLI --watch-realtime, GUI Real-time Watch tab) and Persistence audit (CLI --persistence-audit, GUI Persistence tab: cron/systemd/startup/.htaccess auto-prepend backdoors, read-only). Includes Security Suite: ScamShield scam/phishing check (Urdu/English, Easypaisa/JazzCash/bank impersonation), SecretLeak detection in file scans (masked evidence), SiteGuard uptime+SSL+domain watch in Monitor, Log Analyzer, Backup + ransomware canary (verified ZIP, SHA-256 manifest), Network Doctor (LAN devices, risky ports, DNS)
-          - Agency dashboard (GUI Agency tab, CLI --agency sites.json), signed rules feed + CycloneDX SBOM, WordPress vuln DB auto-fresh via signed feed, false-positive corpus CI, Microsoft Store MSIX assets; Security Suite page (Ctrl+9) with tabs; CLI: --scam-check, --siteguard, --log-file, --network-doctor, --canary, --backup, --language
+          ### What's new in v6.3.1
+          - SiteGuard crash fixed: clicking SiteGuard check no longer closes the tool (background results now delivered on the GUI thread). Network Doctor lists only real LAN devices (no duplicate multicast rows) and is firewall-aware: listening but firewalled ports are reported honestly, with deduped device rows
+          - Includes v6.3.0: Agency dashboard (GUI Agency tab, CLI --agency sites.json), signed rules feed + CycloneDX SBOM, WordPress vuln DB auto-fresh via signed feed, false-positive corpus CI, Microsoft Store MSIX assets; Security Suite page (Ctrl+9) with tabs; CLI: --scam-check, --siteguard, --log-file, --network-doctor, --canary, --backup, --language
           - Installable phone PWA: https://zohaibanwar77.github.io/ShellHunt-Pro/app/ (ScamShield, website scan, AI assistant, SiteGuard alerts, offline shell, install prompt) - free, no Play Store; APK direct download later
-          - Includes v6.2.0 WordPress vulnerability matching, v6.1.0 Security Suite and v6.0.4: typed AI questions with shared scan context, floating AI bubble, WordPress+database scan, integrity monitor, scheduled scans, complete Urdu
+          - Includes v6.2.0 WordPress vulnerability matching and the Security Suite (ScamShield, SecretLeak, SiteGuard, Log Analyzer, Backup canary, Network Doctor): typed AI questions with shared scan context, floating AI bubble, WordPress+database scan, integrity monitor, scheduled scans, complete Urdu
           - Fix-with-backup, AI assistant, cloud monitor, and Incident Response Kit
-          - 364 tests passing, GUI/installer version parity verified in CI
+          - 371 tests passing, GUI/installer version parity verified in CI
 
           ### Download
-          Run ShellHunt-Setup-6.3.0-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-6.3.0-Windows-x64.zip and run ShellHunt.exe.
+          Run ShellHunt-Setup-6.3.1-Windows-x64.exe (Windows 10/11 x64, per-user install, no Python required), or unzip ShellHunt-Portable-6.3.1-Windows-x64.zip and run ShellHunt.exe.
 
           > SmartScreen note: this installer is unsigned (not yet code-signed), so Windows may warn — click More info > Run anyway. Only download from this official repository. Code signing is planned as the project grows.
           "@
@@ -137,11 +137,11 @@ jobs:
           } else {
             gh release create $tag --repo "${{ github.repository }}" --title "ShellHunt-Pro $tag — Windows Desktop" --notes-file release-notes.md --latest $installer $portable source/dependency-license-audit.txt
           }
-          if ($tag -eq "v6.3.0") {
+          if ($tag -eq "v6.3.1") {
             # Keep only latest + previous two releases visible
-            # (v6.3.0, v6.2.0, v6.0.4): Remove v6.1.0 release entry, keep its tag.
-            gh release delete v6.1.0 --repo "${{ github.repository }}" --yes
-            Write-Host "Removed old v6.1.0 release entry (tag kept) (exit $LASTEXITCODE)."
+            # (v6.3.1, v6.3.0, v6.2.0): Remove v6.0.4 release entry, keep its tag.
+            gh release delete v6.0.4 --repo "${{ github.repository }}" --yes
+            Write-Host "Removed old v6.0.4 release entry (tag kept) (exit $LASTEXITCODE)."
           }
 
           $global:LASTEXITCODE = 0
@@ -178,5 +178,5 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/app/icon-192.png docs/app/icon-512.png
-          git commit -m "v6.3.0: add PWA PNG icons (192/512)"
+          git commit -m "v6.3.1: add PWA PNG icons (192/512)"
           git push
