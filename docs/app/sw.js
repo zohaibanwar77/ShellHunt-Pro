@@ -3,7 +3,7 @@
    cache is only an offline fallback. A new published version shows an
    "Update available — Refresh" notice in the app; tapping it activates
    the new worker (SKIP_WAITING) and reloads once. */
-var CACHE = "shellhunt-app-v6.3.1";
+var CACHE = "shellhunt-app-v6.3.1-drag1";
 var ASSETS = ["./index.html", "./manifest.webmanifest", "./icon.svg", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).catch(function () {}));
