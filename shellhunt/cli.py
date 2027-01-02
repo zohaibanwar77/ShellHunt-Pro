@@ -153,6 +153,13 @@ def make_parser() -> argparse.ArgumentParser:
     parser.add_argument("--ask",metavar="QUESTION",help="v6: ask the scan-aware AI assistant")
     parser.add_argument("--incident-kit",action="store_true",help="v6: print Incident Response checklist for --root scan findings")
     parser.add_argument("--cloud-register",metavar="URL",help="v6: register site URL with free 24/7 cloud monitor")
+    parser.add_argument("--scam-check",metavar="TEXT",help="v6.1 ScamShield: check a message/link for phishing/scam signs")
+    parser.add_argument("--siteguard",metavar="URL",help="v6.1 SiteGuard: uptime + SSL + domain expiry watch check")
+    parser.add_argument("--log-file",metavar="FILE",help="v6.1 Log Analyzer: summarise a log file in plain language")
+    parser.add_argument("--network-doctor",action="store_true",help="v6.1 Network Doctor: LAN devices, risky open ports, DNS health")
+    parser.add_argument("--canary",metavar="DIR",help="v6.1 plant ransomware canary files in DIR (use --yes to plant, else check)")
+    parser.add_argument("--backup",metavar="ZIP",help="v6.1 verified backup of --root into ZIP (SHA-256 manifest)")
+    parser.add_argument("--language",default="en",choices=["en","ur"],help="Suite output language: en or ur (Roman Urdu)")
     parser.add_argument(
         "--version", action="version", version=f"%(prog)s {__version__}"
     )
@@ -186,6 +193,39 @@ def main(argv: list[str] | None = None) -> int:
         for entry in current.entries:
             print(f"  {entry}")
         return 0
+    # --- v6.1 suite early-exit commands ---
+    if args.scam_check:
+        from .suite import scam_check
+        r = scam_check(args.scam_check, args.language)
+        print(r["headline"]); print(f"Score: {r['score']}/100  Verdict: {r['verdict']}")
+        for reason in r["reasons"]: print(f"• {reason}")
+        for action in r["actions"]: print(f"→ {action}")
+        return 1 if r["verdict"] == "scam" else 0
+    if args.siteguard:
+        from .suite import siteguard_alert_text, siteguard_check
+        r = siteguard_check(args.siteguard)
+        print(siteguard_alert_text(r))
+        return 1 if r["level"] == "critical" else 0
+    if args.log_file:
+        from .suite import analyze_log, log_report_text
+        r = analyze_log(Path(args.log_file).read_text(encoding="utf-8", errors="replace"))
+        print(log_report_text(r, args.language))
+        return 1 if r["level"] == "critical" else 0
+    if args.network_doctor:
+        from .suite import network_doctor, network_report_text
+        print(network_report_text(network_doctor(), args.language)); return 0
+    if args.canary:
+        from .suite import check_canaries, plant_canaries
+        if args.yes:
+            planted = plant_canaries(args.canary)
+            print(f"Canary files planted: {len(planted)}"); return 0
+        r = check_canaries(args.canary); print(r["message"])
+        return 1 if r["alert"] else 0
+    if args.backup:
+        if not args.root: parser.error("--root is required for --backup")
+        from .suite import create_backup, verify_backup
+        print(json.dumps(create_backup(args.root, args.backup), indent=2))
+        print(verify_backup(args.backup)["message"]); return 0
     # --- v6.0 early-exit commands ---
     if args.db_dump:
         from .wordpress_deep import scan_database_dump

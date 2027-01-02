@@ -15,7 +15,7 @@ try:
         QApplication, QFileDialog, QFrame, QHBoxLayout, QHeaderView, QLabel,
         QMainWindow, QMessageBox, QPushButton, QProgressBar, QStackedWidget, QButtonGroup,
         QTableWidget, QTableWidgetItem, QVBoxLayout, QWidget, QComboBox, QLineEdit, QGraphicsOpacityEffect,
-        QGridLayout, QScrollArea, QProgressDialog, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox, QToolTip, QGraphicsDropShadowEffect, QListWidget, QInputDialog, QMenu, QPlainTextEdit, QTextEdit, QCheckBox, QStackedLayout
+        QGridLayout, QScrollArea, QTabWidget, QProgressDialog, QSizePolicy, QDialog, QTextBrowser, QDialogButtonBox, QToolTip, QGraphicsDropShadowEffect, QListWidget, QInputDialog, QMenu, QPlainTextEdit, QTextEdit, QCheckBox, QStackedLayout
     )
 except ModuleNotFoundError as exc:
     if exc.name and exc.name.startswith("PySide6"):
@@ -1087,6 +1087,7 @@ class ShellHuntWindow(QMainWindow):
         self.results_nav = QPushButton("▤   Findings")
         self.frontend_nav = QPushButton("🌐   Frontend Scan")
         self.monitor_nav = QPushButton("🛡️🤖   Monitor && AI")  # && = literal & (single & = mnemonic underline)
+        self.suite_nav = QPushButton("🧰   Security Suite")
         self.custom_rules_nav = QPushButton("⬡   Custom Rules")
         self.help_nav = QPushButton("ⓘ   Help && About")
         self.settings_nav = QPushButton("⚙   Settings")
@@ -1106,10 +1107,10 @@ class ShellHuntWindow(QMainWindow):
             dot.setToolTip(f"{_name} risk files in the last scan")
             dot.hide()
             self.severity_dots[_name] = dot
-        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.frontend_nav, self.monitor_nav, self.reports_nav, self.custom_rules_nav, self.settings_nav):
+        for button in (self.dashboard_nav, self.scan_nav, self.results_nav, self.frontend_nav, self.monitor_nav, self.suite_nav, self.reports_nav, self.custom_rules_nav, self.settings_nav):
             button.setObjectName("NavButton")
             button.setCheckable(True)
-            button.setMinimumHeight(40)
+            button.setMinimumHeight(36)
             self.nav_group.addButton(button)
             if button is self.results_nav:
                 row = QHBoxLayout()
@@ -1125,13 +1126,14 @@ class ShellHuntWindow(QMainWindow):
         for _btn, _tip in ((self.dashboard_nav,"Overview (Ctrl+1)"),(self.scan_nav,"File Scanner (Ctrl+2)"),
                 (self.results_nav,"Findings (Ctrl+3)"),(self.reports_nav,"Reports — export (Ctrl+4)"),
                 (self.custom_rules_nav,"Custom Rules (Ctrl+5)"),(self.settings_nav,"Settings (Ctrl+6)"),
-                (self.frontend_nav,"Frontend Scan (Ctrl+8 via Monitor page order)"),(self.monitor_nav,"Monitor & AI (Ctrl+8)"),(self.help_nav,"Help & About (Ctrl+7 / F1)")):
+                (self.frontend_nav,"Frontend Scan"),(self.monitor_nav,"Monitor & AI (Ctrl+8)"),(self.suite_nav,"Security Suite — ScamShield, logs, backup, network (Ctrl+9)"),(self.help_nav,"Help & About (Ctrl+7 / F1)")):
             _btn.setToolTip(_tip)
         self.dashboard_nav.clicked.connect(lambda: self._navigate(0))
         self.scan_nav.clicked.connect(lambda: self._navigate(1))
         self.results_nav.clicked.connect(lambda: self._navigate(2))
         self.frontend_nav.clicked.connect(lambda: self._navigate(4))
         self.monitor_nav.clicked.connect(lambda: self._navigate(5))
+        self.suite_nav.clicked.connect(lambda: self._navigate(6))
         self.custom_rules_nav.clicked.connect(self._open_custom_rules)
         self.settings_nav.clicked.connect(lambda: self._navigate(3))
         self.reports_nav.clicked.connect(self.export_reports)
@@ -1196,6 +1198,7 @@ class ShellHuntWindow(QMainWindow):
         self.pages.addWidget(_scrollable(self._build_settings()))
         self.pages.addWidget(_scrollable(self._build_frontend()))
         self.pages.addWidget(_scrollable(self._build_monitor()))
+        self.pages.addWidget(_scrollable(self._build_suite()))
         # No graphics effect on the page stack: an opacity effect over
         # scrollable pages makes Qt repaint stale pixels, so the old
         # page ghosts over the new one during switches (v5.7.9 fix).
@@ -1264,6 +1267,7 @@ class ShellHuntWindow(QMainWindow):
                 ("Custom Rules","Ctrl+5",self._open_custom_rules),
                 ("Settings","Ctrl+6",lambda: self._navigate(3)),
                 ("Monitor && AI","Ctrl+8",lambda: self._navigate(5)),
+                ("Security Suite","Ctrl+9",lambda: self._navigate(6)),
                 ("Help && About","Ctrl+7",self.show_help)):
             _a = QAction(_label, self); _a.setShortcut(_key); _a.triggered.connect(_fn); view_menu.addAction(_a)
         self._sync_history_buttons()
@@ -1534,7 +1538,7 @@ class ShellHuntWindow(QMainWindow):
         self._navigate(1)
         self.choose_rules()
 
-    _PAGE_NAMES = ("Overview", "File Scanner", "Findings", "Settings", "Frontend Scan", "Monitor & AI")
+    _PAGE_NAMES = ("Overview", "File Scanner", "Findings", "Settings", "Frontend Scan", "Monitor & AI", "Security Suite")
     def _sync_history_buttons(self):
         can_back = self._nav_pos > 0
         can_fwd = self._nav_pos < len(self._nav_history) - 1
@@ -1556,7 +1560,7 @@ class ShellHuntWindow(QMainWindow):
         self.pages.setCurrentIndex(index)
         self._sync_history_buttons()
         for nav_index, button in enumerate(
-                (self.dashboard_nav, self.scan_nav, self.results_nav, self.settings_nav, self.frontend_nav, self.monitor_nav)):
+                (self.dashboard_nav, self.scan_nav, self.results_nav, self.settings_nav, self.frontend_nav, self.monitor_nav, self.suite_nav)):
             button.setChecked(nav_index == index)
         # Clean instant switch (animations OFF and ON alike): fading a
         # stacked scroll page caused ghost text overlap. Force a full
@@ -1567,6 +1571,236 @@ class ShellHuntWindow(QMainWindow):
         self.pages.update()
 
 
+
+    # --- v6.1 Security Suite: ScamShield, Log Analyzer,
+    # Backup+Canary, Network Doctor (SecretLeak runs in File Scanner,
+    # SiteGuard lives on the Monitor page). ---
+    def _monitor_siteguard(self):
+        url = self.siteguard_input.text().strip()
+        if not url:
+            self.monitor_status.setText("SiteGuard: pehle website URL likho.")
+            return
+        self.monitor_status.setText("SiteGuard checking uptime + SSL + domain…")
+        try:
+            from shellhunt.suite import siteguard_alert_text, siteguard_check
+            result = siteguard_check(url)
+            self.monitor_report.setPlainText(siteguard_alert_text(result))
+            self.monitor_status.setText(
+                f"SiteGuard: {result['host']} — {result['level'].upper()}")
+        except Exception as exc:
+            self.monitor_status.setText(f"SiteGuard failed: {exc}")
+
+    def _suite_panel(self, title, hint):
+        panel = QFrame(); panel.setObjectName("Panel")
+        box = QVBoxLayout(panel); box.setContentsMargins(14, 10, 14, 10)
+        box.setSpacing(8)
+        head = QLabel(title); head.setStyleSheet(
+            "font-size:16px;font-weight:800;color:#f4f7fc;")
+        box.addWidget(head)
+        sub = QLabel(hint); sub.setObjectName("Muted"); sub.setWordWrap(True)
+        box.addWidget(sub)
+        return panel, box
+
+    def _build_suite(self) -> QWidget:
+        page = QWidget(); layout = QVBoxLayout(page)
+        layout.setContentsMargins(2, 2, 2, 2); layout.setSpacing(8)
+        title_row = QHBoxLayout()
+        mascot = QLabel(); mascot.setPixmap(make_ai_mascot_pixmap(44))
+        title_row.addWidget(mascot)
+        title_row.addWidget(GradientLabel("Security Suite", 24))
+        title_row.addStretch(); layout.addLayout(title_row)
+        sub = QLabel("All-in-one suite: ScamShield message/link check, "
+                     "SecretLeak (inside File Scanner), SiteGuard watch "
+                     "(Monitor page), Log Analyzer, Backup + ransomware "
+                     "canary, Network Doctor. Free-first, Urdu/English "
+                     "follows Settings language.")
+        sub.setObjectName("Muted"); sub.setWordWrap(True); layout.addWidget(sub)
+        tabs = QTabWidget(); self.suite_tabs = tabs
+        tabs.setStyleSheet(
+            "QTabBar::tab{background:#101c31;color:#9aabc2;padding:8px 14px;"
+            "border:1px solid #24405f;border-radius:8px;margin-right:4px;}"
+            "QTabBar::tab:selected{background:#087fca;color:#fff;}")
+        # ScamShield tab
+        scam_panel, scam_box = self._suite_panel(
+            "🛡️ ScamShield — scam hai ya real?",
+            "Paste any WhatsApp/SMS message or link. Verdict with reasons "
+            "and what to do — OTP/PIN kabhi share mat karo.")
+        self.scam_input = QPlainTextEdit()
+        self.scam_input.setPlaceholderText(
+            "Message ya link yahan paste karo… e.g. Easypaisa account "
+            "blocked, OTP bhejo http://…")
+        self.scam_input.setMinimumHeight(90)
+        scam_box.addWidget(self.scam_input)
+        scam_btn = QPushButton("🔍 Check — scam hai ya real?")
+        scam_btn.setObjectName("Primary")
+        scam_btn.clicked.connect(self._suite_scam)
+        scam_box.addWidget(scam_btn)
+        self.scam_result = QTextBrowser(); self.scam_result.setMinimumHeight(170)
+        self.scam_result.setStyleSheet("font-size:14px;padding:10px;")
+        scam_box.addWidget(self.scam_result, 1)
+        tabs.addTab(scam_panel, "🛡️ ScamShield")
+        # Log Analyzer tab
+        log_panel, log_box = self._suite_panel(
+            "📜 Log Analyzer",
+            "Open a Windows/Linux/web log file — brute force, probes and "
+            "key events in plain language.")
+        log_row = QHBoxLayout(); log_row.setSpacing(8)
+        self.log_path = QLineEdit(); self.log_path.setPlaceholderText("Log file path…")
+        log_row.addWidget(self.log_path, 1)
+        browse = QPushButton("Browse…"); browse.clicked.connect(self._suite_log_browse)
+        log_row.addWidget(browse)
+        run = QPushButton("Analyze"); run.setObjectName("Primary")
+        run.clicked.connect(self._suite_log); log_row.addWidget(run)
+        log_box.addLayout(log_row)
+        self.log_result = QTextBrowser(); self.log_result.setMinimumHeight(220)
+        self.log_result.setStyleSheet("font-size:14px;padding:10px;")
+        log_box.addWidget(self.log_result, 1)
+        tabs.addTab(log_panel, "📜 Log Analyzer")
+        # Backup + Canary tab
+        bk_panel, bk_box = self._suite_panel(
+            "💾 Backup + Ransomware Canary",
+            "Verified ZIP backup (SHA-256 manifest) and canary files that "
+            "alert if ransomware tampers with your folder.")
+        bk_row = QHBoxLayout(); bk_row.setSpacing(8)
+        self.backup_folder = QLineEdit()
+        self.backup_folder.setPlaceholderText("Folder to protect / back up…")
+        bk_row.addWidget(self.backup_folder, 1)
+        bb = QPushButton("Browse…"); bb.clicked.connect(self._suite_backup_browse)
+        bk_row.addWidget(bb); bk_box.addLayout(bk_row)
+        btn_row = QGridLayout(); btn_row.setSpacing(8)
+        for i, (label, fn) in enumerate((
+                ("🐤 Plant canary files", self._suite_canary_plant),
+                ("🔍 Check canaries", self._suite_canary_check),
+                ("💾 Create verified backup", self._suite_backup_create),
+                ("✅ Verify backup ZIP", self._suite_backup_verify))):
+            btn = QPushButton(label); btn.clicked.connect(fn)
+            btn_row.addWidget(btn, i // 2, i % 2)
+        bk_box.addLayout(btn_row)
+        self.backup_result = QTextBrowser(); self.backup_result.setMinimumHeight(180)
+        self.backup_result.setStyleSheet("font-size:14px;padding:10px;")
+        bk_box.addWidget(self.backup_result, 1)
+        tabs.addTab(bk_panel, "💾 Backup + Canary")
+        # Network Doctor tab
+        net_panel, net_box = self._suite_panel(
+            "🩺 Network Doctor",
+            "LAN devices, risky open ports on this PC, and DNS health — "
+            "Wi-Fi slow / kaun connected hai, sab yahan.")
+        net_btn = QPushButton("🩺 Run Network Doctor")
+        net_btn.setObjectName("Primary"); net_btn.clicked.connect(self._suite_network)
+        net_box.addWidget(net_btn)
+        self.network_result = QTextBrowser(); self.network_result.setMinimumHeight(240)
+        self.network_result.setStyleSheet("font-size:14px;padding:10px;")
+        net_box.addWidget(self.network_result, 1)
+        tabs.addTab(net_panel, "🩺 Network Doctor")
+        layout.addWidget(tabs, 1)
+        return page
+
+    def _suite_scam(self):
+        from shellhunt.suite import scam_check
+        result = scam_check(self.scam_input.toPlainText(), self.language)
+        if result["verdict"] == "empty":
+            self.scam_result.setPlainText(
+                "Pehle message ya link paste karo, phir Check dabao.")
+            return
+        lines = [result["headline"],
+                 f"Score: {result['score']}/100"]
+        lines += [f"• {r}" for r in result["reasons"]] or \
+            ["• No scam signs matched."]
+        lines += [f"→ {a}" for a in result["actions"]]
+        self.scam_result.setPlainText("\n".join(lines))
+
+    def _suite_log_browse(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Select log file", "", "Log files (*.log *.txt);;All files (*)")
+        if path:
+            self.log_path.setText(path)
+
+    def _suite_log(self):
+        path = self.log_path.text().strip()
+        if not path:
+            self.log_result.setPlainText("Pehle log file select karo.")
+            return
+        try:
+            from shellhunt.suite import analyze_log, log_report_text
+            text = Path(path).read_text(encoding="utf-8", errors="replace")
+            self.log_result.setPlainText(
+                log_report_text(analyze_log(text), self.language))
+        except Exception as exc:
+            self.log_result.setPlainText(f"Log read failed: {exc}")
+
+    def _suite_backup_browse(self):
+        path = QFileDialog.getExistingDirectory(self, "Select folder")
+        if path:
+            self.backup_folder.setText(path)
+
+    def _suite_folder(self):
+        folder = self.backup_folder.text().strip() or str(
+            getattr(self, "scan_root", "") or "")
+        if not folder:
+            self.backup_result.setPlainText("Pehle folder select karo.")
+        return folder
+
+    def _suite_canary_plant(self):
+        folder = self._suite_folder()
+        if not folder:
+            return
+        try:
+            from shellhunt.suite import plant_canaries
+            planted = plant_canaries(folder)
+            self.backup_result.setPlainText(
+                f"🐤 Canary files planted: {len(planted)}\n"
+                "Agar ransomware in files ko change kare, Check canaries "
+                "foran alert dega.")
+        except Exception as exc:
+            self.backup_result.setPlainText(f"Canary plant failed: {exc}")
+
+    def _suite_canary_check(self):
+        folder = self._suite_folder()
+        if not folder:
+            return
+        try:
+            from shellhunt.suite import check_canaries
+            self.backup_result.setPlainText(check_canaries(folder)["message"])
+        except Exception as exc:
+            self.backup_result.setPlainText(f"Canary check failed: {exc}")
+
+    def _suite_backup_create(self):
+        folder = self._suite_folder()
+        if not folder:
+            return
+        dest, _ = QFileDialog.getSaveFileName(
+            self, "Save verified backup", "shellhunt-backup.zip",
+            "ZIP files (*.zip)")
+        if not dest:
+            return
+        try:
+            from shellhunt.suite import create_backup, verify_backup
+            made = create_backup(folder, dest)
+            self.backup_result.setPlainText(
+                f"💾 Backup created: {made['backup']}\n"
+                f"Files: {made['files']}  Size: {made['size_bytes']} bytes\n"
+                + verify_backup(dest)["message"])
+        except Exception as exc:
+            self.backup_result.setPlainText(f"Backup failed: {exc}")
+
+    def _suite_backup_verify(self):
+        path, _ = QFileDialog.getOpenFileName(
+            self, "Select backup ZIP", "", "ZIP files (*.zip)")
+        if not path:
+            return
+        try:
+            from shellhunt.suite import verify_backup
+            self.backup_result.setPlainText(verify_backup(path)["message"])
+        except Exception as exc:
+            self.backup_result.setPlainText(f"Verify failed: {exc}")
+
+    def _suite_network(self):
+        try:
+            from shellhunt.suite import network_doctor, network_report_text
+            self.network_result.setPlainText(
+                network_report_text(network_doctor(), self.language))
+        except Exception as exc:
+            self.network_result.setPlainText(f"Network Doctor failed: {exc}")
 
     def _build_monitor(self) -> QWidget:
         """v6.0 Monitor & AI: integrity, schedule, cloud, assistant, IR kit."""
@@ -1601,6 +1835,14 @@ class ShellHuntWindow(QMainWindow):
         cloud_btn = QPushButton("☁️ Register cloud monitor (24/7, free tier)")
         cloud_btn.clicked.connect(self._monitor_cloud); row2.addWidget(cloud_btn)
         box.addLayout(row2)
+        sg_row = QHBoxLayout(); sg_row.setSpacing(8)
+        self.siteguard_input = QLineEdit()
+        self.siteguard_input.setPlaceholderText("SiteGuard: your website URL — uptime + SSL + domain expiry watch")
+        self.siteguard_input.returnPressed.connect(self._monitor_siteguard)
+        sg_row.addWidget(self.siteguard_input, 1)
+        sg_btn = QPushButton("🛰️ SiteGuard check"); sg_btn.setObjectName("Primary")
+        sg_btn.clicked.connect(self._monitor_siteguard); sg_row.addWidget(sg_btn)
+        box.addLayout(sg_row)
         self.monitor_status = QLabel("Scheduled scan ON — alerts on change." if self.settings.get("schedule_enabled") else "Select a folder in File Scanner, then create a baseline.")
         self.monitor_status.setObjectName("Muted"); self.monitor_status.setWordWrap(True)
         box.addWidget(self.monitor_status)
@@ -2234,6 +2476,8 @@ class ShellHuntWindow(QMainWindow):
              "run": lambda: self._navigate(4)},
             {"title": "Go to Monitor & AI", "hint": "Ctrl+8",
              "run": lambda: self._navigate(5)},
+            {"title": "Security Suite — ScamShield / Log / Backup / Network",
+             "hint": "Ctrl+9", "run": lambda: self._navigate(6)},
             {"title": "Help & shortcuts", "hint": "F1", "run": self.show_help},
             {"title": "About ShellHunt", "hint": f"v{APP_VERSION}",
              "run": self.show_about},

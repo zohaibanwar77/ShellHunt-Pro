@@ -61,6 +61,7 @@ DEFAULT_WEIGHTS = {
     "js_obfuscation": 20,
     "suspicious_redirect": 25,
     "js_injection": 15,
+    "secret_leak": 40,
 }
 DEFAULT_PATTERNS = {
     "command_execution": [
@@ -327,6 +328,14 @@ CATEGORY_GUIDANCE = {
                      "Remove if you did not add it; check .htaccess and theme files."),
     "js_injection": ("Script dynamically injects more scripts, bypassing source review.",
                      "Load scripts with normal tags from hosts you control, with SRI."),
+    "secret_leak": (
+        "A real API key, token, private key or password sits in this file. "
+        "Anyone who reads it (repo leak, backup, web exposure) can use your "
+        "account, spend your quota, or impersonate your service.",
+        "Revoke/rotate the secret NOW at the provider, move it to an "
+        "environment variable or secret manager, and purge it from git "
+        "history. Never commit secrets again.",
+    ),
     "hidden_name": (
         "Dot-files are easy to overlook during manual cleanup.",
         "Confirm the file is expected; hidden scripts in web roots should "
@@ -801,6 +810,14 @@ def analyze_content(text: str, rules: dict | None = None, filename: str = "", ya
                 continue
             findings.append(Finding(ff.category, ff.title, ff.line,
                                     ff.evidence, ff.why, ff.fix))
+    # v6.1 SecretLeak: leaked keys/tokens/passwords in scanned files.
+    from shellhunt.suite import find_secrets
+    for hit in find_secrets(text):
+        findings.append(Finding(
+            "secret_leak",
+            f"Leaked secret: {hit['label']} ({hit['kind']})",
+            hit["line"],
+            f"masked: {hit['evidence']} (full secret never shown)"))
 
     return findings
 

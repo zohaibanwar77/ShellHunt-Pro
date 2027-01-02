@@ -66,11 +66,11 @@ class GuiBubbleTests(unittest.TestCase):
         self.assertNotIn('QPushButton("🛡️🤖   Monitor & AI")', self.gui)
 
     def test_version_and_installer_parity(self):
-        self.assertEqual(__version__, "6.0.4")
+        self.assertEqual(__version__, "6.1.0")
         iss = (ROOT / "installer/ShellHunt.iss").read_text(encoding="utf-8")
-        self.assertIn('#define AppVersion "6.0.4"', iss)
-        hero = ROOT / "docs/images/shellhunt-dashboard-v6.0.4.svg"
-        self.assertIn("v6.0.4", hero.read_text(encoding="utf-8"))
+        self.assertIn('#define AppVersion "6.1.0"', iss)
+        hero = ROOT / "docs/images/shellhunt-dashboard-v6.1.0.svg"
+        self.assertIn("v6.1.0", hero.read_text(encoding="utf-8"))
 
 
 if __name__ == "__main__":

@@ -1,5 +1,11 @@
 # Changelog
 
+## v6.1.0 — Security Suite merge + phone app (PWA)
+- Six tools merged into ShellHunt-Pro: ScamShield scam/phishing check (Urdu/English, Easypaisa/JazzCash/bank impersonation), SecretLeak detection in file scans (masked evidence), SiteGuard uptime+SSL+domain watch in Monitor, Log Analyzer, Backup + ransomware canary (verified ZIP, SHA-256 manifest), Network Doctor (LAN devices, risky ports, DNS).
+- New Security Suite page (Ctrl+9) with tabs; CLI: --scam-check, --siteguard, --log-file, --network-doctor, --canary, --backup, --language.
+- Installable phone PWA at docs/app (ScamShield, website scan, AI assistant, SiteGuard alerts, offline shell, install prompt) — free, no Play Store; APK direct download later.
+- GUI + installer parity v6.1.0, 321 tests passing.
+
 ## v6.0.4 — Typed AI questions answered, bubble UX
 - Typed questions get specific answers: "how i defend" / "how to protect" give ordered defend/protect steps; damage/attacks/benefit questions answered directly.
 - Shared scan context: bubble and Monitor Ask both use the frontend scan — "Fix first?" no longer says "No scan yet" after a frontend scan (clean scans included).
