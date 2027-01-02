@@ -167,6 +167,11 @@ class PwaAndGuiTests(unittest.TestCase):
                        "_monitor_siteguard", "Ctrl+9"):
             self.assertIn(marker, gui)
 
+    def test_body_text_never_purple(self):
+        gui = (ROOT / "shellhunt_gui.py").read_text()
+        self.assertNotIn("#8302ad", gui)
+        self.assertIn("QLabel#Muted { color:#b8cbe4; }", gui)
+
     def test_cli_suite_flags(self):
         from shellhunt.cli import main
         self.assertEqual(main(["--scam-check", "kal meeting hai"]), 0)

@@ -97,7 +97,7 @@ QMenu::item:selected { background:#1c3555; }
 QFrame#Sidebar { background:#080f20; border-right:1px solid #182c4b; }
 QLabel#Brand { color:#f7faff; font-size:22px; font-weight:800; padding:2px 3px; }
 QLabel#BrandAccent { color:#25c7ff; font-size:11px; font-weight:700; }
-QLabel#Muted { color:#8302ad; }
+QLabel#Muted { color:#b8cbe4; } /* readable body text, never purple */
 QLabel#PageTitle { color:#f4f7fc; font-size:27px; font-weight:700; }
 QLabel#Metric { color:#f5f8ff; font-size:26px; font-weight:750; }
 QLabel#Eyebrow { color:#8ea2bd; font-size:10px; font-weight:700; }
@@ -126,7 +126,7 @@ QPushButton#StopButton { background:#3a1220; color:#ff8fa8; border:1px solid #8a
 QPushButton#StopButton:hover { background:#4d1629; border-color:#e8264a; }
 QLabel#Verdict { font-size:13px; font-weight:800; padding:5px 12px; border-radius:9px; }
 QLabel#StatValue { color:#f5f8ff; font-size:15px; font-weight:800; }
-QLabel#StatLabel { color:#8302ad; font-size:10px; font-weight:700; }
+QLabel#StatLabel { color:#8fd8ff; font-size:10px; font-weight:700; }
 QTableWidget#ReportTable { background:#081426; border:1px solid #1c3559; border-radius:9px; }
 QTableWidget#ReportTable::item { padding:4px 8px; }
 QScrollArea { border:0; background:transparent; }
@@ -3373,7 +3373,7 @@ class ShellHuntWindow(QMainWindow):
                 label.setStyleSheet("color:#dce7f5;")
             else:
                 label.setText("•  No scan activity yet" if not self.activity_events else "")
-                label.setStyleSheet("color:#8302ad;")
+                label.setStyleSheet("color:#b8cbe4;")
 
     def show_changelog(self):
         QMessageBox.information(

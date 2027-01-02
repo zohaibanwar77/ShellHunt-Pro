@@ -18,7 +18,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 
 > **Current version: v6.1.0** — the latest published release, with the Windows installer on the
 > [v6.1.0 GitHub Release](https://github.com/zohaibanwar77/ShellHunt-Pro/releases/tag/v6.1.0)
-> (**321 tests passing**). Only the latest release and the previous two versions are kept on the
+> (**322 tests passing**). Only the latest release and the previous two versions are kept on the
 > [Releases page](https://github.com/zohaibanwar77/ShellHunt-Pro/releases).
 > Full version history: [CHANGELOG.md](CHANGELOG.md).
 
@@ -60,7 +60,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - **Fix inside the tool:** remove injected lines with your permission
   only, verified backup + manifest first, one-click undo (`--fix`).
 - **Complete Urdu** interface strings, GUI + installer parity,
-  321 tests passing. Backend + frontend scanning stays ultra strong:
+  322 tests passing. Backend + frontend scanning stays ultra strong:
   AST/taint, YARA-style rules, deobfuscation, frontend URL/JS scan,
   card reports (damage / attacks / defend / benefit), in-app update.
 
@@ -88,7 +88,7 @@ ShellHunt-Pro is a free, open-source defensive security tool that recursively in
 - Plus the responsive GUI/installer layout for any screen/DPI, and
   also included: command palette, themes, quarantine,
   signature database, AST + taint, YARA-style rules, deobfuscation,
-  WordPress checks, PDF/SARIF reports. 321 tests passing.
+  WordPress checks, PDF/SARIF reports. 322 tests passing.
 
 ## Features
 
