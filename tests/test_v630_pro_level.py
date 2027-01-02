@@ -156,6 +156,11 @@ class PrepAssetsTests(unittest.TestCase):
     def test_msix_assets_and_agency_page_exist(self):
         # Assets are generated from the brand icon (binary files are not
         # pushed through the text snapshot route); verify the generator.
+        try:
+            import PIL  # noqa: F401
+        except ImportError:
+            self.skipTest("Pillow not installed in this CI job; "
+                          "assets generated locally by the script")
         import importlib.util
         spec = importlib.util.spec_from_file_location(
             "make_msix_assets", ROOT / "scripts/make_msix_assets.py")
