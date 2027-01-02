@@ -140,8 +140,9 @@ class NetworkDoctorTests(unittest.TestCase):
 class PwaAndGuiTests(unittest.TestCase):
     def test_pwa_files(self):
         app = ROOT / "docs" / "app"
+        # PNG icons are uploaded via browser (binary); SVG is in-repo.
         for name in ("index.html", "manifest.webmanifest", "sw.js",
-                     "icon.svg", "icon-192.png", "icon-512.png"):
+                     "icon.svg"):
             self.assertTrue((app / name).is_file(), name)
         manifest = json.loads((app / "manifest.webmanifest").read_text())
         self.assertEqual(manifest["display"], "standalone")
