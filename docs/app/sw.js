@@ -1,9 +1,15 @@
-/* ShellHunt-Pro PWA service worker — offline app shell (v6.2.0) */
-var CACHE = "shellhunt-app-v6.2.0";
+/* ShellHunt-Pro PWA service worker — auto-update, no reinstall.
+   Network-first so the installed app always gets the latest version;
+   cache is only an offline fallback. A new published version shows an
+   "Update available — Refresh" notice in the app; tapping it activates
+   the new worker (SKIP_WAITING) and reloads once. */
+var CACHE = "shellhunt-app-v6.2.1";
 var ASSETS = ["./index.html", "./manifest.webmanifest", "./icon.svg"];
 self.addEventListener("install", function (e) {
-  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); })
-    .then(function () { return self.skipWaiting(); }));
+  e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ASSETS); }).catch(function () {}));
+});
+self.addEventListener("message", function (e) {
+  if (e.data && e.data.type === "SKIP_WAITING") self.skipWaiting();
 });
 self.addEventListener("activate", function (e) {
   e.waitUntil(caches.keys().then(function (keys) {
@@ -14,8 +20,12 @@ self.addEventListener("activate", function (e) {
 self.addEventListener("fetch", function (e) {
   if (e.request.method !== "GET") return; /* API scans always live */
   e.respondWith(fetch(e.request).then(function (r) {
-    var copy = r.clone();
-    caches.open(CACHE).then(function (c) { c.put(e.request, copy); });
+    if (r && r.ok) {
+      var copy = r.clone();
+      caches.open(CACHE).then(function (c) { c.put(e.request, copy); }).catch(function () {});
+    }
     return r;
-  }).catch(function () { return caches.match(e.request); }));
+  }).catch(function () {
+    return caches.match(e.request).then(function (hit) { return hit || caches.match("./index.html"); });
+  }));
 });
